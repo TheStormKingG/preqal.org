@@ -72,6 +72,7 @@ test('each service page links to the guides that belong to it', async () => {
   test.skip(!existsSync(join(process.cwd(), 'dist', 'index.html')), 'run `npm run build` first');
 
   for (const [service, guides] of [
+    ['services/business-plan', ['guyana-development-bank-loan']],
     ['services/systems-builder', ['iso-9001-cost-guyana']],
     ['services/export-ready', ['haccp-certification-guyana', 'export-food-from-guyana']],
   ] as const) {
