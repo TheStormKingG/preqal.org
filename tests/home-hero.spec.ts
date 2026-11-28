@@ -35,6 +35,19 @@ for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as cons
   });
 }
 
+/* A visitor who has never heard of Preqal has to learn what it does without
+   scrolling. The line sits under the headline on both layouts. */
+for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {
+  test(`slide one states the offer — ${name}`, async ({ page }) => {
+    await open(page, w, h);
+    const offer = page.getByText('Bank-ready business plans and ISO systems for small businesses in Guyana.');
+    await expect(offer).toBeVisible();
+    const [line, next] = await Promise.all([offer.boundingBox(), yoursIsNext(page).boundingBox()]);
+    expect(line!.y, 'under "Yours is next."').toBeGreaterThanOrEqual(next!.y + next!.height - 2);
+    expect(line!.y + line!.height, 'and inside the first screen').toBeLessThan(h);
+  });
+}
+
 test('the journey button closes the headline on desktop', async ({ page }) => {
   await open(page, 1440, 900);
   const [button, next, image] = await Promise.all([

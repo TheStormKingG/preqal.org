@@ -739,6 +739,18 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
               Yours is next.
             </motion.p>
 
+            {/* The offer, in one line. Search Console on 2026-11-28 showed half
+                of the Guyana clicks came from people typing the brand name, so
+                a first-time visitor has to be told what Preqal does before the
+                first scroll. Served visible, like the headline above it. */}
+            <motion.p
+              className={`text-sm sm:text-lg font-medium text-slate-700 leading-snug max-w-md ${deck ? 'mb-2.5 lg:mb-5' : 'mb-7'}`}
+              initial={prefersReduced ? false : { y: 12 }} animate={{ y: 0 }}
+              transition={{ duration: 0.45, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            >
+              Bank-ready business plans and ISO systems for small businesses in Guyana.
+            </motion.p>
+
             {/* From lg up the call to action closes the headline. On a phone the
                 columns stack, so it waits below the image where the eye lands. */}
             <motion.div
