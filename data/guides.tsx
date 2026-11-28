@@ -254,4 +254,90 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    /* Written from Search Console on 2026-11-28: the Business Plan page is the
+       best-placed service page in search and Guyana finds the site almost
+       only by its name. Every fact about the Bank below comes from the
+       Government of Guyana portal (portal.gov.gy, Guyana Development Bank
+       agency and Quick Loan pages) or the Department of Public Information
+       release of 5 October 2026, both read on 2026-11-28. The Bank's terms
+       can change, so re-read those two sources before editing a figure. */
+    slug: 'guyana-development-bank-loan',
+    /* Borrowed from the Business Plan service page until this guide has a
+       photograph of its own, fetched through scripts/fetch-blog-photo.mjs. */
+    thumbnail: {
+      src: 'service-photos/business-plan/planning.9c7729f4',
+      alt: 'Three colleagues around a boardroom table with laptops open, working through a plan.',
+    },
+    title: 'How to Get a Guyana Development Bank Loan | Preqal',
+    description:
+      'The Guyana Development Bank lends up to G$3 million at zero interest. What each loan asks for, the steps in order and how to prepare your plan.',
+    h1: <>How to get a loan from the <em style={{ color: '#b45309' }}>Guyana Development Bank</em></>,
+    intro:
+      'The Guyana Development Bank opened its online portal on 5 October 2026. It lends up to G$3 million at zero interest, and the Government says it asks for no collateral. So the Bank decides on what you tell it about your business. This guide sets out what it asks for and how to get ready.',
+    published: '2026-11-28',
+    serviceSlug: 'business-plan',
+    serviceName: 'Business Plan',
+    waKey: 'business-plan',
+    sections: [
+      {
+        h2: 'The two loans, side by side',
+        paras: [
+          'The Bank offers two loans. The Quick Loan goes up to G$300,000 and is meant for small traders such as market vendors, salons, food sellers and mechanics. The SME Loan goes up to G$3 million and is meant for small and medium businesses in fields such as agriculture, agro-processing, manufacturing and tourism. Those limits come from the Government of Guyana portal.',
+          'Both are zero interest, so you repay only what you borrowed. It is still a loan. Your letter of offer sets the term and the instalment, and you are expected to keep to both.',
+        ],
+      },
+      {
+        h2: 'What the Quick Loan asks for',
+        paras: [
+          'The Quick Loan form is short. It can be finished on a phone. You need one valid ID to open your account, which can be an E-ID, a National ID card, a driver\'s licence or a passport. You also need a phone number and a short description of your business and what the loan is for.',
+          'Bank details come later. They must be given before the money is paid out, so have a bank account ready. The Bank\'s sign-in page says applying is free.',
+        ],
+      },
+      {
+        h2: 'What the SME Loan asks for',
+        paras: [
+          'Borrow more and the Bank asks more. The Department of Public Information reported on 5 October 2026 that loans above G$300,000 need more detail on how the money will be used, including business proposals and plans.',
+          'That means a written plan. It should say what you sell, who buys it, what the loan will pay for and how the business will earn enough to repay it. Put a figure beside each claim. A credit officer reads every application, and a plan with costs and quotations answers the questions before they are asked.',
+        ],
+      },
+      {
+        h2: 'The steps, in order',
+        paras: [
+          'First, open an account at gdb.gov.gy with your ID. Second, choose the Quick Loan or the SME Loan and fill in the form. Third, a credit officer reviews it and may ask you for more information. Fourth, you receive a letter of offer that states the amount, the term and the instalment. Last, you accept and sign the letter online and the loan is paid into your bank account.',
+          'You can follow each application under My Applications. Some people would rather have help in person. They can book an appointment through the website, and the Government portal says the Bank makes contact within two working days.',
+        ],
+      },
+      {
+        h2: 'How to prepare before you apply',
+        paras: [
+          'Ask for a figure you can defend. Pick the one purchase that will earn the most, such as a machine or stock for a season, and build the request around it. A loan tied to one clear purpose is easier to judge than a loan meant to start everything at once.',
+          'Then cost it. Get quotations for what you plan to buy and add them up, so the amount you ask for matches the amount you can show. Keep a simple record of money coming in and going out, even if it lives in a notebook. Expect follow-up questions. The officer may come back for a breakdown, and a fast answer keeps your application moving.',
+          'Preqal writes business plans for Guyanese entrepreneurs applying to the Bank and to commercial banks. The plan is fixed price and written in plain language, around what a lender needs to see.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'How much can I borrow from the Guyana Development Bank?',
+        a: 'Up to G$300,000 with the Quick Loan and up to G$3 million with the SME Loan, according to the Government of Guyana portal.',
+      },
+      {
+        q: 'Does the Guyana Development Bank charge interest?',
+        a: 'No. Both loans are zero interest, so you repay only the amount you borrowed. The instalments are set out in your letter of offer.',
+      },
+      {
+        q: 'Do I need collateral for a Guyana Development Bank loan?',
+        a: 'The Government says the loans need no collateral. A credit officer reviews each application and may ask you for more information.',
+      },
+      {
+        q: 'Do I need a business plan to apply?',
+        a: 'For the Quick Loan you give a short description of the business and what the loan is for. For the SME Loan the Bank asks for more detail, including business proposals and plans, so a written plan is the safe way to apply.',
+      },
+      {
+        q: 'Where do I apply for a Guyana Development Bank loan?',
+        a: 'Online at gdb.gov.gy. You can also book an appointment through the website if you want help in person.',
+      },
+    ],
+  },
 ];

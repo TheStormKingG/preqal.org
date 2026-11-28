@@ -26,6 +26,7 @@ const PRERENDER_ROUTES = [
   '/guides/haccp-certification-guyana',
   '/guides/iso-9001-cost-guyana',
   '/guides/export-food-from-guyana',
+  '/guides/guyana-development-bank-loan',
   '/resources',
   '/contact',
   '/business-growth-assessment',

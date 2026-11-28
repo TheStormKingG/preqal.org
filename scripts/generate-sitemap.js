@@ -48,6 +48,7 @@ const routes = [
   { url: '/guides/haccp-certification-guyana', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/haccp-certification-guyana') },
   { url: '/guides/iso-9001-cost-guyana', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/iso-9001-cost-guyana') },
   { url: '/guides/export-food-from-guyana', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/export-food-from-guyana') },
+  { url: '/guides/guyana-development-bank-loan', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/guyana-development-bank-loan') },
   { url: '/contact',                     changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/contact') },
   { url: '/business-growth-assessment',  changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/business-growth-assessment') },
   { url: '/resources',                   changefreq: 'monthly', priority: 0.7, lastmod: dateFor('/resources') },

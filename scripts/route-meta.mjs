@@ -94,6 +94,13 @@ export const routeMeta = {
     ogImage: `${BASE_URL}/og/resources.png`,
     ogType: 'article',
   },
+  '/guides/guyana-development-bank-loan': {
+    title: 'How to Get a Guyana Development Bank Loan | Preqal',
+    description: 'The Guyana Development Bank lends up to G$3 million at zero interest. What each loan asks for, the steps in order and how to prepare your plan.',
+    canonical: `${BASE_URL}/guides/guyana-development-bank-loan/`,
+    ogImage: `${BASE_URL}/og/resources.png`,
+    ogType: 'article',
+  },
   '/resources': {
     title: 'Free Templates | Preqal Quality Management Downloads',
     description: 'Download six professional quality management templates free — QHSE policy, document control procedure, and IMS registers. No forms, instant download.',
