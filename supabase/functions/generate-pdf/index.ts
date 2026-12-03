@@ -17,7 +17,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 // ── Rate sheet ────────────────────────────────────────────────────────────────
 const RATE_SHEET: Record<string, { name: string; staff: string; monthly: number; total: number }> = {
   T1: { name: "Solo Founder",        staff: "1 person",    monthly: 50000,  total: 450000  },
-  T2: { name: "Micro Business",      staff: "2–5 people",  monthly: 70000,  total: 630000  },
+  T2: { name: "Micro Business",      staff: "2–5 people",  monthly: 50000,  total: 450000  },
   T3: { name: "Small Business",      staff: "6–15 people", monthly: 90000,  total: 810000  },
   T4: { name: "Growing SME",         staff: "16–40 people",monthly: 120000, total: 1080000 },
   T5: { name: "Medium Company",      staff: "41–100 people",monthly: 180000, total: 1620000 },
