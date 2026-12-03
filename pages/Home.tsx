@@ -41,7 +41,7 @@ const PHASES: Phase[] = [
     story:
       'Great businesses begin with a skill nobody can copy. Everything changes when a banker reads your plan and nods.',
     serviceName: 'Business Plan',
-    servicePromise: 'A plan your bank can say yes to.',
+    servicePromise: 'A plan your bank can say yes to. GY$45,000.',
     deliverables: ['Bank-ready business plan', 'Cash-flow map', 'Compliance roadmap'],
     ctaLabel: 'Get your Business Plan',
     waKey: 'business-plan',
@@ -55,7 +55,7 @@ const PHASES: Phase[] = [
     story:
       'You are too close to your business to see its gaps. Five days with us — fully online — shows you everything.',
     serviceName: 'Risk Scan™',
-    servicePromise: 'A full virtual audit in five days. GY$100,000 flat.',
+    servicePromise: 'A full virtual audit in five days. From GY$30,000.',
     deliverables: ['ISO 9001 gap analysis', 'Quality policy + organisation chart', 'Plain-language recommendations'],
     ctaLabel: 'Book the Risk Scan',
     waKey: 'risk-scan',
@@ -69,7 +69,7 @@ const PHASES: Phase[] = [
     story:
       'Imagine greeting your auditors calmly because you already passed a practice run.',
     serviceName: 'Systems Builder™',
-    servicePromise: 'Walk in knowing how your audit ends.',
+    servicePromise: 'Walk in knowing how your audit ends. From GY$50,000 a month.',
     deliverables: ['Plain-language SOPs', 'Internal auditor training', 'Mock certification audit'],
     ctaLabel: 'Start the 9-month build',
     waKey: 'systems-builder',
@@ -83,7 +83,7 @@ const PHASES: Phase[] = [
     story:
       'Systems drift and standards change. We stay beside you so every audit feels ordinary.',
     serviceName: 'Certified Care™',
-    servicePromise: 'Stay certified and keep growing.',
+    servicePromise: 'Stay certified. From GY$25,000 a month.',
     deliverables: ['Monthly system upkeep', 'Annual internal audit', 'Surveillance-visit support'],
     ctaLabel: 'Stay certified',
     waKey: 'certified-care',

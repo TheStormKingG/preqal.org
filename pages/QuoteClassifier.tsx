@@ -47,7 +47,7 @@ interface ClassificationResult {
 
 const TIERS: TierData[] = [
   { number: 1, name: 'Solo Founder',     staffLabel: '1 staff member',       capacity: 1, processes: 5,  monthly: 'GYD 50,000',  total: 'GYD 450,000',   Icon: Users      },
-  { number: 2, name: 'Micro Business',   staffLabel: '2–5 staff members',    capacity: 2, processes: 10, monthly: 'GYD 70,000',  total: 'GYD 630,000',   Icon: Building2  },
+  { number: 2, name: 'Micro Business',   staffLabel: '2–5 staff members',    capacity: 2, processes: 10, monthly: 'GYD 50,000',  total: 'GYD 450,000',   Icon: Building2  },
   { number: 3, name: 'Small Business',   staffLabel: '6–15 staff members',   capacity: 3, processes: 15, monthly: 'GYD 90,000',  total: 'GYD 810,000',   Icon: Zap        },
   { number: 4, name: 'Growing SME',      staffLabel: '16–40 staff members',  capacity: 4, processes: 20, monthly: 'GYD 120,000', total: 'GYD 1,080,000', Icon: TrendingUp },
   { number: 5, name: 'Medium Company',   staffLabel: '41–100 staff members', capacity: 5, processes: 25, monthly: 'GYD 180,000', total: 'GYD 1,620,000', Icon: Award      },
