@@ -72,6 +72,18 @@ export const WHATSAPP_OPTIONS: WaOption[] = [
   },
 ];
 
+/* The home hero's own first message. It is deliberately not one of the
+   service options above: a visitor on the first screen has not chosen a
+   service yet, and a distinct opening line lets the inbox tell a hero tap
+   apart from a header or phase-card tap when enquiries are counted by hand
+   (GA4 only sees visitors who accept cookies). It promises nothing beyond a
+   reply. */
+export const HERO_WHATSAPP_MESSAGE =
+  "Hi Dr. Gravesande 👋 I found Preqal on your website. Here is a little about my business and what I need:";
+
+export const heroWhatsAppLink = (): string =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(HERO_WHATSAPP_MESSAGE)}`;
+
 /** Direct wa.me link for a given service's predetermined first message */
 export function whatsAppLink(key: WhatsAppServiceKey): string {
   const opt = WHATSAPP_OPTIONS.find((o) => o.key === key) ?? WHATSAPP_OPTIONS[0];

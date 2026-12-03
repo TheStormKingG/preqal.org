@@ -8,7 +8,8 @@ import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import SlideDeck, { useDeck, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickRun } from '../lib/wickRun';
-import { useWhatsApp, whatsAppLink, trackWhatsAppClick, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
+import { useWhatsApp, whatsAppLink, trackWhatsAppClick, heroWhatsAppLink, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
+import { trackEvent } from '../src/analytics/ga';
 import { href } from '../lib/paths';
 
 const springBtn = { type: 'spring', stiffness: 340, damping: 22 } as const;
@@ -692,14 +693,43 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
   const heroImgY = useTransform(heroProgress, [0, 1], ['0%', '12%']);
   const deckApi = useDeck();
 
-  const startJourney = deck ? (
-    <button type="button" onClick={() => deckApi?.goTo(1)} className={JOURNEY_CTA} style={JOURNEY_CTA_STYLE}>
-      Start the journey ↓
-    </button>
-  ) : (
-    <a href="#phase-1" className={JOURNEY_CTA} style={JOURNEY_CTA_STYLE}>
-      Start the journey ↓
-    </a>
+  /* The hero's one action. It opens WhatsApp straight away with the hero's
+     own first message, so a tap here can be told apart from the header
+     button in the inbox. The quiet link beside it is for the visitor who
+     wants to look around before talking to anyone. */
+  const heroCta = (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <motion.a
+        href={heroWhatsAppLink()}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent('whatsapp_click', { service: 'general', source: 'home_hero' })}
+        className={JOURNEY_CTA}
+        style={JOURNEY_CTA_STYLE}
+        whileHover={{ scale: 1.04, y: -2 }}
+        whileTap={{ scale: 0.97 }}
+        transition={springBtn}
+      >
+        <WhatsAppIcon className="h-4 w-4" />
+        Tell us about your business
+      </motion.a>
+      {deck ? (
+        <button
+          type="button"
+          onClick={() => deckApi?.goTo(1)}
+          className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
+        >
+          See how it works ↓
+        </button>
+      ) : (
+        <a
+          href="#phase-1"
+          className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
+        >
+          See how it works ↓
+        </a>
+      )}
+    </div>
   );
 
   return (
@@ -720,47 +750,37 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
               <span>From Idea to Bank</span>
             </motion.div>
 
-            {/* The headline and the picture are what the page is, so they are
-                served visible: a fade from nothing here would hold the largest
-                paint back until hydration and the animation had both finished. */}
+            {/* The headline says what the visitor gets, in the words the title
+                tag and the one non-brand search ("iso 9001") use. Preqal sets
+                systems up; an accredited body certifies them, so the headline
+                never says "certification". Served visible: a fade from nothing
+                would hold the largest paint back until hydration. */}
             <motion.h1
-              className={`text-3xl sm:text-5xl font-black text-slate-900 leading-[1.05] mb-1 lg:mb-3 ${deck ? 'lg:text-[3.1rem]' : 'lg:text-[3.6rem]'}`}
+              className={`text-[1.65rem] sm:text-4xl font-black text-slate-900 leading-[1.1] mb-3 lg:mb-4 ${deck ? 'lg:text-[2.6rem]' : 'lg:text-[3rem]'}`}
               initial={prefersReduced ? false : { y: 18 }} animate={{ y: 0 }}
               transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             >
-              Every big brand<br />started small.
+              ISO 9001 systems and <em style={{ color: '#b45309' }}>bank-ready business plans</em> for small businesses in Guyana.
             </motion.h1>
+
+            {/* The story line stays, one step down from the headline. 20px bold on
+                phones: the amber #b45309 only clears contrast as large text. */}
             <motion.p
-              className={`text-3xl sm:text-5xl font-black leading-[1.05] ${deck ? 'mb-2.5 lg:text-[3.1rem] lg:mb-5' : 'lg:text-[3.6rem] mb-7'}`}
-              style={{ fontStyle: 'italic', color: '#b45309' }}
+              className={`text-xl sm:text-2xl font-bold text-slate-700 leading-snug ${deck ? 'mb-4 lg:mb-6' : 'mb-7'}`}
               initial={prefersReduced ? false : { y: 14 }} animate={{ y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              Yours is next.
+              Every big brand started small.{' '}
+              <span style={{ fontStyle: 'italic', color: '#b45309' }}>Yours is next.</span>
             </motion.p>
 
-            {/* The offer, in one line. Search Console on 2026-11-28 showed half
-                of the Guyana clicks came from people typing the brand name, so
-                a first-time visitor has to be told what Preqal does before the
-                first scroll. Served visible, like the headline above it. */}
-            <motion.p
-              className={`text-sm sm:text-lg font-medium text-slate-700 leading-snug max-w-md ${deck ? 'mb-2.5 lg:mb-5' : 'mb-7'}`}
-              initial={prefersReduced ? false : { y: 12 }} animate={{ y: 0 }}
-              transition={{ duration: 0.45, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Bank-ready business plans and ISO systems for small businesses in Guyana.
-            </motion.p>
-
-            {/* From lg up the call to action closes the headline. On a phone the
-                columns stack, so it waits below the image where the eye lands. */}
+            {/* The action sits under the headline on every width, so a phone
+                shows it on the first screen instead of below the picture. */}
             <motion.div
-              className="hidden lg:flex"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.3 }}
             >
-              <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} transition={springBtn}>
-                {startJourney}
-              </motion.div>
+              {heroCta}
             </motion.div>
 
           </div>
@@ -809,15 +829,6 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
               Picture your business wins a big contract.
             </motion.p>
 
-            <motion.div
-              className={`flex justify-center lg:hidden ${deck ? 'mt-4' : 'mt-6'}`}
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.42 }}
-              whileHover={{ scale: 1.04, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              {startJourney}
-            </motion.div>
           </motion.div>
 
         </div>
