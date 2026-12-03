@@ -16,8 +16,9 @@ async function open(page: Page, width: number, height: number) {
 
 const promise = (page: Page) => page.getByText('Picture your business wins a big contract.');
 const heroImage = (page: Page) => page.getByRole('img', { name: /Business leader/i });
-const cta = (page: Page) => page.getByRole('button', { name: /Start the journey/i });
-const yoursIsNext = (page: Page) => page.getByText('Yours is next.');
+const cta = (page: Page) => page.getByRole('link', { name: /Tell us about your business/i });
+const lookAround = (page: Page) => page.getByRole('button', { name: /See how it works/i });
+const storyLine = (page: Page) => page.getByText('Yours is next.');
 
 for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {
   test(`the promise sits directly under the hero image — ${name}`, async ({ page }) => {
@@ -36,44 +37,65 @@ for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as cons
 }
 
 /* A visitor who has never heard of Preqal has to learn what it does without
-   scrolling. The line sits under the headline on both layouts. */
+   scrolling, so the headline itself is the offer. It never says
+   "certification": Preqal sets the system up, an accredited body certifies. */
 for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {
-  test(`slide one states the offer — ${name}`, async ({ page }) => {
+  test(`the headline states the offer — ${name}`, async ({ page }) => {
     await open(page, w, h);
-    const offer = page.getByText('Bank-ready business plans and ISO systems for small businesses in Guyana.');
-    await expect(offer).toBeVisible();
-    const [line, next] = await Promise.all([offer.boundingBox(), yoursIsNext(page).boundingBox()]);
-    expect(line!.y, 'under "Yours is next."').toBeGreaterThanOrEqual(next!.y + next!.height - 2);
-    expect(line!.y + line!.height, 'and inside the first screen').toBeLessThan(h);
+    const h1 = page.locator('h1');
+    await expect(h1).toHaveText('ISO 9001 systems and bank-ready business plans for small businesses in Guyana.');
+    await expect(h1).not.toContainText(/certif/i);
+    const box = await h1.boundingBox();
+    expect(box!.y + box!.height, 'inside the first screen').toBeLessThan(h);
+    const story = await storyLine(page).boundingBox();
+    expect(story!.y, 'the story line follows the headline').toBeGreaterThanOrEqual(box!.y + box!.height - 2);
   });
 }
 
-test('the journey button closes the headline on desktop', async ({ page }) => {
-  await open(page, 1440, 900);
-  const [button, next, image] = await Promise.all([
-    cta(page).boundingBox(),
-    yoursIsNext(page).boundingBox(),
-    heroImage(page).boundingBox(),
-  ]);
-  expect(button!.y, 'under "Yours is next."').toBeGreaterThanOrEqual(next!.y + next!.height - 2);
-  expect(button!.x, 'in the copy column, left of the image').toBeLessThan(image!.x);
-});
+/* The hero's one action opens WhatsApp with its own first message, so hero
+   taps can be counted apart from the header button, and it shows on the first
+   phone screen, above the picture, clear of the cookie bar. */
+for (const [name, w, h] of [['phone', 390, 844], ['desktop', 1440, 900]] as const) {
+  test(`the WhatsApp button closes the headline — ${name}`, async ({ page }) => {
+    await open(page, w, h);
+    await expect(cta(page)).toBeVisible();
+    const link = await cta(page).getAttribute('href');
+    expect(link).toContain('wa.me/5926335874');
+    expect(decodeURIComponent(link!)).toContain('I found Preqal on your website');
+    expect(decodeURIComponent(link!), 'it promises nothing free').not.toMatch(/free/i);
+    const [button, story, image] = await Promise.all([
+      cta(page).boundingBox(),
+      storyLine(page).boundingBox(),
+      heroImage(page).boundingBox(),
+    ]);
+    expect(button!.y, 'under the story line').toBeGreaterThanOrEqual(story!.y + story!.height - 2);
+    expect(button!.y + button!.height, 'on the first screen').toBeLessThan(h);
+    if (name === 'phone') expect(button!.y, 'above the picture on a phone').toBeLessThan(image!.y);
+    else expect(button!.x, 'in the copy column, left of the image').toBeLessThan(image!.x);
+  });
+}
 
-test('the journey button follows the promise on a phone', async ({ page }) => {
+test('the quiet link still opens the journey', async ({ page }) => {
   await open(page, 390, 844);
-  const [button, line] = await Promise.all([cta(page).boundingBox(), promise(page).boundingBox()]);
-  expect(button!.y, 'below the promise').toBeGreaterThanOrEqual(line!.y + line!.height - 2);
-});
-
-test('the journey button still opens the journey', async ({ page }) => {
-  await open(page, 390, 844);
-  await cta(page).click();
+  await lookAround(page).click();
   await page.waitForTimeout(1400);
   expect(
     await page.evaluate(() =>
       document.querySelector('main section[aria-hidden="false"]')?.getAttribute('aria-label') ?? '',
     ),
   ).toContain('Phase 01');
+});
+
+test('the cookie notice is a thin bar on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+  const bar = page.getByRole('dialog', { name: 'Cookie consent' });
+  await expect(bar).toBeVisible({ timeout: 5000 });
+  const box = await bar.boundingBox();
+  expect(box!.height, 'one thin bar, not a card').toBeLessThan(70);
+  expect(box!.y + box!.height, 'pinned to the bottom edge').toBeGreaterThan(840);
+  const button = await cta(page).boundingBox();
+  expect(button!.y + button!.height, 'the hero button stays clear of it').toBeLessThan(box!.y);
 });
 
 test('the retired story heading is gone from both views', async ({ page }) => {
