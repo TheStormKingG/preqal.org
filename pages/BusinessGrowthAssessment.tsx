@@ -134,10 +134,11 @@ const STEP_NAMES: string[] = [
   'Pre-Certification Readiness Audit',
 ];
 
-// Monthly fee (GYD) for the 9-month programme, indexed by tier number 1–6
+// Monthly fee (GYD) for the 9-month programme, indexed by tier number 1–6.
+// Since December 2026 a team of two to five pays the solo rate.
 const STEP_RATES: Record<number, number> = {
   1: 50000,
-  2: 70000,
+  2: 50000,
   3: 90000,
   4: 120000,
   5: 180000,
