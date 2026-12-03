@@ -41,7 +41,7 @@ const PHASES: Phase[] = [
     story:
       'Great businesses begin with a skill nobody can copy. Everything changes when a banker reads your plan and nods.',
     serviceName: 'Business Plan',
-    servicePromise: 'A plan your bank can say yes to. GY$45,000 fixed.',
+    servicePromise: 'A plan your bank can say yes to. GY$45,000.',
     deliverables: ['Bank-ready business plan', 'Cash-flow map', 'Compliance roadmap'],
     ctaLabel: 'Get your Business Plan',
     waKey: 'business-plan',
@@ -83,7 +83,7 @@ const PHASES: Phase[] = [
     story:
       'Systems drift and standards change. We stay beside you so every audit feels ordinary.',
     serviceName: 'Certified Care™',
-    servicePromise: 'Stay certified and keep growing. From GY$25,000 a month.',
+    servicePromise: 'Stay certified. From GY$25,000 a month.',
     deliverables: ['Monthly system upkeep', 'Annual internal audit', 'Surveillance-visit support'],
     ctaLabel: 'Stay certified',
     waKey: 'certified-care',
