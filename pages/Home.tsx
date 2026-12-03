@@ -763,9 +763,10 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
               ISO 9001 systems and <em style={{ color: '#b45309' }}>bank-ready business plans</em> for small businesses in Guyana.
             </motion.h1>
 
-            {/* The story line stays, one step down from the headline. */}
+            {/* The story line stays, one step down from the headline. 20px bold on
+                phones: the amber #b45309 only clears contrast as large text. */}
             <motion.p
-              className={`text-lg sm:text-2xl font-bold text-slate-700 leading-snug ${deck ? 'mb-4 lg:mb-6' : 'mb-7'}`}
+              className={`text-xl sm:text-2xl font-bold text-slate-700 leading-snug ${deck ? 'mb-4 lg:mb-6' : 'mb-7'}`}
               initial={prefersReduced ? false : { y: 14 }} animate={{ y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
