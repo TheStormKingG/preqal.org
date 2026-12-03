@@ -39,11 +39,30 @@ interface ScheduleDay {
   desc: string;
 }
 
+/* One row of a team-size price table. `total` carries the whole-term figure
+   for monthly services, so a reader never has to multiply. */
+interface PricingTier {
+  size: string;
+  price: string;
+  total?: string;
+}
+
+/* A service either has one flat price (`priceValue`) or a price that rises
+   with team size (`lowPrice`/`highPrice` plus `tiers`). Whatever the band
+   shows, the structured data says the same, so search engines and visitors
+   never see two different numbers. */
 interface PricingBlock {
+  eyebrow: string;
   amount: string;
   unit: string;
-  priceValue: string;
   priceCurrency: string;
+  priceValue?: string;
+  lowPrice?: string;
+  highPrice?: string;
+  /* Set for monthly services: the schema prices then read "per month". */
+  unitText?: 'MONTH';
+  tiers?: PricingTier[];
+  tierHeads?: { size: string; price: string; total?: string };
   terms: { label: string; desc: string }[];
   note: string;
 }
@@ -89,7 +108,7 @@ export const SERVICE_PAGES: ServicePage[] = [
     metaKey: 'servicesBusinessPlan',
     title: 'Business Plan Writers in Guyana | Preqal Business Plan',
     description:
-      'Bank-ready business plans for Guyanese entrepreneurs with compliance built in from day one. Fixed price, investor-ready, written in Guyana.',
+      'Bank-ready business plans for Guyanese entrepreneurs with compliance built in from day one. GY$45,000 fixed price, written in Guyana.',
     h1: <>Business plans that banks in Guyana <em style={{ color: '#b45309' }}>say yes to.</em></>,
     intro:
       'A good idea deserves a plan a lender can approve. Preqal writes bank-ready business plans for Guyanese entrepreneurs, and we build compliance in from the first page so you never have to undo bad habits later.',
@@ -100,14 +119,26 @@ export const SERVICE_PAGES: ServicePage[] = [
     deliverables: ['Bank-ready business plan', 'Cash-flow map', 'Compliance roadmap', 'A planning session with Dr. Gravesande'],
     audience: 'Idea-stage founders, informal businesses ready to formalise, and owners applying for loans or grants in Guyana.',
     cta: 'Get your Business Plan',
+    pricing: {
+      eyebrow: 'One fixed price',
+      amount: 'GY$45,000',
+      unit: 'for the whole plan, financial tables included',
+      priceValue: '45000',
+      priceCurrency: 'GYD',
+      terms: [
+        { label: 'Half to start', desc: 'GY$22,500 books your planning call and starts the work.' },
+        { label: 'Not ready to commit?', desc: 'A 90-minute consultation is GY$21,000, and it comes off the plan price if you go ahead.' },
+      ],
+      note: 'No Risk Scan needed first. You get the plan as PDF and Word, with the financials in Excel.',
+    },
     faqs: [
       {
         q: 'How much does a business plan cost in Guyana?',
-        a: 'Preqal prices business plans as a fixed package, so you know the full cost before we start. Message us on WhatsApp at +592 633 5874 and we will quote you within one business day.',
+        a: 'A Preqal business plan is GY$45,000, fixed. Half starts the work. If you would rather talk first, a 90-minute consultation is GY$21,000, and that comes off the plan price if you go ahead.',
       },
       {
         q: 'How long does it take to write?',
-        a: 'Most plans are ready within two to three weeks, including your planning session, the financial projections and one round of revisions.',
+        a: 'About seven days from your planning call. You see a draft on day five, we edit it together, and the final plan arrives as PDF and Word with the financial tables in Excel.',
       },
       {
         q: 'Will the plan work for bank loans and grant applications?',
@@ -126,10 +157,10 @@ export const SERVICE_PAGES: ServicePage[] = [
     metaKey: 'servicesRiskScan',
     title: 'Virtual Quality Audit in Guyana | Preqal Risk Scan™',
     description:
-      'A 5-day virtual quality audit for small businesses in Guyana and the Caribbean. ISO 9001 gap analysis, quality policy and document plan — GY$100,000 flat.',
+      'A 5-day virtual quality audit for businesses in Guyana and the Caribbean. ISO 9001 gap analysis, quality policy and document plan, priced by team size from GY$30,000.',
     h1: <>Every gap in your business, found <em style={{ color: '#b45309' }}>in five days — online.</em></>,
     intro:
-      'You are too close to your own business to see its gaps. The Risk Scan is a five-day audit delivered fully online: we study your documents, talk with your people and hand you a clear picture of where you stand — for one flat fee of GY$100,000.',
+      'You are too close to your own business to see its gaps. The Risk Scan is a five-day audit delivered fully online: we study your documents, talk with your people and hand you a clear picture of where you stand. The price follows the size of your team, from GY$30,000 for a one-person business.',
     body: [
       'Everything happens over video calls and shared files, so there is no site visit to host and no travel cost hidden in the price. Your team keeps working while we audit around them. We need about one hour of your time on the first day, one hour on the last, and access to your documents in between.',
       'We measure what we find against ISO 9001, the international standard for how well-run businesses operate. You do not need any system in place before we start — most of our clients begin with almost nothing written down. The audit shows what you already do well, what is missing and what to fix first, ranked by what can hurt your business soonest.',
@@ -142,7 +173,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       'Plain-language compliance recommendations',
       'Proposed document master list',
     ],
-    audience: 'Small and medium businesses in Guyana and the Caribbean — from a one-person operation to about fifty staff — that want clarity before an audit, a tender or a certification project.',
+    audience: 'Businesses in Guyana and the Caribbean, from a one-person operation to more than a hundred staff, that want clarity before an audit, a tender or a certification project.',
     cta: 'Book the Risk Scan',
     schedule: [
       {
@@ -171,22 +202,36 @@ export const SERVICE_PAGES: ServicePage[] = [
         desc: 'A one-hour video call to present the full report, hand over your five deliverables and answer every question.',
       },
     ],
+    /* 2026-12-03: priced by team size (Stefan's RATE AND CLASSIFICATION
+       sheet). The old flat GY$100,000 one-pager PDF and story graphic carry
+       the retired price, so the download link is off until they are redrawn. */
     pricing: {
-      amount: 'GY$100,000',
-      unit: 'flat — everything included',
-      priceValue: '100000',
+      eyebrow: 'Priced by team size',
+      amount: 'From GY$30,000',
+      unit: 'for a one-person business. Everything included, delivered fully online.',
       priceCurrency: 'GYD',
-      terms: [
-        { label: '50% books your week', desc: 'GY$50,000 confirms your audit dates and starts your document checklist.' },
-        { label: '50% on delivery', desc: 'GY$50,000 is due on Day 5, when your report and all five deliverables are handed over.' },
+      lowPrice: '30000',
+      highPrice: '185220',
+      tierHeads: { size: 'Team size', price: 'Price (GY$)' },
+      tiers: [
+        { size: '1 person', price: '30,000' },
+        { size: '2 to 5', price: '42,000' },
+        { size: '6 to 15', price: '63,000' },
+        { size: '16 to 40', price: '88,200' },
+        { size: '41 to 100', price: '123,480' },
+        { size: 'More than 100', price: '185,220' },
       ],
-      note: 'No travel costs. No hidden extras. Delivered fully online.',
+      terms: [
+        { label: 'Half books your week', desc: 'Half the price confirms your audit dates and starts your document checklist.' },
+        { label: 'Half on delivery', desc: 'The rest is due on Day 5, when your report and all five deliverables are handed over.' },
+        { label: 'It comes off your next step', desc: 'If you go on with any Preqal service, the full scan fee comes off its first invoice.' },
+      ],
+      note: 'No travel costs. No hidden extras.',
     },
-    onePagerHref: '/risk-scan-one-pager.pdf',
     faqs: [
       {
         q: 'How much does the Risk Scan cost?',
-        a: 'GY$100,000 flat, paid in two equal parts: GY$50,000 books your audit week and GY$50,000 is due on Day 5 when your report and documents are delivered. Because the audit is virtual, there are no travel costs on top.',
+        a: 'It depends on the size of your team: GY$30,000 for one person, GY$42,000 for two to five, GY$63,000 for six to fifteen, GY$88,200 for sixteen to forty, GY$123,480 for forty-one to a hundred and GY$185,220 above a hundred. Half books your audit week and half is due on Day 5. Because the audit is virtual, there are no travel costs on top, and if you go on with any Preqal service the full fee comes off its first invoice.',
       },
       {
         q: 'How can you audit my business without visiting it?',
@@ -222,8 +267,30 @@ export const SERVICE_PAGES: ServicePage[] = [
       'The final step is a mock certification audit run with the same rigour as the real thing. By the time your certification body arrives, you have already been through the questions, the evidence checks and the closing meeting. Preqal clients hold a 98% pass rate at certification audits.',
     ],
     deliverables: ['Integrated management system design', 'Plain-language SOPs', 'Internal auditor training', 'Internal audit and management review', 'Mock certification audit'],
-    audience: 'Guyanese and Caribbean businesses from five to five hundred staff that want ISO 9001, ISO 14001 or ISO 45001 certification.',
+    audience: 'Guyanese and Caribbean businesses, from a one-person operation to five hundred staff, that want ISO 9001, ISO 14001 or ISO 45001 certification.',
     cta: 'Start the 9-month build',
+    pricing: {
+      eyebrow: 'Priced by team size',
+      amount: 'From GY$50,000',
+      unit: 'a month for nine months, GY$450,000 in all, for a business of one to five people.',
+      priceCurrency: 'GYD',
+      lowPrice: '50000',
+      highPrice: '233333',
+      unitText: 'MONTH',
+      tierHeads: { size: 'Team size', price: 'A month', total: '9 months' },
+      tiers: [
+        { size: '1 to 5', price: '50,000', total: '450,000' },
+        { size: '6 to 15', price: '90,000', total: '810,000' },
+        { size: '16 to 40', price: '120,000', total: '1,080,000' },
+        { size: '41 to 100', price: '180,000', total: '1,620,000' },
+        { size: 'More than 100', price: '233,333', total: 'about 2.1M' },
+      ],
+      terms: [
+        { label: 'Starts with your Risk Scan', desc: 'The build begins from your scan results, and the scan fee comes off your first month.' },
+        { label: 'Paid monthly', desc: 'Each month is paid at the start of that month. Nothing is due up front for the whole programme.' },
+      ],
+      note: 'All prices in Guyana dollars. The certification body charges its own audit fee, paid to them directly.',
+    },
     faqs: [
       {
         q: 'How long does ISO 9001 certification take in Guyana?',
@@ -231,7 +298,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
       {
         q: 'How much does ISO certification cost in Guyana?',
-        a: 'Preqal prices the programme by the size of your team, paid monthly over nine months, so a five-person shop pays far less than a hundred-person plant. Message us for your tier.',
+        a: 'Preqal prices the programme by the size of your team, paid monthly over nine months. A business of one to five people pays GY$50,000 a month, GY$450,000 in all. A hundred-person plant pays GY$180,000 a month. The certification body charges its own audit fee on top.',
       },
       {
         q: 'Do you also handle the certification audit?',
@@ -261,6 +328,28 @@ export const SERVICE_PAGES: ServicePage[] = [
     deliverables: ['Monthly system upkeep', 'Annual internal audit', 'Surveillance-visit support', 'Priority support line'],
     audience: 'Businesses in Guyana and the Caribbean holding ISO 9001, ISO 14001, ISO 45001, HACCP or FSSC 22000 certification.',
     cta: 'Stay certified',
+    pricing: {
+      eyebrow: 'Priced by team size',
+      amount: 'From GY$25,000',
+      unit: 'a month for a business of one to five people. Three months minimum.',
+      priceCurrency: 'GYD',
+      lowPrice: '25000',
+      highPrice: '115000',
+      unitText: 'MONTH',
+      tierHeads: { size: 'Team size', price: 'A month', total: 'First 3 months' },
+      tiers: [
+        { size: '1 to 5', price: '25,000', total: '75,000' },
+        { size: '6 to 15', price: '45,000', total: '135,000' },
+        { size: '16 to 40', price: '60,000', total: '180,000' },
+        { size: '41 to 100', price: '90,000', total: '270,000' },
+        { size: 'More than 100', price: '115,000', total: '345,000' },
+      ],
+      terms: [
+        { label: 'Three months minimum', desc: 'After that it runs month to month.' },
+        { label: '30 days to stop', desc: 'Give 30 days notice and it ends. Your management system stays yours.' },
+      ],
+      note: 'All prices in Guyana dollars. The certification body bills its own surveillance visits.',
+    },
     faqs: [
       {
         q: 'What happens if I skip maintenance after certification?',
@@ -268,7 +357,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
       {
         q: 'Is there a contract lock-in?',
-        a: 'No. Certified Care is a monthly retainer sized to your business, and the management system remains yours forever.',
+        a: 'There is a three-month minimum. After that it runs month to month and you can stop with 30 days notice. The management system remains yours forever.',
       },
       {
         q: 'Can you take over a system another consultant built?',
@@ -299,6 +388,10 @@ export const SERVICE_PAGES: ServicePage[] = [
     audience: 'Agro-processors, poultry operations and food manufacturers in Guyana and the Caribbean with export ambition.',
     cta: 'Start Export-Ready™',
     faqs: [
+      {
+        q: 'How much does Export-Ready cost?',
+        a: 'Each gate is priced on its own, because the work depends on your products and your plant. Message us on WhatsApp at +592 633 5874 and you get a written price for your first gate before you commit to anything. No Risk Scan is needed first.',
+      },
       {
         q: 'Do I need HACCP certification to export food from Guyana?',
         a: 'Yes in practice. HACCP is required by regulators in the United States, Canada, the United Kingdom and the European Union, and most CARICOM buyers ask for it as a minimum.',
@@ -408,6 +501,33 @@ const glassCard = {
 } as React.CSSProperties;
 
 
+const offerSchema = (p: ServicePage) => {
+  const url = `${BASE_URL}/services/${p.slug}`;
+  const pr = p.pricing;
+  if (!pr) return { '@type': 'Offer', url };
+  if (pr.lowPrice && pr.highPrice) {
+    return {
+      '@type': 'AggregateOffer',
+      url,
+      priceCurrency: pr.priceCurrency,
+      lowPrice: pr.lowPrice,
+      highPrice: pr.highPrice,
+      ...(pr.unitText
+        ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              priceCurrency: pr.priceCurrency,
+              minPrice: pr.lowPrice,
+              maxPrice: pr.highPrice,
+              unitText: pr.unitText,
+            },
+          }
+        : {}),
+    };
+  }
+  return { '@type': 'Offer', url, price: pr.priceValue, priceCurrency: pr.priceCurrency };
+};
+
 const serviceSchema = (p: ServicePage) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
@@ -420,11 +540,7 @@ const serviceSchema = (p: ServicePage) => ({
     { '@type': 'Country', name: 'Guyana' },
     { '@type': 'Place', name: 'Caribbean' },
   ],
-  offers: {
-    '@type': 'Offer',
-    url: `${BASE_URL}/services/${p.slug}`,
-    ...(p.pricing ? { price: p.pricing.priceValue, priceCurrency: p.pricing.priceCurrency } : {}),
-  },
+  offers: offerSchema(p),
 });
 
 const faqSchema = (p: ServicePage) => ({
@@ -641,11 +757,35 @@ const ServiceLanding: React.FC = () => {
             />
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <ScrollReveal yFrom={16}>
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-5">One flat fee</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-5">{page.pricing.eyebrow}</p>
                 <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16">
                   <div className="flex-shrink-0">
                     <div className="text-5xl sm:text-6xl font-bold text-amber-400 leading-none">{page.pricing.amount}</div>
-                    <div className="text-sm text-white/55 font-medium mt-3">{page.pricing.unit}</div>
+                    <div className="text-sm text-white/55 font-medium mt-3 max-w-[16rem]">{page.pricing.unit}</div>
+                    {page.pricing.tiers && page.pricing.tierHeads && (
+                      <table className="mt-6 text-sm w-full max-w-xs">
+                        <thead>
+                          <tr className="text-[11px] uppercase tracking-wider text-white/55">
+                            <th scope="col" className="text-left font-semibold pb-2 pr-3">{page.pricing.tierHeads.size}</th>
+                            <th scope="col" className="text-right font-semibold pb-2 pr-3">{page.pricing.tierHeads.price}</th>
+                            {page.pricing.tierHeads.total && (
+                              <th scope="col" className="text-right font-semibold pb-2">{page.pricing.tierHeads.total}</th>
+                            )}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {page.pricing.tiers.map((t) => (
+                            <tr key={t.size} className="border-t border-white/10">
+                              <th scope="row" className="text-left font-medium text-white/75 py-1.5 pr-3">{t.size}</th>
+                              <td className="text-right font-bold text-white py-1.5 pr-3 tabular-nums">{t.price}</td>
+                              {page.pricing!.tierHeads!.total && (
+                                <td className="text-right text-white/60 py-1.5 tabular-nums">{t.total}</td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
                   </div>
                   <div className="flex-1 flex flex-col gap-4">
                     {page.pricing.terms.map((t) => (

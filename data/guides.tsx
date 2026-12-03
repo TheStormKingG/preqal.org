@@ -132,8 +132,8 @@ export const GUIDES: Guide[] = [
         h2: 'The short answer, in figures',
         paras: [
           'Building an ISO 9001 system with Preqal costs between GY$450,000 and about GY$2.1 million in total. The figure is set by the size of your team. It is paid monthly across the nine-month programme, not up front.',
-          'A solo founder pays GY$50,000 a month, which comes to GY$450,000. A team of two to five pays GY$70,000 a month, or GY$630,000. Six to fifteen staff pay GY$90,000 a month, or GY$810,000. Sixteen to forty pay GY$120,000 a month, or GY$1,080,000. Forty-one to a hundred pay GY$180,000 a month, or GY$1,620,000. Above a hundred staff the fee is GY$233,333 a month, about GY$2.1 million in all.',
-          'Two things sit beside those figures. The Risk Scan that starts the work is also sold on its own, for a flat GY$100,000, to a business that wants the diagnosis before it commits to the build. And the certification body charges its own fee for the audit, paid to the auditor you choose. That one is not ours to quote.',
+          'A solo founder or a team of up to five pays GY$50,000 a month, which comes to GY$450,000. Six to fifteen staff pay GY$90,000 a month, or GY$810,000. Sixteen to forty pay GY$120,000 a month, or GY$1,080,000. Forty-one to a hundred pay GY$180,000 a month, or GY$1,620,000. Above a hundred staff the fee is GY$233,333 a month, about GY$2.1 million in all.',
+          'Two things sit beside those figures. The Risk Scan that starts the work is priced by team size too, from GY$30,000 for one person to GY$185,220 for more than a hundred staff, and its fee comes off the first invoice of the build. It is also sold on its own to a business that wants the diagnosis before it commits. And the certification body charges its own fee for the audit, paid to the auditor you choose. That one is not ours to quote.',
           'For readers outside Guyana, GY$100,000 is roughly US$480. So the programme runs from about US$2,160 for a solo founder to about US$10,080 for a company of more than a hundred.',
         ],
       },
@@ -169,7 +169,7 @@ export const GUIDES: Guide[] = [
     faqs: [
       {
         q: 'How much does ISO 9001 cost for a small business in Guyana?',
-        a: 'A solo founder pays GY$50,000 a month for nine months, GY$450,000 in total. A team of two to five pays GY$70,000 a month, and six to fifteen staff pay GY$90,000 a month. The certification body charges its own audit fee separately. Message us on WhatsApp at +592 633 5874 and we will confirm your tier within a day.',
+        a: 'A business of one to five people pays GY$50,000 a month for nine months, GY$450,000 in total. Six to fifteen staff pay GY$90,000 a month, GY$810,000 in total. The certification body charges its own audit fee separately. Message us on WhatsApp at +592 633 5874 and we will confirm your tier within a day.',
       },
       {
         q: 'Does that price include the certificate itself?',
