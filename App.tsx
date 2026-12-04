@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BrowserRouter as Router, useLocation, useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Navbar from './components/Navbar';
@@ -9,6 +9,7 @@ import { LogoIntroProvider } from './components/LogoIntro';
 import AnimatedRoutes from './components/AnimatedRoutes';
 import { WhatsAppProvider } from './components/WhatsAppContact';
 import CookieConsent from './components/CookieConsent';
+import ParticleField, { warp } from './components/ParticleField';
 import { initGA, trackPageView, trackLandingView } from './src/analytics/ga';
 import { normalizePath } from './lib/paths';
 
@@ -91,6 +92,20 @@ const RouteAnalytics = () => {
   return null;
 };
 
+/* The particle field, on every public page. It stays mounted across routes,
+   and opening another page sends it into a burst. Left off the hidden tools
+   and the lesson player, which are working screens. */
+const SiteParticles: React.FC = () => {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    warp(1);
+  }, [pathname]);
+  if (pathname.startsWith('/tools/') || pathname.startsWith('/e-courses/learn')) return null;
+  return <ParticleField />;
+};
+
 const GitHubPagesRedirect: React.FC = () => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -143,6 +158,8 @@ const App: React.FC = () => {
 
         {/* Clean neumorphic background */}
         <div className="fixed inset-0 z-[-1] bg-[#e0e5ec] pointer-events-none" />
+        {/* Dark dust on that ground, behind every page. */}
+        <SiteParticles />
 
         {/* Below md the bottom bar is fixed over the page, so the shell reserves
             its height; from md up the top bar is the only chrome. */}
