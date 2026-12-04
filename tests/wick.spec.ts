@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/* The phase wick is one unbroken line. On each slide the flame comes in along
-   one stretch, lights the badge, then leaves along the other, in the direction
-   the reader is travelling. These run against the local dev server. */
+/* The phase wick is one road. On each slide the flame comes in along one
+   stretch, lights the badge and stops there. It only burns on, along the
+   other stretch, when the reader moves to the next slide. These run against
+   the local dev server. */
 
 const LOCAL = 'http://localhost:3000/';
 
@@ -63,7 +64,8 @@ const readWicks = (page: Page): Promise<Snap> =>
     };
   });
 
-const SETTLE = 2600; // a full run: in, the beat at the badge, and out
+const SETTLE = 2200; // the slide before burns out, this one burns in, the badge lights
+const MID = 700; // part-way through the burn in
 
 test.describe('phase wick', () => {
   test.beforeEach(async ({ page }) => {
@@ -72,15 +74,15 @@ test.describe('phase wick', () => {
     await page.waitForSelector('main .relative.h-full', { timeout: 10_000 });
   });
 
-  test('travelling down, the flame comes in from above and carries on out below', async ({ page }) => {
+  test('travelling down, the flame comes in from above and stops at the number', async ({ page }) => {
     await page.keyboard.press('ArrowDown'); // Phase 01
+    await page.waitForTimeout(SETTLE);
     await page.keyboard.press('ArrowDown'); // Phase 02
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(MID);
 
     const mid = (await readWicks(page)).phases[1];
-    expect(mid.above!.draw, 'the stretch above burns first').toBe('burning');
+    expect(mid.above!.draw, 'the stretch above burns in').toBe('burning');
     expect(mid.above!.offset, 'revealed from the top').toBeGreaterThan(0);
-    expect(mid.below!.draw, 'the stretch below waits for the badge').toBe('hidden');
     expect(mid.badge, 'the badge has not lit yet').toBe('scale(0.18)');
     expect(mid.lit, 'nor has the headline').toBe('false');
 
@@ -89,16 +91,37 @@ test.describe('phase wick', () => {
     expect(snap.active).toContain('Phase 02');
     const p2 = snap.phases[1];
     expect(p2.above!.offset).toBe(0);
-    expect(p2.below!.offset).toBe(0);
     expect(p2.badge).toBe('scale(1)');
     expect(p2.lit).toBe('true');
+    expect(p2.below!.draw, 'the flame rests at the number; the road beyond stays unlit').toBe('hidden');
+
+    // Still resting there well after everything has settled.
+    await page.waitForTimeout(1500);
+    expect((await readWicks(page)).phases[1].below!.draw).toBe('hidden');
   });
 
-  test('travelling back up, the flame comes in from below', async ({ page }) => {
+  test('the flame only moves on when the reader does', async ({ page }) => {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown'); // Phase 02
+    await page.waitForTimeout(SETTLE + 400);
+    await page.keyboard.press('ArrowDown'); // leave 02 for 03
+    await page.waitForTimeout(200);
+
+    const leaving = (await readWicks(page)).phases[1];
+    expect(leaving.below!.draw, 'phase 02 burns out towards 03').toBe('burning');
+    expect(leaving.below!.offset, 'from the badge downwards').toBeGreaterThan(0);
+
+    await page.waitForTimeout(500);
+    const snap = await readWicks(page);
+    expect(snap.phases[1].below!.offset, 'out to the join').toBe(0);
+    expect(snap.phases[2].above!.draw, 'and phase 03 picks it up').toBe('burning');
+  });
+
+  test('travelling back up, the flame comes in from below and stops at the number', async ({ page }) => {
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); // Phase 03
     await page.waitForTimeout(SETTLE);
     await page.keyboard.press('ArrowUp'); // back to Phase 02
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(MID);
 
     const mid = (await readWicks(page)).phases[1];
     expect(mid.below!.draw).toBe('burning');
@@ -107,12 +130,12 @@ test.describe('phase wick', () => {
 
     await page.waitForTimeout(SETTLE);
     const p2 = (await readWicks(page)).phases[1];
-    expect(p2.above!.offset).toBe(0);
     expect(p2.below!.offset).toBe(0);
+    expect(p2.above!.draw).toBe('hidden');
     expect(p2.badge).toBe('scale(1)');
   });
 
-  test('the line is unbroken: each slide ends where the next begins', async ({ page }) => {
+  test('the road is unbroken: each slide ends where the next begins', async ({ page }) => {
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(SETTLE);
     const { phases } = await readWicks(page);
@@ -131,45 +154,37 @@ test.describe('phase wick', () => {
     await page.waitForTimeout(SETTLE);
     const first = (await readWicks(page)).phases[0];
     expect(first.above, 'nothing runs above the first badge').toBeNull();
-    expect(first.below!.offset).toBe(0);
-    expect(first.badge).toBe('scale(1)');
+    expect(first.badge, 'the first badge lights on its own').toBe('scale(1)');
+    expect(first.below!.draw, 'and the flame waits there').toBe('hidden');
 
-    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown'); // Phase 05
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(1400);
+    }
     await page.waitForTimeout(SETTLE);
-    const last = (await readWicks(page)).phases[4];
+    const snap = await readWicks(page);
+    expect(snap.active).toContain('Phase 05');
+    const last = snap.phases[4];
     expect(last.below, 'nothing runs below the last badge').toBeNull();
     expect(last.above!.offset).toBe(0);
     expect(last.badge).toBe('scale(1)');
   });
 
-  test('a slide being left stays fully lit while it is still on screen', async ({ page }) => {
+  test('turning back along the stretch already burnt redraws nothing', async ({ page }) => {
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); // Phase 03
     await page.waitForTimeout(SETTLE);
-    await page.keyboard.press('ArrowUp'); // direction change, Phase 03 slides away
+    await page.keyboard.press('ArrowUp'); // Phase 03 slides away, back the way the flame came
     await page.waitForTimeout(400); // mid-flight, still on screen
 
     const p3 = (await readWicks(page)).phases[2];
-    expect(p3.above!.offset).toBe(0);
-    expect(p3.below!.offset).toBe(0);
-  });
-
-  test('a slide left mid-run finishes its line, so the road never shows a gap', async ({ page }) => {
-    await page.keyboard.press('ArrowDown'); // Phase 01
-    await page.waitForTimeout(SETTLE);
-    await page.keyboard.press('ArrowDown'); // Phase 02
-    await page.waitForTimeout(1250); // the deck is free again; the flame has not left 02 yet
-    await page.keyboard.press('ArrowDown'); // Phase 03
-    await page.waitForTimeout(300);
-
-    const snap = await readWicks(page);
-    expect(snap.active).toContain('Phase 03');
-    expect(snap.phases[1].below!.offset, 'phase 02 ran its line out to the edge').toBe(0);
+    expect(p3.above!.offset, 'the stretch it came in on stays lit').toBe(0);
+    expect(p3.below!.draw, 'and nothing burns the other way').toBe('hidden');
   });
 
   test('repeat visits draw from the same end as the first visit', async ({ page }) => {
     const midFlight = async (key: 'ArrowDown' | 'ArrowUp', phase: number, seg: 'above' | 'below') => {
       await page.keyboard.press(key);
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(MID);
       return (await readWicks(page)).phases[phase][seg]!.offset;
     };
 
@@ -190,14 +205,15 @@ test.describe('phase wick', () => {
     expect(upAgain).toBeLessThan(0);
   });
 
-  test('with reduced motion the whole line is simply there', async ({ page }) => {
+  test('with reduced motion the badge is lit and the road to it is drawn', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload({ waitUntil: 'networkidle' });
     await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(600);
-    const p1 = (await readWicks(page)).phases[0];
-    expect(p1.below!.offset).toBe(0);
-    expect(p1.badge).toBe('scale(1)');
-    expect(p1.lit).toBe('true');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(900);
+    const p2 = (await readWicks(page)).phases[1];
+    expect(p2.above!.offset).toBe(0);
+    expect(p2.badge).toBe('scale(1)');
+    expect(p2.lit).toBe('true');
   });
 });

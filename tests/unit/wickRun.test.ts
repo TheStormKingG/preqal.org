@@ -1,51 +1,45 @@
 import { describe, it, expect } from 'vitest';
-import { wickPlan, wickDraw } from '../../lib/wickRun';
+import { wickEntry, wickExit, wickDraw } from '../../lib/wickRun';
 
-describe('wickPlan()', () => {
+describe('wickEntry() and wickExit()', () => {
   it('a middle phase going down: in from above, out below', () => {
-    expect(wickPlan(2, 5, true)).toEqual({ first: 'above', second: 'below', hiddenOffset: 1 });
+    expect(wickEntry(2, 5, true)).toBe('above');
+    expect(wickExit(2, 5, true)).toBe('below');
   });
 
   it('a middle phase going up: in from below, out above', () => {
-    expect(wickPlan(2, 5, false)).toEqual({ first: 'below', second: 'above', hiddenOffset: -1 });
+    expect(wickEntry(2, 5, false)).toBe('below');
+    expect(wickExit(2, 5, false)).toBe('above');
   });
 
-  it('the first phase going down lights its badge first, then runs out below', () => {
-    expect(wickPlan(0, 5, true)).toEqual({ first: null, second: 'below', hiddenOffset: 1 });
+  it('the road starts at the first badge', () => {
+    expect(wickEntry(0, 5, true)).toBeNull();
+    expect(wickExit(0, 5, true)).toBe('below');
+    expect(wickExit(0, 5, false)).toBeNull();
   });
 
-  it('the first phase going up is the end of the road', () => {
-    expect(wickPlan(0, 5, false)).toEqual({ first: 'below', second: null, hiddenOffset: -1 });
-  });
-
-  it('the last phase going down is the end of the road', () => {
-    expect(wickPlan(4, 5, true)).toEqual({ first: 'above', second: null, hiddenOffset: 1 });
-  });
-
-  it('the last phase going up lights its badge first, then runs out above', () => {
-    expect(wickPlan(4, 5, false)).toEqual({ first: null, second: 'above', hiddenOffset: -1 });
+  it('the road ends at the last badge', () => {
+    expect(wickExit(4, 5, true)).toBeNull();
+    expect(wickEntry(4, 5, false)).toBeNull();
+    expect(wickExit(4, 5, false)).toBe('above');
   });
 });
 
 describe('wickDraw()', () => {
-  const plan = wickPlan(2, 5, true);
-
-  it('the arriving stretch burns during "in" and stays burnt', () => {
-    expect(wickDraw('above', plan, 'idle')).toBe('hidden');
-    expect(wickDraw('above', plan, 'in')).toBe('burning');
-    expect(wickDraw('above', plan, 'lit')).toBe('burnt');
-    expect(wickDraw('above', plan, 'done')).toBe('burnt');
+  it('the arriving stretch burns in, then stays burnt', () => {
+    expect(wickDraw('above', 'above', null, 'idle')).toBe('hidden');
+    expect(wickDraw('above', 'above', null, 'in')).toBe('burning');
+    expect(wickDraw('above', 'above', null, 'lit')).toBe('burnt');
   });
 
-  it('the leaving stretch waits for the badge, then burns during "out"', () => {
-    expect(wickDraw('below', plan, 'in')).toBe('hidden');
-    expect(wickDraw('below', plan, 'lit')).toBe('hidden');
-    expect(wickDraw('below', plan, 'out')).toBe('burning');
-    expect(wickDraw('below', plan, 'done')).toBe('burnt');
+  it('the flame rests at the badge: the far stretch stays unlit until the slide is left', () => {
+    expect(wickDraw('below', 'above', null, 'in')).toBe('hidden');
+    expect(wickDraw('below', 'above', null, 'lit')).toBe('hidden');
+    expect(wickDraw('below', 'above', 'below', 'out')).toBe('burning');
   });
 
-  it('a stretch the slide does not have is never drawn', () => {
-    expect(wickDraw('above', wickPlan(0, 5, true), 'done')).toBeNull();
-    expect(wickDraw('below', wickPlan(4, 5, false), 'done')).toBeNull();
+  it('turning back along the stretch already burnt redraws nothing', () => {
+    expect(wickDraw('above', 'above', 'above', 'out')).toBe('burnt');
+    expect(wickDraw('below', 'above', 'above', 'out')).toBe('hidden');
   });
 });
