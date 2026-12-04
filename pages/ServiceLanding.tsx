@@ -264,7 +264,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       'Preqal Systems Builder takes your business from gaps to certification ready in nine months. We design your management system around how your business really works, train your team to own it and test everything before the real audit.',
     body: [
       'The programme covers ISO 9001 quality management, ISO 14001 environmental management and ISO 45001 occupational health and safety, alone or as one integrated system. Your documents are written in plain language your team can actually use, and your own staff are trained as internal auditors.',
-      'The final step is a mock certification audit run with the same rigour as the real thing. By the time your certification body arrives, you have already been through the questions, the evidence checks and the closing meeting. Preqal clients hold a 98% pass rate at certification audits.',
+      'The final step is a mock certification audit run with the same rigour as the real thing. By the time your certification body arrives, you have already been through the questions, the evidence checks and the closing meeting.',
     ],
     deliverables: ['Integrated management system design', 'Plain-language SOPs', 'Internal auditor training', 'Internal audit and management review', 'Mock certification audit'],
     audience: 'Guyanese and Caribbean businesses, from a one-person operation to five hundred staff, that want ISO 9001, ISO 14001 or ISO 45001 certification.',

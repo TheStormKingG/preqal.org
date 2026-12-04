@@ -54,7 +54,7 @@ const PHASES: Phase[] = [
     chapter: 'The Look',
     headline: <>Now, see it <em style={{ color: '#b45309' }}>clearly.</em></>,
     story:
-      'You are too close to your business to see its gaps. Five days with us — fully online — shows you everything.',
+      'You are too close to your business to see its gaps. Five days with us, fully online, shows you everything.',
     serviceName: 'Risk Scan™',
     servicePromise: 'A full virtual audit in five days. From GY$30,000.',
     deliverables: ['ISO 9001 gap analysis', 'Quality policy + organisation chart', 'Plain-language recommendations'],
@@ -719,14 +719,14 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
           onClick={() => deckApi?.goTo(1)}
           className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
         >
-          See how it works ↓
+          See how it works
         </button>
       ) : (
         <a
           href="#phase-1"
           className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
         >
-          See how it works ↓
+          See how it works
         </a>
       )}
     </div>
@@ -826,7 +826,7 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.35 }}
             >
-              Picture your business wins a big contract.
+              Picture your business winning a big contract.
             </motion.p>
 
           </motion.div>
@@ -889,17 +889,19 @@ const ProofSection: React.FC<{ deck?: boolean }> = ({ deck }) => (
               <em style={{ color: '#f59e0b' }}>didn't get lucky.</em>
             </h2>
             <p className="text-white/55 text-sm lg:text-base leading-relaxed max-w-[480px]">
-              Each one setup international standards.
+              Each one set up international standards.
             </p>
           </DeckAssemble>
-          <div className="flex flex-col gap-5 border-l border-white/15 pl-5 flex-shrink-0 md:flex-row md:gap-8 lg:gap-12 md:border-0 md:pl-0">
+          <div className="flex flex-col gap-3 border-l border-white/15 pl-5 flex-shrink-0 md:flex-row md:gap-8 lg:gap-12 md:border-0 md:pl-0">
             <DeckAssemble seed={1} spread={640} className="text-center">
-              <div className="text-[2.8rem] lg:text-[4.5rem] font-bold text-amber-400 leading-none">98%</div>
-              <div className="text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">pass rate</div>
+              {/* Two facts about how the work runs, not results. The old 98%
+                  pass rate had no source, so it came off the site (Release 2a). */}
+              <div className="text-[2.8rem] lg:text-[4.5rem] font-bold text-amber-400 leading-none">5</div>
+              <div className="text-base md:text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">days to see<br />your gaps</div>
             </DeckAssemble>
             <DeckAssemble seed={2} spread={640} className="text-center">
               <div className="text-[2.8rem] lg:text-[4.5rem] font-bold text-amber-400 leading-none">9</div>
-              <div className="text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">months to<br />certification</div>
+              <div className="text-base md:text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">months to build<br />your system</div>
             </DeckAssemble>
           </div>
         </div>

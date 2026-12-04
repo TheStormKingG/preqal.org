@@ -40,7 +40,7 @@ const CookieConsent: React.FC = () => {
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 28 }}
         >
-          <p className="hidden sm:block text-sm font-bold text-slate-900 mb-1.5">Cookies — your choice</p>
+          <p className="hidden sm:block text-sm font-bold text-slate-900 mb-1.5">Cookies, your choice</p>
           <p className="hidden sm:block text-xs text-slate-500 leading-relaxed mb-4">
             We'd like to use Google Analytics to understand how visitors use this site.
             No analytics run unless you say yes. See our{' '}
