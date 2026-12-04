@@ -84,7 +84,10 @@ const SLIDE_MS = 520; // one slide's travel
 const INERT = { inert: '' } as Record<string, string>;
 const PAGE_LOCK_MS = 420; // gesture cooldown while a slide pages inside itself
 
-const SlideDeck: React.FC<{ slides: DeckSlide[] }> = ({ slides }) => {
+/* `overlay` renders above the track, inside the deck's context but outside any
+   slide, so it stays put while slides travel past it (the journey rail on
+   Home). It must not take pointer events outside its own controls. */
+const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode }> = ({ slides, overlay }) => {
   const prefersReduced = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [slideH, setSlideH] = useState(0);
@@ -501,6 +504,7 @@ const SlideDeck: React.FC<{ slides: DeckSlide[] }> = ({ slides }) => {
             </motion.section>
           ))}
         </motion.div>
+        {overlay}
         <p className="sr-only">Use the arrow keys, or swipe, to move between slides.</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announce}
