@@ -7,6 +7,7 @@ import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
+import ParticleField from '../components/ParticleField';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { useWhatsApp, whatsAppLink, trackWhatsAppClick, heroWhatsAppLink, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
 import { trackEvent } from '../src/analytics/ga';
@@ -1208,7 +1209,7 @@ const Home: React.FC = () => {
   return (
     <>
       <SEO pageKey="home" extraSchemas={[getProfessionalServiceSchema()]} />
-      <SlideDeck slides={slides} overlay={<JourneyRail />} />
+      <SlideDeck slides={slides} overlay={<JourneyRail />} underlay={<ParticleField />} />
     </>
   );
 };

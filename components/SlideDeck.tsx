@@ -87,7 +87,11 @@ const PAGE_LOCK_MS = 420; // gesture cooldown while a slide pages inside itself
 /* `overlay` renders above the track, inside the deck's context but outside any
    slide, so it stays put while slides travel past it (the journey rail on
    Home). It must not take pointer events outside its own controls. */
-const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode }> = ({ slides, overlay }) => {
+const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; underlay?: React.ReactNode }> = ({
+  slides,
+  overlay,
+  underlay,
+}) => {
   const prefersReduced = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [slideH, setSlideH] = useState(0);
@@ -462,7 +466,9 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode }> = 
         }}
       >
         <motion.div
-          className="w-full"
+          /* z-10 keeps the track above the underlay, which comes later in the
+             markup so the track stays the wrapper's first child. */
+          className="relative z-10 w-full"
           animate={{ y: slideH ? -index * slideH : 0 }}
           /* Expo-out: nearly all of the travel happens in the first third, so
              the slide answers the gesture instantly and then settles. */
@@ -504,6 +510,9 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode }> = 
             </motion.section>
           ))}
         </motion.div>
+        {/* Sits behind every slide and stays still while they travel over it
+            (the particle field on Home). */}
+        {underlay}
         {overlay}
         <p className="sr-only">Use the arrow keys, or swipe, to move between slides.</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
