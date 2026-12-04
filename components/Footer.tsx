@@ -211,7 +211,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
           <div className="md:pt-7">
             <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">COMPLIANCE</h3>
             <p className="text-sm leading-relaxed mb-4 text-slate-500">
-              Integrated Quality, Safety & Compliance Systems — built around you, wherever you're growing.
+              Integrated Quality, Safety & Compliance Systems, built around you wherever you're growing.
             </p>
             <FooterComplianceStandards />
           </div>

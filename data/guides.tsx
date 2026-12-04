@@ -155,7 +155,7 @@ export const GUIDES: Guide[] = [
         h2: 'How Preqal prices it',
         paras: [
           'Preqal prices the full nine-month Systems Builder programme by the size of your team, paid monthly, with the tier confirmed before you commit. A solo founder pays a fraction of what a large organisation pays, and the price includes the system design, plain-language documents, staff training, internal audit, management review and a full mock certification audit.',
-          'The certification body fee sits outside that and is paid to the auditor you choose. We help you pick a reputable body and prepare you so thoroughly that our clients hold a 98% pass rate at that final audit.',
+          'The certification body fee sits outside that and is paid to the auditor you choose. We help you pick a reputable body and prepare you for that final audit with a full practice run first.',
         ],
       },
       {

@@ -14,7 +14,7 @@ async function open(page: Page, width: number, height: number) {
   await page.waitForTimeout(1500);
 }
 
-const promise = (page: Page) => page.getByText('Picture your business wins a big contract.');
+const promise = (page: Page) => page.getByText('Picture your business winning a big contract.');
 const heroImage = (page: Page) => page.getByRole('img', { name: /Business leader/i });
 const cta = (page: Page) => page.getByRole('link', { name: /Tell us about your business/i });
 const lookAround = (page: Page) => page.getByRole('button', { name: /See how it works/i });
@@ -132,17 +132,17 @@ test('the proof band is down to its claim and its numbers', async ({ page }) => 
   await expect(page.getByText('Your Phase 01 starts here')).toHaveCount(0);
   await expect(page.getByText('Expect no pressure')).toHaveCount(0);
   await expect(page.getByText('passed audits against ISO 9001')).toHaveCount(0);
-  await expect(page.getByText('Each one setup international standards.')).toBeVisible();
+  await expect(page.getByText('Each one set up international standards.')).toBeVisible();
 
   // The numbers stand half again as tall as the line they sit beside.
-  const stat = await page.getByText('98%').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const stat = await page.getByText('5', { exact: true }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   const body = await page
-    .getByText('Each one setup international standards.')
+    .getByText('Each one set up international standards.')
     .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(stat / body, 'the stat dwarfs the body copy').toBeGreaterThan(3);
   expect(stat, 'and is 1.5x what it was (48px)').toBeCloseTo(72, 0);
 
-  const label = await page.getByText('pass rate').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const label = await page.getByText(/days to see/).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(label, 'its caption grew with it (was 12px)').toBeCloseTo(18, 0);
 });
 
@@ -151,8 +151,8 @@ test('the proof band stands the claim beside the numbers on a phone', async ({ p
   await open(page, 390, 844);
   await toProof(page);
 
-  const claim = await page.getByText('Each one setup international standards.').boundingBox();
-  const stat = await page.getByText('98%').boundingBox();
+  const claim = await page.getByText('Each one set up international standards.').boundingBox();
+  const stat = await page.getByText('5', { exact: true }).boundingBox();
   const nine = await page.getByText('9', { exact: true }).boundingBox();
 
   expect(stat!.x, 'the numbers sit to the right of the claim').toBeGreaterThan(claim!.x + claim!.width - 4);
@@ -161,7 +161,7 @@ test('the proof band stands the claim beside the numbers on a phone', async ({ p
   // The hairline rule between the two columns.
   // pass rate -> its stat block -> the column that carries the rule
   const rule = await page
-    .getByText('pass rate')
+    .getByText(/days to see/)
     .evaluate((el) => parseFloat(getComputedStyle(el.parentElement!.parentElement as HTMLElement).borderLeftWidth));
   expect(rule, 'a rule divides them').toBeGreaterThan(0);
   expect(rule, 'and it stays a hairline').toBeLessThanOrEqual(2);
@@ -172,13 +172,13 @@ test('desktop keeps the numbers side by side and undivided', async ({ page }) =>
   await open(page, 1440, 900);
   await toProof(page);
 
-  const stat = await page.getByText('98%').boundingBox();
+  const stat = await page.getByText('5', { exact: true }).boundingBox();
   const nine = await page.getByText('9', { exact: true }).boundingBox();
   expect(nine!.x, 'side by side').toBeGreaterThan(stat!.x + stat!.width - 4);
   expect(Math.abs(nine!.y - stat!.y), 'on the same line').toBeLessThan(8);
 
   const rule = await page
-    .getByText('pass rate')
+    .getByText(/days to see/)
     .evaluate((el) => parseFloat(getComputedStyle(el.parentElement!.parentElement as HTMLElement).borderLeftWidth));
   expect(rule, 'no rule on desktop').toBe(0);
 });
