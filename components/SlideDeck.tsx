@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { warp } from './ParticleField';
 
 /* ─── Full-screen slide deck ───
    Replaces free scrolling with one-gesture-one-slide navigation: wheel,
@@ -440,10 +441,11 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
   useEffect(() => {
     if (prevIndex.current === index) return;
     prevIndex.current = index;
+    warp(dir === 1 ? 1 : -1); // the particle field behind the page jumps with the slide
     setAnnounce(`Slide ${index + 1} of ${count}: ${label}`);
     // preventScroll: a native scroll here would offset the transformed track.
     sectionRefs.current[index]?.focus({ preventScroll: true });
-  }, [index, count, label]);
+  }, [index, count, label, dir]);
 
   return (
     <DeckContext.Provider value={{ goTo, index, count, dir, slideH }}>
