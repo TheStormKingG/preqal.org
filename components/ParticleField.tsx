@@ -1,19 +1,22 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { useDeck } from './SlideDeck';
 
 /* ─── The particle field ───
-   A quiet field of dark dust behind the Home deck, on the light ground.
+   A quiet field of dark dust behind every page, on the light ground. It is
+   mounted once in App, fixed to the screen, so it carries on undisturbed
+   from page to page.
 
    At rest it is nearly still: each grain drifts very slowly towards the
    reader, and the whole field leans a little away from the pointer, nearer
    grains more than far ones, so it reads as depth.
 
-   When the reader moves between slides the field jumps: a burst of speed
-   stretches every grain into a streak radiating from the centre of the
-   screen, then the speed decays and the streaks shorten back into grains.
-   Moving down the deck flies forward (streaks rush outward); moving back up
-   flies backward (they fall inward).
+   When the reader moves the field jumps: a burst of speed stretches every
+   grain into a streak radiating from the centre of the screen, then the
+   speed decays and the streaks shorten back into grains. Three things count
+   as moving: changing slide in a deck (a full burst), opening another page
+   (a full burst), and scrolling a long page (a small push for each stretch
+   scrolled, so a slow read barely stirs it). Moving down or forward flies
+   forward (streaks rush outward); moving back up flies backward.
 
    Each grain lives in a simple 3D box: x and y across the screen, z for
    depth (1 is far, near 0 is close). It is drawn at x/z, y/z from the
@@ -48,22 +51,20 @@ const spawn = (g: Partial<Grain>, far: boolean): Grain => {
   return out;
 };
 
+/** Fired by anything that should send the field into a burst. `detail` is 1 (forward) or -1 (back). */
+export const WARP_EVENT = 'preqal:warp';
+export const warp = (dir: 1 | -1 = 1) => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(WARP_EVENT, { detail: dir }));
+};
+
+const SCROLL_KICK = KICK / 900; // a full burst takes about a screen and a bit of fast scrolling
+
 const ParticleField: React.FC = () => {
-  const deck = useDeck();
   const prefersReduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /* The loop reads these; React only writes them. Keeping them in a ref means
      a slide change never tears down and rebuilds the field. */
   const live = useRef({ kick: 0, w: 0, h: 0 });
-  const index = deck?.index ?? 0;
-  const dir = deck?.dir ?? 1;
-  const first = useRef(true);
-
-  // A slide change is a kick in the direction of travel.
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    live.current.kick += dir === 1 ? KICK : -KICK;
-  }, [index, dir]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -167,6 +168,17 @@ const ParticleField: React.FC = () => {
       aim.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
     const onVisibility = () => (document.hidden ? stop() : start());
+    const onWarp = (e: Event) => {
+      live.current.kick += (e as CustomEvent<number>).detail === -1 ? -KICK : KICK;
+    };
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      // Route changes jump the page to the top; that is not the reader scrolling.
+      if (Math.abs(dy) > window.innerHeight * 3) return;
+      live.current.kick += dy * SCROLL_KICK;
+    };
 
     resize();
     const ro = new ResizeObserver(() => { resize(); if (prefersReduced) draw(0); });
@@ -175,10 +187,16 @@ const ParticleField: React.FC = () => {
     else start();
     window.addEventListener('pointermove', onPointer, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
+    if (!prefersReduced) {
+      window.addEventListener(WARP_EVENT, onWarp);
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
     return () => {
       stop();
       ro.disconnect();
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener(WARP_EVENT, onWarp);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [prefersReduced]);
@@ -188,7 +206,7 @@ const ParticleField: React.FC = () => {
       ref={canvasRef}
       aria-hidden="true"
       data-particle-field
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[-1] h-full w-full"
     />
   );
 };
