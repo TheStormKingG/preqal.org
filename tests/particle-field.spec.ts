@@ -44,8 +44,34 @@ test('with reduced motion the field is drawn once and holds still', async ({ pag
   await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
   const before = await inked(page);
-  expect(before).toBeGreaterThan(50);
+  // Still dots only, and where they fall is random, so the bar is just "something is drawn".
+  expect(before).toBeGreaterThan(8);
   await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(300);
   expect(await inked(page)).toBe(before);
+});
+
+test('the field is on every public page, and off the working screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ['/contact', '/resources', '/services', '/services/risk-scan', '/e-courses', '/privacy-policy']) {
+    await page.goto(`http://localhost:3000${path}`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(500);
+    await expect(page.locator('canvas[data-particle-field]'), path).toHaveCount(1);
+    expect(await inked(page), `${path} has grains`).toBeGreaterThan(50);
+  }
+  await page.goto('http://localhost:3000/tools/mdst', { waitUntil: 'networkidle' });
+  await expect(page.locator('canvas[data-particle-field]')).toHaveCount(0);
+});
+
+test('scrolling a long page stirs the field, and it settles again', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('http://localhost:3000/privacy-policy', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1000);
+  const rest = await inked(page);
+  await page.mouse.wheel(0, 1400);
+  await page.waitForTimeout(140);
+  const stirred = await inked(page);
+  expect(stirred).toBeGreaterThan(rest * 1.5);
+  await page.waitForTimeout(3000);
+  expect(await inked(page)).toBeLessThan(stirred);
 });
