@@ -319,7 +319,7 @@ const PhaseSection: React.FC<{
                 className="text-xs font-bold uppercase tracking-widest"
                 style={{ color: isLit ? '#92400e' : '#55657a', transition: 'color 0.4s ease' }}
               >
-                Phase {phase.number} · {phase.chapter}
+                {phase.chapter}
               </p>
             </div>
 
@@ -384,11 +384,13 @@ const PhaseSection: React.FC<{
                 </motion.div>
                 <Link
                   to={href(`/services/${phase.waKey}`)}
-                  className="text-xs font-semibold text-amber-600 hover:text-amber-900 transition-colors border-b border-amber-300/50 hover:border-amber-500 pb-0.5"
+                  /* 44px tall so a thumb can hit it; the underline stays on the words. */
+                  className="group inline-flex items-center min-h-[44px] text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
                 >
                   {/* Five "Learn more"s tell a crawler nothing; the rest of the
                       sentence is there for it and for screen readers alike. */}
-                  Learn more<span className="sr-only"> about Preqal {phase.serviceName}</span>
+                  <span className="border-b border-amber-300/50 group-hover:border-amber-500 pb-0.5">Learn more</span>
+                  <span className="sr-only"> about Preqal {phase.serviceName}</span>
                 </Link>
               </div>
             </motion.div>
@@ -678,6 +680,123 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
   );
 };
 
+/* ─── The journey rail ───
+   The five phases as one line that stays still while the slides travel past
+   it. The amber part grows to the phase that is open, so the reader always
+   sees where they are on the road and what comes next. It shows on the five
+   phase slides only.
+   xl and up: a vertical line in the left margin, with numbered stops the
+   reader can press to jump to a phase (44px each). Below lg: five small dots
+   across the top right, for orientation only, so no undersized tap targets.
+   Between lg and xl the margin is too narrow, and the wick carries it alone. */
+const JourneyRail: React.FC = () => {
+  const deck = useDeck();
+  const prefersReduced = useReducedMotion();
+  if (!deck) return null;
+  const step = deck.index - PHASE_SLIDE_OFFSET; // 0 to 4 on a phase slide
+  const last = PHASES.length - 1;
+  const onPhase = step >= 0 && step <= last;
+  const fill = onPhase ? step / last : step < 0 ? 0 : 1;
+  const grow = prefersReduced ? 'none' : 'transform .7s cubic-bezier(0.16, 1, 0.3, 1)';
+  const fade = prefersReduced ? 'none' : 'opacity .3s ease-out';
+
+  return (
+    <>
+      <nav
+        aria-label="The five phases"
+        aria-hidden={!onPhase}
+        className="hidden xl:block absolute left-6 top-1/2 -translate-y-1/2 z-20"
+        style={{ opacity: onPhase ? 1 : 0, pointerEvents: onPhase ? 'auto' : 'none', transition: fade }}
+      >
+        <ol className="relative flex flex-col items-center gap-6">
+          {/* the groove, pressed into the page */}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 -translate-x-1/2 top-[22px] bottom-[22px] w-[3px] rounded-full"
+            style={{ background: '#d1d9e6', boxShadow: 'inset 1px 1px 2px #a3b1c6, inset -1px -1px 2px #ffffff' }}
+          />
+          {/* the lit line, drawn down to the open phase */}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 -translate-x-1/2 top-[22px] bottom-[22px] w-[3px] rounded-full origin-top"
+            style={{ background: 'linear-gradient(#f59e0b, #d97706)', transform: `scaleY(${fill})`, transition: grow }}
+          />
+          {PHASES.map((p, i) => {
+            const reached = onPhase && i <= step;
+            const current = i === step;
+            return (
+              <li key={p.number} className="relative">
+                <motion.button
+                  type="button"
+                  tabIndex={onPhase ? 0 : -1}
+                  onClick={() => deck.goTo(PHASE_SLIDE_OFFSET + i)}
+                  aria-label={`Phase ${p.number}, ${p.chapter}`}
+                  aria-current={current ? 'step' : undefined}
+                  title={p.chapter}
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={springBtn}
+                  className="h-11 w-11 rounded-full flex items-center justify-center text-xs font-extrabold outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:ring-offset-[#e0e5ec]"
+                  style={
+                    reached
+                      ? {
+                          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                          color: '#0f172a',
+                          boxShadow: current
+                            ? '4px 4px 10px rgba(217,119,6,0.4), -3px -3px 8px rgba(255,255,255,0.8)'
+                            : '2px 2px 5px rgba(217,119,6,0.3), -2px -2px 5px rgba(255,255,255,0.7)',
+                        }
+                      : {
+                          background: '#e0e5ec',
+                          color: '#55657a',
+                          boxShadow: '3px 3px 6px #a3b1c6, -3px -3px 6px #ffffff',
+                        }
+                  }
+                >
+                  {p.number}
+                </motion.button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div
+        aria-hidden="true"
+        className="lg:hidden absolute top-3 right-4 z-20 w-[92px] h-3 pointer-events-none"
+        style={{ opacity: onPhase ? 1 : 0, transition: fade }}
+      >
+        <span
+          className="absolute left-[5px] right-[5px] top-1/2 -translate-y-1/2 h-[2px] rounded-full"
+          style={{ background: '#c8d0dc' }}
+        />
+        <span
+          className="absolute left-[5px] right-[5px] top-1/2 -translate-y-1/2 h-[2px] rounded-full origin-left"
+          style={{ background: '#d97706', transform: `scaleX(${fill})`, transition: grow }}
+        />
+        {PHASES.map((p, i) => {
+          const reached = onPhase && i <= step;
+          return (
+            <span
+              key={p.number}
+              className="absolute top-1/2 rounded-full"
+              style={{
+                left: `calc(5px + (100% - 10px) * ${i / last})`,
+                width: 10,
+                height: 10,
+                transform: `translate(-50%, -50%) scale(${i === step ? 1 : 0.7})`,
+                background: reached ? '#d97706' : '#e0e5ec',
+                boxShadow: reached ? 'none' : 'inset 1px 1px 2px #a3b1c6, inset -1px -1px 2px #ffffff',
+                transition: prefersReduced ? 'none' : 'background .3s ease-out, transform .3s ease-out',
+              }}
+            />
+          );
+        })}
+      </div>
+    </>
+  );
+};
+
 /* ─── Hero ─── */
 const JOURNEY_CTA =
   'inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-xl text-slate-900 font-bold text-sm whitespace-nowrap';
@@ -717,16 +836,16 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
         <button
           type="button"
           onClick={() => deckApi?.goTo(1)}
-          className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
+          className="group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
         >
-          See how it works
+          <span className="border-b-2 border-amber-300/50 group-hover:border-amber-500">See how it works</span>
         </button>
       ) : (
         <a
           href="#phase-1"
-          className="text-sm text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500"
+          className="group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
         >
-          See how it works
+          <span className="border-b-2 border-amber-300/50 group-hover:border-amber-500">See how it works</span>
         </a>
       )}
     </div>
@@ -741,15 +860,9 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
         <div className="flex flex-col lg:flex-row lg:items-center lg:gap-14">
 
           <div className={`flex-1 lg:max-w-[580px] lg:mb-0 ${deck ? 'mb-4' : 'mb-10'}`}>
-            <motion.div
-              className={`inline-flex items-center gap-2 text-amber-600 text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full ${deck ? 'py-1.5 mb-2 lg:mb-5' : 'mb-8'}`}
-              style={{ background: '#e0e5ec', boxShadow: '3px 3px 6px #a3b1c6, -3px -3px 6px #ffffff' }}
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}
-            >
-              <span className="text-amber-500" aria-hidden="true">◆</span>
-              <span>From Idea to Bank</span>
-            </motion.div>
-
+            {/* No badge over the headline. A pill that announces the heading is
+                one of the common marks of an AI-made page, and the headline
+                already says what Preqal does (look release, Dec 2026). */}
             {/* The headline says what the visitor gets, in the words the title
                 tag and the one non-brand search ("iso 9001") use. Preqal sets
                 systems up; an accredited body certifies them, so the headline
@@ -1015,7 +1128,7 @@ const Home: React.FC = () => {
   return (
     <>
       <SEO pageKey="home" extraSchemas={[getProfessionalServiceSchema()]} />
-      <SlideDeck slides={slides} />
+      <SlideDeck slides={slides} overlay={<JourneyRail />} />
     </>
   );
 };
