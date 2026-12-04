@@ -892,16 +892,16 @@ const ProofSection: React.FC<{ deck?: boolean }> = ({ deck }) => (
               Each one set up international standards.
             </p>
           </DeckAssemble>
-          <div className="flex flex-col gap-5 border-l border-white/15 pl-5 flex-shrink-0 md:flex-row md:gap-8 lg:gap-12 md:border-0 md:pl-0">
+          <div className="flex flex-col gap-3 border-l border-white/15 pl-5 flex-shrink-0 md:flex-row md:gap-8 lg:gap-12 md:border-0 md:pl-0">
             <DeckAssemble seed={1} spread={640} className="text-center">
               {/* Two facts about how the work runs, not results. The old 98%
                   pass rate had no source, so it came off the site (Release 2a). */}
               <div className="text-[2.8rem] lg:text-[4.5rem] font-bold text-amber-400 leading-none">5</div>
-              <div className="text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">days to see<br />your gaps</div>
+              <div className="text-base md:text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">days to see<br />your gaps</div>
             </DeckAssemble>
             <DeckAssemble seed={2} spread={640} className="text-center">
               <div className="text-[2.8rem] lg:text-[4.5rem] font-bold text-amber-400 leading-none">9</div>
-              <div className="text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">months to build<br />your system</div>
+              <div className="text-base md:text-lg text-white/60 font-medium mt-1 md:mt-2 leading-snug">months to build<br />your system</div>
             </DeckAssemble>
           </div>
         </div>
