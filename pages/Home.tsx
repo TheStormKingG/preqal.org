@@ -7,7 +7,7 @@ import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
-import { wickPlan, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
+import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { useWhatsApp, whatsAppLink, trackWhatsAppClick, heroWhatsAppLink, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
 import { trackEvent } from '../src/analytics/ga';
 import { href } from '../lib/paths';
@@ -448,56 +448,37 @@ const PhaseSection: React.FC<{
 const PHASE_SLIDE_OFFSET = 1; // slide 0 is the hero; Phase 01 is slide 1
 
 /* ─── The wick ───
-   One unbroken fuse threaded through the five numbered badges. On each slide
-   it has two stretches: above the badge and below it. The bottom of one slide
-   and the top of the next meet at the same point (the middle of the slide),
-   so across the deck it reads as one road.
+   One road through the five numbered badges. It runs straight down the
+   gutter between the copy and the image, and at each slide a short rounded
+   branch turns off it into that slide's number, the way a station sits on a
+   line. The bottom of one slide and the top of the next meet at the same
+   point, so across the deck it is one line.
 
-   A run has three beats. The flame comes in along one stretch, picking up
-   speed. It reaches the badge, which pops and throws off a ring while the
-   photograph warms from grey and the amber word in the headline lights. Then
-   the flame carries on out of the far edge towards the next phase, slowing
-   as it goes. Which stretch is which depends on the way the reader is moving
-   (see lib/wickRun).
+   The whole road is always there as a faint groove pressed into the page, so
+   the reader can see where it goes. The flame fills the groove with amber.
 
-   The flame itself is three strokes on the same path: the calm burnt line it
-   leaves behind, a short bright spark at the front, and a longer soft trail
-   behind the spark.
+   The flame stops at the number. Arriving, it burns in along the road and
+   up the branch, gathering speed, and the badge lights: it pops, throws off
+   two rings, the photograph warms from grey and the amber word in the
+   headline lights. Then it rests there. Only when the reader moves on does
+   the flame come back out of the badge and burn away along the road, and the
+   next slide picks it up from the same point.
 
-   The path is built in device pixels from the badge's measured position, so
-   the line genuinely passes through the number rather than near it. */
-const WICK_AMPLITUDE = 22; // px either side of the gutter, so the line stays between the columns
+   The flame itself is three strokes on the same path: the burnt line it
+   leaves behind, a short bright spark at the front, and a soft trail.
+
+   The path is built in device pixels from the badge's measured position. */
 const MOBILE_WICK_X = 10;  // px from the left edge, where the phone's wick has always run
-const BURN_START_MS = 150; // lets the slide begin to arrive before anything lights
-const BURN_IN_MS = 760;    // flame travelling towards a badge
-const BURN_IN_PHONE_MS = 340; // the phone's badge sits near the top, so the run in is short
-const LIT_FIRST_MS = 160;  // a badge with no stretch to arrive along lights almost at once
-const HOLD_MS = 190;       // the beat between the badge lighting and the flame moving on
-const BURN_OUT_MS = 840;   // flame leaving the badge towards the next phase
+const JOIN_BEND = 70;      // px over which the road eases from a slide's edge to its gutter
+const BURN_IN_MS = 720;    // flame travelling towards a badge
+const BURN_IN_PHONE_MS = 380; // the phone's badge sits near the top, so the run in is short
+const LIT_FIRST_MS = 160;  // a badge with no road to arrive along lights almost at once
+const LEAVE_MS = 430;      // flame burning away from a badge as its slide is left
 const BURST_MS = 950;      // how long the rings stay mounted
-const IN_EASE = 'cubic-bezier(0.5, 0, 0.85, 0.55)';   // gathers speed into the badge
-const OUT_EASE = 'cubic-bezier(0.15, 0.55, 0.3, 1)';  // leaves quickly, then settles
+const IN_EASE = 'cubic-bezier(0.45, 0, 0.8, 0.6)';   // gathers speed into the badge
+const OUT_EASE = 'cubic-bezier(0.4, 0, 0.9, 0.7)';   // gathers speed off the slide, to hand over
 const SPARK_LEN = 0.05;    // share of a stretch the bright front covers
-const TRAIL_LEN = 0.24;    // share of a stretch the soft trail covers
-
-/** A smooth hand-drawn line running through every anchor point. */
-const spline = (pts: [number, number][]) => {
-  if (pts.length < 2) return '';
-  const n = (v: number) => v.toFixed(1);
-  let d = `M ${n(pts[0][0])} ${n(pts[0][1])}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] ?? p2;
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ` C ${n(c1x)} ${n(c1y)}, ${n(c2x)} ${n(c2y)}, ${n(p2[0])} ${n(p2[1])}`;
-  }
-  return d;
-};
+const TRAIL_LEN = 0.22;    // share of a stretch the soft trail covers
 
 /* One stretch of wick: the burnt line, and while it burns, the spark and its
    trail. All three share one path and one timing, so the spark sits exactly
@@ -531,6 +512,10 @@ const WickStretch: React.FC<{
   });
   return (
     <>
+      {/* The groove: the unlit road, pressed into the page. A pale line one
+          pixel down and right of a darker one reads as a shallow channel. */}
+      <path d={d} fill="none" stroke="#ffffff" strokeWidth={3} strokeLinecap="round" transform="translate(1 1)" />
+      <path d={d} fill="none" stroke="#c3ccd9" strokeWidth={3} strokeLinecap="round" />
       <path
         data-wick={name}
         data-wick-draw={draw}
@@ -577,8 +562,30 @@ const WickStretch: React.FC<{
   );
 };
 
-interface Geom { w: number; h: number; gx: number; bx: number; by: number }
-interface WickSeq { stage: WickStage; burst: boolean; down: boolean }
+interface Geom { w: number; h: number; gx: number; bx: number; by: number; br: number }
+interface WickSeq { stage: WickStage; burst: boolean; down: boolean; outDown: boolean }
+
+/* The two stretches of road on one slide. `mx` is where the road crosses the
+   slide's top and bottom edges, `cx` is the gutter it runs down, and the
+   branch turns off at the badge's height into the badge's near edge. Both
+   stretches run on under the badge to its centre, so no end ever shows. */
+const wickPaths = (g: Geom, mx: number, cx: number): Record<WickSegment, string> => {
+  const n = (v: number) => v.toFixed(1);
+  const side = g.bx < cx ? -1 : 1;           // which side of the road the badge is on
+  const ex = g.bx - side * g.br;             // the badge's near edge
+  const r = Math.max(4, Math.min(Math.abs(ex - cx), 30, g.by / 2)); // radius of the turn
+  const tx = cx + side * r;                  // where the turn ends, on the branch
+  const bend = Math.min(JOIN_BEND, Math.max(0, g.by - r) / 2);
+  const bendOut = Math.min(JOIN_BEND, Math.max(0, g.h - g.by - r) / 2);
+  return {
+    above:
+      `M ${n(mx)} 0 C ${n(mx)} ${n(bend)}, ${n(cx)} ${n(bend)}, ${n(cx)} ${n(bend * 2)} ` +
+      `L ${n(cx)} ${n(g.by - r)} Q ${n(cx)} ${n(g.by)}, ${n(tx)} ${n(g.by)} L ${n(g.bx)} ${n(g.by)}`,
+    below:
+      `M ${n(g.bx)} ${n(g.by)} L ${n(tx)} ${n(g.by)} Q ${n(cx)} ${n(g.by)}, ${n(cx)} ${n(g.by + r)} ` +
+      `L ${n(cx)} ${n(g.h - bendOut * 2)} C ${n(cx)} ${n(g.h - bendOut)}, ${n(mx)} ${n(g.h - bendOut)}, ${n(mx)} ${n(g.h)}`,
+  };
+};
 
 const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index }) => {
   const deck = useDeck();
@@ -587,20 +594,17 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
   const wrapRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
   const [geom, setGeom] = useState<Geom | null>(null);
-  const [seq, setSeq] = useState<WickSeq>({ stage: 'idle', burst: false, down: true });
+  const [seq, setSeq] = useState<WickSeq>({ stage: 'idle', burst: false, down: true, outDown: true });
 
   const active = deck ? deck.index === PHASE_SLIDE_OFFSET + index : true;
   const near = deck ? Math.abs(deck.index - (PHASE_SLIDE_OFFSET + index)) <= 1 : true;
   /* The flame travels the way the reader is moving: down the deck it arrives
      from above, back up the deck it arrives from below. */
   const goingDown = deck ? deck.dir === 1 : true;
-  /* Once a run has started it keeps the direction it started in. A later
-     direction change must not redraw a slide that is already on its way out. */
-  const down = seq.stage === 'idle' ? goingDown : seq.down;
-  const plan = wickPlan(index, PHASES.length, down);
-  const entryPlan = wickPlan(index, PHASES.length, goingDown);
-  const hasFirst = entryPlan.first !== null;
-  const hasSecond = entryPlan.second !== null;
+  const count = PHASES.length;
+  /* Whether a road leads in from the slide just left. If it does, that slide
+     is burning its way out first, and this one waits to pick the flame up. */
+  const hasEntry = wickEntry(index, count, goingDown) !== null;
   const inMs = phone ? BURN_IN_PHONE_MS : BURN_IN_MS;
 
   /* Where the badge sits and where the gutter runs, in slide pixels.
@@ -629,6 +633,7 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
         gx: gutter,
         bx: br.left + br.width / 2 - er.left,
         by: br.top + br.height / 2 - er.top,
+        br: br.width / 2,
       });
     };
     measure();
@@ -647,80 +652,80 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
     };
   }, []);
 
-  /* Run the fuse whenever this slide becomes the current one. Timers rather
-     than animation callbacks, so the sequence still completes if the browser
-     throttles animations mid-transition. */
+  /* Run the fuse whenever this slide becomes the current one, and burn it
+     away when the slide is left. Timers rather than animation callbacks, so
+     the sequence still completes if the browser throttles animations. */
   useEffect(() => {
     if (prefersReduced) return;
     const t: number[] = [];
-    const at = (ms: number, next: WickSeq | ((s: WickSeq) => WickSeq)) =>
+    const at = (ms: number, next: (s: WickSeq) => WickSeq) =>
       t.push(window.setTimeout(() => setSeq(next), ms));
-    const dir = goingDown; // the direction this slide was entered with
+    const dir = goingDown; // the direction of the move that caused this
     if (active) {
       // Clear anything held over from the last visit before the fuse re-runs.
-      at(0, { stage: 'idle', burst: false, down: dir });
-      // Beat one: the flame comes in. Skipped where the road starts here.
-      const lit = hasFirst ? BURN_START_MS + inMs : LIT_FIRST_MS;
-      if (hasFirst) at(BURN_START_MS, { stage: 'in', burst: false, down: dir });
-      // Beat two: the badge lights.
-      at(lit, { stage: 'lit', burst: true, down: dir });
-      // Beat three: the flame moves on. Skipped where the road ends here.
-      const settled = hasSecond ? lit + HOLD_MS + BURN_OUT_MS : lit + HOLD_MS;
-      if (hasSecond) at(lit + HOLD_MS, (s) => ({ ...s, stage: 'out' }));
-      at(settled, (s) => ({ ...s, stage: 'done' }));
+      at(0, (s) => ({ ...s, stage: 'idle', burst: false, down: dir }));
+      // The flame comes in, once the slide being left has burnt out to the join.
+      if (hasEntry) at(LEAVE_MS, (s) => ({ ...s, stage: 'in' }));
+      // The badge lights, and there the flame rests.
+      const lit = hasEntry ? LEAVE_MS + inMs : LIT_FIRST_MS;
+      at(lit, (s) => ({ ...s, stage: 'lit', burst: true }));
       at(lit + BURST_MS, (s) => ({ ...s, burst: false }));
     } else {
-      /* Leaving. Finish the line at once if the run was cut short, so the
-         road never shows a gap between this slide and the one arriving. Then
-         hold it while the slide travels off-screen, and rewind so the fuse
+      /* Leaving: the flame comes back out of the badge and burns away along
+         the road towards the slide the reader is heading for. The line is
+         held while the slide travels off-screen, then rewound so the fuse
          runs again on the way back. A slide that was never lit stays unlit. */
-      at(0, (s) => (s.stage === 'idle' ? s : { ...s, stage: 'done', burst: false }));
+      at(0, (s) => (s.stage === 'idle' ? s : { ...s, stage: 'out', burst: false, outDown: dir }));
       at(950, (s) => ({ ...s, stage: 'idle', burst: false }));
     }
     return () => t.forEach(clearTimeout);
-  }, [active, goingDown, hasFirst, hasSecond, inMs, prefersReduced]);
+  }, [active, goingDown, hasEntry, inMs, prefersReduced]);
 
-  const stage: WickStage = prefersReduced ? 'done' : seq.stage;
+  /* Reduced motion: no flame. The badge is simply lit and the road up to it
+     is simply drawn. */
+  const stage: WickStage = prefersReduced ? 'lit' : seq.stage;
+  const down = prefersReduced ? true : seq.down;
+  const entry = wickEntry(index, count, down);
+  const exit = stage === 'out' ? wickExit(index, count, seq.outDown) : null;
   const pop: 'hidden' | 'shown' = stage === 'idle' || stage === 'in' ? 'hidden' : 'shown';
   const burst = !prefersReduced && seq.burst;
 
   const gradId = `wick-flame-${index}`;
-  /* The wick enters and leaves every slide at its horizontal middle, so the
-     end of one slide's line is the start of the next. In between it runs
-     down the gutter between the copy and the image, and bows across to meet
-     that slide's numbered badge on the way past. */
-  const paths: Record<WickSegment, string> = { above: '', below: '' };
-  if (geom) {
-    const mx = geom.w / 2;
-    const cx = geom.gx;
-    const A = WICK_AMPLITUDE;
-    const lean = geom.bx < cx ? -1 : 1; // which side of the gutter the badge is on
-    paths.above = spline([
-      [mx, 0],
-      [cx + A * lean, geom.by * 0.34],
-      [cx - A * 0.55 * lean, geom.by * 0.68],
-      [geom.bx, geom.by],
-    ]);
-    const drop = geom.h - geom.by;
-    /* Leaving, the line ducks out of the gutter side of the badge straight
-       away. The headline starts directly under the badge, and a line that
-       left through the bottom would cut across its first letter. */
-    paths.below = spline([
-      [geom.bx, geom.by],
-      [cx + 4 * lean, geom.by + 36],
-      [cx - A * 0.55 * lean, geom.by + drop * 0.3],
-      [cx + A * lean, geom.by + drop * 0.62],
-      [mx, geom.h],
-    ]);
-  }
-  /* Phones keep the shape the phone has always had: one straight amber line
-     hugging the left edge, top to bottom, already unbroken from slide to
-     slide. It burns across the whole run, with the same spark at its front. */
-  const mobileLine = geom
-    ? `M ${MOBILE_WICK_X} 0 L ${MOBILE_WICK_X} ${geom.h.toFixed(1)}`
-    : '';
-  const mobileDraw = stage === 'idle' ? 'hidden' : stage === 'done' ? 'burnt' : 'burning';
-  const mobileMs = (hasFirst ? inMs : 0) + HOLD_MS + (hasSecond ? BURN_OUT_MS : 0);
+  const stretches = (g: Geom, mx: number, cx: number, id: string, trail: boolean) => {
+    const paths = wickPaths(g, mx, cx);
+    return (['above', 'below'] as const).map((name) => {
+      // The road starts at 01 and ends at 05: nothing above the first, nothing below the last.
+      if ((name === 'above' && index === 0) || (name === 'below' && index === count - 1)) return null;
+      const arriving = name === entry;
+      return (
+        <WickStretch
+          key={name}
+          name={name}
+          d={paths[name]}
+          draw={wickDraw(name, entry, exit, stage)}
+          /* Which end the flame starts from. A stretch that is not the way
+             in can only ever be the way out, and its direction is fixed:
+             out along `below` is downward, out along `above` is upward. It
+             is armed at that end while it waits, so it never draws backwards. */
+          down={arriving ? down : name === 'below'}
+          ms={arriving ? inMs : LEAVE_MS}
+          ease={arriving ? IN_EASE : OUT_EASE}
+          gradId={id}
+          trail={trail}
+        />
+      );
+    });
+  };
+  const gradient = (id: string, h: number) => (
+    <defs>
+      {/* userSpaceOnUse: a bounding-box gradient paints nothing on a
+          perfectly straight line, which has no width to measure. */}
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={h}>
+        <stop offset="0%" stopColor="#f59e0b" />
+        <stop offset="100%" stopColor="#d97706" />
+      </linearGradient>
+    </defs>
+  );
 
   return (
     <div ref={wrapRef} className="relative h-full flex items-center px-4 sm:px-6 lg:px-8">
@@ -731,31 +736,9 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
           width={geom.w}
           height={geom.h}
         >
-          <defs>
-            {/* userSpaceOnUse: a bounding-box gradient paints nothing on a
-                perfectly straight line, which has no width to measure. */}
-            <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={geom.h}>
-              <stop offset="0%" stopColor="#e08a0b" />
-              <stop offset="100%" stopColor="#c26a06" />
-            </linearGradient>
-          </defs>
-          {(['above', 'below'] as const).map((name) => {
-            const draw = wickDraw(name, plan, stage);
-            if (!draw) return null;
-            const arriving = name === plan.first;
-            return (
-              <WickStretch
-                key={name}
-                name={name}
-                d={paths[name]}
-                draw={draw}
-                down={down}
-                ms={arriving ? inMs : BURN_OUT_MS}
-                ease={arriving ? IN_EASE : OUT_EASE}
-                gradId={gradId}
-              />
-            );
-          })}
+          {gradient(gradId, geom.h)}
+          {/* Desktop: in and out at the slide's middle, down the gutter between. */}
+          {stretches(geom, geom.w / 2, geom.gx, gradId, true)}
         </svg>
       )}
       {geom && (
@@ -765,22 +748,9 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
           width={geom.w}
           height={geom.h}
         >
-          <defs>
-            <linearGradient id={`${gradId}-m`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={geom.h}>
-              <stop offset="0%" stopColor="#e08a0b" />
-              <stop offset="100%" stopColor="#c26a06" />
-            </linearGradient>
-          </defs>
-          <WickStretch
-            name="above"
-            d={mobileLine}
-            draw={mobileDraw}
-            down={down}
-            ms={mobileMs}
-            ease="cubic-bezier(0.45, 0, 0.55, 1)"
-            gradId={`${gradId}-m`}
-            trail={false}
-          />
+          {gradient(`${gradId}-m`, geom.h)}
+          {/* Phones: the same road, hugging the left edge. */}
+          {stretches(geom, MOBILE_WICK_X, MOBILE_WICK_X, `${gradId}-m`, false)}
         </svg>
       )}
       <div className="relative z-10 max-w-6xl mx-auto w-full deck-fit deck-dense">

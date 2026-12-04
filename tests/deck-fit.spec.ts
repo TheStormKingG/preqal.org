@@ -69,7 +69,7 @@ for (const s of SIZES) {
   });
 }
 
-test('phones keep the straight edge wick, desktop keeps the gutter curve', async ({ page }) => {
+test('phones keep the wick on the left edge, desktop runs it down the gutter', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
   await page.keyboard.press('ArrowDown');
@@ -78,19 +78,27 @@ test('phones keep the straight edge wick, desktop keeps the gutter curve', async
 
   const mobile = await page.evaluate(() => {
     const active = document.querySelector('main section[aria-hidden="false"]');
-    const path = active?.querySelector('.lg\\:hidden path[stroke^="url(#wick"]');
-    const box = path?.getBoundingClientRect();
-    return { d: path?.getAttribute('d') ?? '', h: Math.round(box?.height ?? 0) };
+    const paths = Array.from(active?.querySelectorAll('.lg\\:hidden path[data-wick]') ?? []);
+    const boxes = paths.map((p) => p.getBoundingClientRect());
+    return {
+      d: paths.map((p) => p.getAttribute('d') ?? ''),
+      top: Math.min(...boxes.map((b) => b.top)),
+      bottom: Math.max(...boxes.map((b) => b.bottom)),
+      left: Math.min(...boxes.map((b) => b.left)),
+    };
   });
-  // a straight line hugging the left edge, running the full slide
-  expect(mobile.d).toMatch(/^M 10 0 L 10 /);
-  expect(mobile.h).toBeGreaterThan(400);
+  // a road hugging the left edge, top of the slide to the bottom, in two stretches
+  expect(mobile.d).toHaveLength(2);
+  expect(mobile.d[0]).toMatch(/^M 10\.0 0 /);
+  expect(mobile.d[1]).toMatch(/ 10\.0 \d+\.\d$/);
+  expect(mobile.left).toBeLessThan(14);
+  expect(mobile.bottom - mobile.top).toBeGreaterThan(400);
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(1200);
   const desktopCurved = await page.evaluate(() => {
     const p = document.querySelector('main .hidden.lg\\:block path[stroke^="url(#wick"]');
-    return (p?.getAttribute('d') ?? '').includes('C'); // the spline through the gutter
+    return (p?.getAttribute('d') ?? '').includes('Q'); // the rounded turn off the gutter into the badge
   });
   expect(desktopCurved).toBe(true);
 });
