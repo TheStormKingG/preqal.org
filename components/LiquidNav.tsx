@@ -54,8 +54,12 @@ const LEAD = { type: 'spring', stiffness: 430, damping: 34, mass: 0.9 } as const
 const TRAIL = { type: 'spring', stiffness: 150, damping: 17, mass: 1.1 } as const;
 
 /* ─── Wavy hover line ─── */
-const WAVE_LEN = 12; // px from crest to crest
-const WAVE_AMP = 2.2; // px above and below the middle
+/* Gentle on purpose: half the waves, half the height, half the speed and a
+   third thinner than the first version, which read as busy. */
+const WAVE_LEN = 24; // px from crest to crest
+const WAVE_AMP = 1.1; // px above and below the middle
+const WAVE_SPEED = 8.6; // px per second the wave drifts sideways
+const WAVE_STROKE = 1.2; // px
 const wavePath = (() => {
   // Long enough to cover the widest label plus one wavelength to scroll into.
   let d = `M 0 3 q ${WAVE_LEN / 4} ${-WAVE_AMP * 2} ${WAVE_LEN / 2} 0`;
@@ -77,10 +81,10 @@ const WaveLine: React.FC<{ show: boolean; reduced: boolean }> = ({ show, reduced
         d={wavePath}
         fill="none"
         stroke="#f59e0b"
-        strokeWidth={1.8}
+        strokeWidth={WAVE_STROKE}
         strokeLinecap="round"
         animate={reduced || !show ? { x: 0 } : { x: [0, -WAVE_LEN] }}
-        transition={reduced || !show ? { duration: 0 } : { duration: 0.7, ease: 'linear', repeat: Infinity }}
+        transition={reduced || !show ? { duration: 0 } : { duration: WAVE_LEN / WAVE_SPEED, ease: 'linear', repeat: Infinity }}
       />
     </svg>
   </motion.span>
