@@ -101,24 +101,25 @@ test('desktop keeps the top nav and shows no tab bar', async ({ page }) => {
 
 /* The two bars are meant to be the same control in two places, so these
    compare them against each other rather than against colours written down
-   here — the point is that they match, whatever the palette says. The phone
-   bar wears the top bar's treatment: a plain label, underlined in amber where
-   you are. */
+   here — the point is that they match, whatever the palette says. Both bars
+   are the same LiquidNav: a plain label, sitting on the amber blob where you
+   are. */
 const tabLook = async (page: Page, width: number, bar: string) => {
   await page.setViewportSize({ width, height: 844 });
   await open(page, '/resources');
   const active = page.locator(bar).getByRole('link', { name: 'Templates' });
   await expect(active).toHaveAttribute('aria-current', 'page');
   return active.evaluate((el) => {
-    const label = (el.querySelector('span:not([data-nav-underline])') ?? el) as HTMLElement;
+    const label = (el.querySelector('span:not([data-nav-wave])') ?? el) as HTMLElement;
     const cs = getComputedStyle(label);
-    const rule = el.querySelector('[data-nav-underline]');
+    const blob = el.closest('nav')?.querySelector('[data-nav-blob]');
     return {
       color: cs.color,
       weight: cs.fontWeight,
       size: cs.fontSize,
-      icons: el.querySelectorAll('svg').length,
-      underline: rule ? getComputedStyle(rule).backgroundColor : null,
+      // The hover wave is an svg too, but it is decoration, not an icon.
+      icons: el.querySelectorAll('svg:not([data-nav-wave] svg)').length,
+      underline: blob ? getComputedStyle(blob).backgroundImage : null,
     };
   });
 };
@@ -129,8 +130,8 @@ test('the phone bar wears the top bar treatment', async ({ page }) => {
   const phone = await tabLook(page, 390, 'nav[aria-label="Primary"]');
 
   expect(phone.icons, 'labels only, no icons').toBe(0);
-  expect(phone.underline, 'the active label is underlined').not.toBeNull();
-  expect(phone.underline, 'in the same amber the top bar uses').toBe(desktop.underline);
+  expect(phone.underline, 'the active label sits on the amber blob').not.toBeNull();
+  expect(phone.underline, 'the same blob the top bar uses').toBe(desktop.underline);
   expect(phone.color, 'same colour').toBe(desktop.color);
   expect(phone.weight, 'same weight').toBe(desktop.weight);
   expect(phone.size, 'same size').toBe(desktop.size);
