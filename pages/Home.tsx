@@ -8,6 +8,7 @@ import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
+import { cubicBezier, parseCubicBezier } from '../lib/cubicBezier';
 import { useWhatsApp, whatsAppLink, trackWhatsAppClick, heroWhatsAppLink, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
 import { trackEvent } from '../src/analytics/ga';
 import { href } from '../lib/paths';
@@ -464,8 +465,9 @@ const PHASE_SLIDE_OFFSET = 1; // slide 0 is the hero; Phase 01 is slide 1
    the flame come back out of the badge and burn away along the road, and the
    next slide picks it up from the same point.
 
-   The flame itself is three strokes on the same path: the burnt line it
-   leaves behind, a short bright spark at the front, and a soft trail.
+   The flame itself is the burnt line it leaves behind and a soft trail, led
+   by a solid dot that rides the front and melts into the number box when it
+   gets there (see WickDrop).
 
    The path is built in device pixels from the badge's measured position. */
 const MOBILE_WICK_X = 10;  // px from the left edge, where the phone's wick has always run
@@ -477,12 +479,13 @@ const LEAVE_MS = 430;      // flame burning away from a badge as its slide is le
 const BURST_MS = 950;      // how long the rings stay mounted
 const IN_EASE = 'cubic-bezier(0.45, 0, 0.8, 0.6)';   // gathers speed into the badge
 const OUT_EASE = 'cubic-bezier(0.4, 0, 0.9, 0.7)';   // gathers speed off the slide, to hand over
-const SPARK_LEN = 0.05;    // share of a stretch the bright front covers
+const MERGE_MS = 360;     // the dot melting into the number box once it reaches its edge
+const DROP_R = 6.5;       // px, the dot that rides the front of the line
 const TRAIL_LEN = 0.22;    // share of a stretch the soft trail covers
 
-/* One stretch of wick: the burnt line, and while it burns, the spark and its
-   trail. All three share one path and one timing, so the spark sits exactly
-   on the end of the line it is drawing.
+/* One stretch of wick: the burnt line, and while it burns, its soft trail.
+   Both share one path and one timing, so the trail sits exactly on the end
+   of the line it is drawing. The dot at the very front is WickDrop's.
 
    Dash arithmetic, with the path length normalised to 1. A dash of length L
    with offset o covers [-o, L - o]. Going down the line is revealed from its
@@ -546,23 +549,196 @@ const WickStretch: React.FC<{
           style={{ ...marker(TRAIL_LEN), filter: 'drop-shadow(0 0 7px rgba(245,158,11,0.75))', strokeOpacity: 0.5 }}
         />
       )}
-      <path
-        d={d}
-        fill="none"
-        stroke="#fff7d6"
-        strokeWidth={4.5}
-        strokeLinecap="round"
-        pathLength={1}
-        style={{
-          ...marker(SPARK_LEN),
-          filter: 'drop-shadow(0 0 4px #fde68a) drop-shadow(0 0 12px rgba(245,158,11,0.95))',
-        }}
-      />
     </>
   );
 };
 
 interface Geom { w: number; h: number; gx: number; bx: number; by: number; br: number }
+
+/* One run of the dot along a stretch of road. */
+interface DropRun {
+  key: string;      // changes once per run, so a re-render mid-run does not restart it
+  d: string;        // the stretch it rides
+  down: boolean;    // travelling from the path's start to its end
+  ms: number;       // the same duration as the line it rides
+  ease: string;     // and the same timing curve
+  merge: number;    // after reaching the box's edge, how long it takes to melt in (0 when leaving)
+}
+
+/* ─── The drop ───
+   A solid dot rides the front of the line as it draws, the way the lead dot
+   rides a diverging path in motion graphics. When it reaches the numbered box
+   it does not just stop: it melts into it. The dot and a socket the size of
+   the box sit in one layer behind a "goo" filter, which blurs both and then
+   cuts the blur back to a hard edge. Where the two shapes come close their
+   blurs overlap and the cut leaves a neck of liquid between them, so the dot
+   reaches out, joins and is swallowed. The badge then pops out of the spot
+   where the dot vanished. Leaving, the same filter pinches the dot off the
+   box before it rides away.
+
+   The socket shows as a grey slot in the road while the box waits to be lit,
+   and turns amber under the lit badge so a dot leaving it stays one liquid. */
+const WickDrop: React.FC<{ id: string; g: Geom; run: DropRun | null; lit: boolean }> = ({ id, g, run, lit }) => {
+  const pathRef = useRef<SVGPathElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const glowRef = useRef<SVGCircleElement>(null);
+  const reachRef = useRef<SVGCircleElement>(null);
+  const poolRef = useRef<SVGCircleElement>(null);
+  /* The run and the geometry are read from here rather than from the effect's
+     dependencies: the badge is re-measured as the slide settles, and a fresh
+     measurement must move the dot, not send it back to the start. */
+  const live = useRef({ run, g });
+  useLayoutEffect(() => {
+    live.current = { run, g };
+  });
+  const runKey = run?.key ?? '';
+  const s = g.br * 2 - 4; // a touch inside the badge, so the lit badge covers it fully
+  const full = s * 0.75;   // a pool this wide covers the whole socket, corners included
+
+  useLayoutEffect(() => {
+    const path = pathRef.current;
+    const dot = dotRef.current;
+    const glow = glowRef.current;
+    const reach = reachRef.current;
+    const pool = poolRef.current;
+    if (!path || !dot || !glow || !reach || !pool) return;
+    const circle = (el: SVGCircleElement, x: number, y: number, r: number) => {
+      el.setAttribute('cx', x.toFixed(1));
+      el.setAttribute('cy', y.toFixed(1));
+      el.setAttribute('r', Math.max(0, r).toFixed(2));
+    };
+    const showDot = (x: number, y: number, r: number) => {
+      circle(dot, x, y, r);
+      circle(glow, x, y, r * 2.4);
+      glow.style.opacity = r > 0.5 ? '0.55' : '0';
+    };
+    const first = live.current.run;
+    const { g: g0 } = live.current;
+    if (!first) {
+      // No run: the socket is either full (lit) or empty, and the dot is gone.
+      showDot(g0.bx, g0.by, 0);
+      circle(reach, g0.bx, g0.by, 0);
+      circle(pool, g0.bx, g0.by, lit ? full * 1.2 : 0);
+      return;
+    }
+    const ease = cubicBezier(...parseCubicBezier(first.ease));
+    const settle = (x: number) => 1 - Math.pow(1 - x, 3);
+    const REACH = 34; // px: how close the dot comes before the box reaches out for it
+    const t0 = performance.now();
+    let raf = 0;
+    const frame = (now: number) => {
+      const { run: r, g: geo } = live.current;
+      if (!r) return;
+      let len = 0;
+      try {
+        len = path.getTotalLength();
+      } catch {
+        return;
+      }
+      if (!len) return;
+      /* Share of the run, 0 at its start and 1 at its end. Arriving, the run
+         ends at the badge's centre; leaving, it starts there. */
+      const at = (share: number) => path.getPointAtLength((r.down ? share : 1 - share) * len);
+      const arriving = r.merge > 0;
+      const rim = (geo.br - 2) / len; // the share of the run inside the socket
+      const edge = arriving ? Math.max(0, 1 - rim) : Math.min(1, rim); // where the road meets it
+      const lip = at(edge);
+      // Outward from the socket, through the point where the road meets it.
+      const ox = lip.x - geo.bx;
+      const oy = lip.y - geo.by;
+      const ol = Math.hypot(ox, oy) || 1;
+      const ux = ox / ol;
+      const uy = oy / ol;
+      /* The box's lip swells out towards the dot as it comes close, the way
+         two drops lean into each other before they touch. q runs 0 to 1. */
+      const lean = (q: number) => {
+        const k = Math.max(0, Math.min(1, q));
+        circle(reach, lip.x + ux * 8 * k, lip.y + uy * 8 * k, 7.5 * Math.sqrt(k));
+      };
+      const elapsed = now - t0;
+
+      if (r.merge) {
+        // Arriving: ride the road to the lip, then melt in and flood the box.
+        if (elapsed < r.ms) {
+          const share = Math.min(ease(elapsed / r.ms), edge);
+          const p = at(share);
+          showDot(p.x, p.y, DROP_R);
+          lean(1 - Math.hypot(p.x - lip.x, p.y - lip.y) / REACH);
+          circle(pool, lip.x, lip.y, 0);
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        const m = Math.min(1, (elapsed - r.ms) / r.merge);
+        const e = settle(m);
+        // The dot sinks in through the lip and is swallowed as it goes.
+        const p = at(edge + (1 - edge) * Math.min(1, e * 1.6) * 0.5);
+        showDot(p.x, p.y, DROP_R * (1 - e));
+        lean(1 - e * 1.4);
+        // Amber floods the box from the point where they joined.
+        circle(pool, lip.x, lip.y, DROP_R + (full * 1.25 - DROP_R) * e);
+        if (m < 1) raf = requestAnimationFrame(frame);
+        return;
+      }
+
+      // Leaving: the box is full; the dot pulls out of it, a neck stretches
+      // behind it and snaps, and it rides away.
+      circle(pool, geo.bx, geo.by, full * 1.2);
+      const x = Math.min(1, elapsed / r.ms);
+      const p = at(ease(x));
+      const d = Math.hypot(p.x - lip.x, p.y - lip.y);
+      const outside = Math.hypot(p.x - geo.bx, p.y - geo.by) > geo.br;
+      showDot(p.x, p.y, x < 1 ? DROP_R : 0);
+      lean(outside ? 1 - d / (REACH * 0.8) : 1);
+      if (x < 1) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    frame(t0);
+    return () => cancelAnimationFrame(raf);
+    // runKey alone restarts a run; everything else is read live (see above).
+  }, [runKey, lit, full]);
+
+  const amber = '#f59e0b';
+  const socket = '#ccd4df';
+  return (
+    <>
+      <defs>
+        <filter id={`${id}-goo`} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+          {/* Keep the colour, push the alpha hard: anything over ~40% becomes
+              solid, the rest vanishes. That hard cut is the liquid edge. */}
+          <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        </filter>
+        <clipPath id={`${id}-socket`}>
+          <rect x={g.bx - s / 2} y={g.by - s / 2} width={s} height={s} rx={13} />
+        </clipPath>
+        <radialGradient id={`${id}-drop`} cx="38%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#fff3c4" />
+          <stop offset="45%" stopColor="#fbbf24" />
+          <stop offset="100%" stopColor={amber} />
+        </radialGradient>
+      </defs>
+      {/* The path the dot rides. Never painted; it is only measured. */}
+      <path ref={pathRef} d={run?.d ?? ''} fill="none" stroke="none" />
+      <circle ref={glowRef} r={0} fill={amber} style={{ opacity: 0, filter: 'blur(6px)' }} />
+      <g data-wick-drop filter={`url(#${id}-goo)`}>
+        <rect
+          x={g.bx - s / 2}
+          y={g.by - s / 2}
+          width={s}
+          height={s}
+          rx={13}
+          style={{ fill: lit ? amber : socket, transition: 'fill .3s ease-out' }}
+        />
+        {/* The box's lip, leaning out to meet the dot. */}
+        <circle ref={reachRef} r={0} style={{ fill: lit ? amber : socket, transition: 'fill .3s ease-out' }} />
+        {/* The amber that floods the box; it cannot spill past the box's edge. */}
+        <circle ref={poolRef} r={0} fill={amber} clipPath={`url(#${id}-socket)`} />
+        <circle ref={dotRef} r={0} fill={`url(#${id}-drop)`} />
+      </g>
+    </>
+  );
+};
 interface WickSeq { stage: WickStage; burst: boolean; down: boolean; outDown: boolean }
 
 /* The two stretches of road on one slide. `mx` is where the road crosses the
@@ -594,6 +770,7 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
   const wrapRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
   const [geom, setGeom] = useState<Geom | null>(null);
+  const measureRef = useRef<(() => void) | null>(null);
   const [seq, setSeq] = useState<WickSeq>({ stage: 'idle', burst: false, down: true, outDown: true });
 
   const active = deck ? deck.index === PHASE_SLIDE_OFFSET + index : true;
@@ -636,6 +813,7 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
         br: br.width / 2,
       });
     };
+    measureRef.current = measure;
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -652,6 +830,16 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
     };
   }, []);
 
+  /* Measure again each time the slide arrives. The copy column slides up
+     26px into place the first time it is seen, and a transform moves the
+     badge without resizing anything, so no observer sees it. Measured before
+     that settles, the road would turn into the space under the number. */
+  useEffect(() => {
+    if (!active) return;
+    const t = [60, 650, 1300].map((ms) => window.setTimeout(() => measureRef.current?.(), ms));
+    return () => t.forEach(clearTimeout);
+  }, [active]);
+
   /* Run the fuse whenever this slide becomes the current one, and burn it
      away when the slide is left. Timers rather than animation callbacks, so
      the sequence still completes if the browser throttles animations. */
@@ -666,8 +854,9 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
       at(0, (s) => ({ ...s, stage: 'idle', burst: false, down: dir }));
       // The flame comes in, once the slide being left has burnt out to the join.
       if (hasEntry) at(LEAVE_MS, (s) => ({ ...s, stage: 'in' }));
-      // The badge lights, and there the flame rests.
-      const lit = hasEntry ? LEAVE_MS + inMs : LIT_FIRST_MS;
+      /* The dot reaches the box's edge as the line does, melts in, and only
+         then does the badge light. There the flame rests. */
+      const lit = hasEntry ? LEAVE_MS + inMs + MERGE_MS : LIT_FIRST_MS;
       at(lit, (s) => ({ ...s, stage: 'lit', burst: true }));
       at(lit + BURST_MS, (s) => ({ ...s, burst: false }));
     } else {
@@ -689,6 +878,24 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
   const exit = stage === 'out' ? wickExit(index, count, seq.outDown) : null;
   const pop: 'hidden' | 'shown' = stage === 'idle' || stage === 'in' ? 'hidden' : 'shown';
   const burst = !prefersReduced && seq.burst;
+
+  /* The stretch the dot is riding right now, if any: in along the entry
+     while the flame arrives, out along the exit while the slide is left. */
+  const runSeg: WickSegment | null = stage === 'in' ? entry : stage === 'out' ? exit : null;
+  const dropRun = (g: Geom, mx: number, cx: number): DropRun | null => {
+    if (!runSeg || prefersReduced) return null;
+    const arriving = stage === 'in';
+    const runDown = arriving ? down : runSeg === 'below';
+    return {
+      key: `${stage}-${runSeg}-${runDown ? 'd' : 'u'}`,
+      d: wickPaths(g, mx, cx)[runSeg],
+      down: runDown,
+      ms: arriving ? inMs : LEAVE_MS,
+      ease: arriving ? IN_EASE : OUT_EASE,
+      merge: arriving ? MERGE_MS : 0,
+    };
+  };
+  const boxLit = pop === 'shown';
 
   const gradId = `wick-flame-${index}`;
   const stretches = (g: Geom, mx: number, cx: number, id: string, trail: boolean) => {
@@ -739,6 +946,7 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
           {gradient(gradId, geom.h)}
           {/* Desktop: in and out at the slide's middle, down the gutter between. */}
           {stretches(geom, geom.w / 2, geom.gx, gradId, true)}
+          {!phone && <WickDrop id={gradId} g={geom} run={dropRun(geom, geom.w / 2, geom.gx)} lit={boxLit} />}
         </svg>
       )}
       {geom && (
@@ -751,6 +959,9 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
           {gradient(`${gradId}-m`, geom.h)}
           {/* Phones: the same road, hugging the left edge. */}
           {stretches(geom, MOBILE_WICK_X, MOBILE_WICK_X, `${gradId}-m`, false)}
+          {phone && (
+            <WickDrop id={`${gradId}-m`} g={geom} run={dropRun(geom, MOBILE_WICK_X, MOBILE_WICK_X)} lit={boxLit} />
+          )}
         </svg>
       )}
       <div className="relative z-10 max-w-6xl mx-auto w-full deck-fit deck-dense">
