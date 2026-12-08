@@ -51,6 +51,15 @@ const RouteSwipe: React.FC = () => {
   useEffect(() => {
     const index = BOTTOM_NAV_ROUTES.indexOf(normalizePath(pathname) as (typeof BOTTOM_NAV_ROUTES)[number]);
     if (index < 0) return; // a page outside the tab order swipes nowhere
+    /* Where the reader is now, read from the address bar at the moment of the
+       gesture. The address changes the instant a move is made, but these
+       listeners only learn of it once React has redrawn the page. A second
+       arrow press or swipe landing in between was measured from the page
+       just left, and repeated the last move instead of making the next. */
+    const here = () => {
+      const i = BOTTOM_NAV_ROUTES.indexOf(normalizePath(window.location.pathname) as (typeof BOTTOM_NAV_ROUTES)[number]);
+      return i < 0 ? index : i;
+    };
 
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
@@ -65,7 +74,7 @@ const RouteSwipe: React.FC = () => {
       const dx = from.x - e.clientX;
       const dy = from.y - e.clientY;
       if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * AXIS_DOMINANCE) return;
-      const next = index + (dx > 0 ? 1 : -1);
+      const next = here() + (dx > 0 ? 1 : -1);
       done.current = true;
       start.current = null;
       if (next < 0 || next >= BOTTOM_NAV_ROUTES.length) return; // no wrap at the ends
@@ -102,7 +111,7 @@ const RouteSwipe: React.FC = () => {
 
       wheelAcc.current = gap < WHEEL_GESTURE_GAP ? wheelAcc.current + dx : dx;
       if (Math.abs(wheelAcc.current) < WHEEL_DISTANCE) return;
-      const next = index + (wheelAcc.current > 0 ? 1 : -1);
+      const next = here() + (wheelAcc.current > 0 ? 1 : -1);
       wheelDone.current = true;
       wheelAcc.current = 0;
       if (next < 0 || next >= BOTTOM_NAV_ROUTES.length) return;
@@ -120,7 +129,7 @@ const RouteSwipe: React.FC = () => {
       )
         return;
       if (e.metaKey || e.altKey || e.ctrlKey) return; // leave browser history alone
-      const next = index + (e.key === 'ArrowRight' ? 1 : -1);
+      const next = here() + (e.key === 'ArrowRight' ? 1 : -1);
       if (next < 0 || next >= BOTTOM_NAV_ROUTES.length) return;
       e.preventDefault();
       navigate(BOTTOM_NAV_ROUTES[next]);

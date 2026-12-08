@@ -1,6 +1,7 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { href, normalizePath } from '../lib/paths';
+import { useLocation } from 'react-router-dom';
+import { normalizePath } from '../lib/paths';
+import LiquidNav from './LiquidNav';
 
 /* The phone's primary navigation. With a handful of destinations a bottom bar
    beats a menu behind a button: every route is one thumb-reach away and always
@@ -22,19 +23,10 @@ export const NAV_ITEMS = [
    one list; this makes that true rather than aspirational. */
 export const BOTTOM_NAV_ROUTES = NAV_ITEMS.map((i) => i.path);
 
-/** A destination's own styling, shared by both bars. */
-export const navLinkClass = (active: boolean) =>
-  `whitespace-nowrap text-sm font-medium transition-all duration-200 relative ${
-    active ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800'
-  }`;
-
-/** The amber rule that marks where you are. */
-export const NavUnderline: React.FC = () => (
-  <span
-    data-nav-underline
-    className="absolute -bottom-2 left-0 w-full h-0.5 bg-amber-500 rounded-full"
-  />
-);
+/* Both bars share one control, LiquidNav: an amber blob marks where you are
+   and pours across to the next page, and a wavy line draws under a label on
+   hover. The label styling is re-exported so older imports keep working. */
+export { navLinkClass } from './LiquidNav';
 
 const BottomNav: React.FC = () => {
   const { pathname } = useLocation();
@@ -46,27 +38,8 @@ const BottomNav: React.FC = () => {
       /* Sits above the home indicator on phones that have one. */
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <ul className="flex items-stretch justify-around px-2">
-        {NAV_ITEMS.map(({ name, path }) => {
-          const active = normalizePath(pathname) === path;
-          return (
-            <li key={path} className="flex-1">
-              {/* h-12 keeps the tap target at the 48px minimum, while the label
-                  inside it carries the same treatment the top bar gives it. */}
-              <Link
-                to={href(path)}
-                aria-current={active ? 'page' : undefined}
-                className="flex h-12 items-center justify-center"
-              >
-                <span className={navLinkClass(active)}>
-                  {name}
-                  {active && <NavUnderline />}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {/* h-12 cells keep each tap target at the 48px minimum. */}
+      <LiquidNav items={NAV_ITEMS} current={normalizePath(pathname)} variant="bottom" className="flex items-stretch justify-around px-2" />
     </nav>
   );
 };
