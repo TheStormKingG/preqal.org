@@ -31,26 +31,34 @@ test('a phase slide starts grey and the ripple from its badge brings the colour 
   await page.waitForTimeout(3200);
   expect((await grey(page)).shown, 'colour is back once the ripple has run').toBe(false);
 
+  /* The whole move takes 0.9s, so watch every frame rather than sampling. */
+  await page.evaluate(() => {
+    const w = window as unknown as { __g: { t: number; shown: boolean; filter: string; mask: string }[] };
+    w.__g = [];
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      const el = Array.from(document.querySelectorAll('[data-colour-ripple="grey"]')).pop() as HTMLElement;
+      w.__g.push({ t: now - t0, shown: el.style.display !== 'none', filter: el.style.backdropFilter, mask: el.style.maskImage });
+      if (now - t0 < 1600) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
   await page.keyboard.press('ArrowDown'); // Phase 02
-  await page.waitForTimeout(500);
-  let g = await grey(page);
-  expect(g.shown, 'grey as the move starts').toBe(true);
-  expect(g.filter).toContain('grayscale(1)');
-  expect(g.mask, 'no colour yet: the badge has not popped').toBe('none');
+  await page.waitForTimeout(1700);
+  const log = await page.evaluate(() => (window as unknown as { __g: { t: number; shown: boolean; filter: string; mask: string }[] }).__g);
+  const greyNoHole = log.findIndex((f) => f.shown && f.filter.includes('grayscale(1)') && (f.mask === 'none' || f.mask === ''));
+  const firstHole = log.findIndex((f) => /transparent/.test(f.mask));
+  expect(greyNoHole, 'fully grey before the badge pops').toBeGreaterThan(-1);
+  expect(firstHole, 'then the ripple opens').toBeGreaterThan(greyNoHole);
+  const back = log.findIndex((f, i) => i > firstHole && !f.shown);
+  expect(back, 'and the colour is back').toBeGreaterThan(firstHole);
+  expect(log[back].t, 'all within about 0.9s of the move (with room for a slow runner)').toBeLessThan(1400);
 
-  // The ripple: a growing hole of colour centred on the 02 badge.
-  await page.waitForFunction(
-    () => /transparent [1-9]\d*/.test((document.querySelector('[data-colour-ripple="grey"]') as HTMLElement).style.maskImage),
-    null,
-    { polling: 'raf', timeout: 4000 },
-  );
-  g = await grey(page);
-  const [, x, y] = g.mask.match(/circle at ([\d.]+)px ([\d.]+)px/)!.map(Number);
+  // The ripple was a growing hole of colour centred on the 02 badge.
+  const [, x, y] = log[firstHole].mask.match(/circle at ([\d.]+)px ([\d.]+)px/)!.map(Number);
   const badge = (await page.locator('section[aria-hidden="false"] [data-phase-badge]').boundingBox())!;
   expect(Math.abs(x - (badge.x + badge.width / 2))).toBeLessThan(6);
   expect(Math.abs(y - (badge.y + badge.height / 2))).toBeLessThan(6);
-
-  await page.waitForTimeout(2500);
   expect((await grey(page)).shown, 'colour everywhere after the wave').toBe(false);
 });
 
