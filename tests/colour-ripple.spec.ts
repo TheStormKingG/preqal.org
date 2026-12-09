@@ -75,3 +75,30 @@ test('reduced motion: never grey', async ({ browser }) => {
   expect((await grey(page)).shown).toBe(false);
   await ctx.close();
 });
+
+/* The live page is pre-built for search engines and that HTML carries a
+   lifeless copy of the ripple layers. If it stayed, its filter would win the
+   shared id and the bend would do nothing. Recreate the leftovers and check
+   the live layers are the only ones left. */
+test('leftover layers from the pre-built page are cleared', async ({ page }) => {
+  await page.route(URL, async (route) => {
+    const res = await route.fetch();
+    const html = (await res.text()).replace(
+      '</body>',
+      '<div data-colour-ripple="grey" style="display:none"></div>' +
+        '<canvas data-colour-ripple="light" style="display:none"></canvas>' +
+        '<svg data-colour-ripple="filter" width="0" height="0"><filter id="preqal-water"></filter></svg></body>',
+    );
+    await route.fulfill({ response: res, body: html });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(URL, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  const counts = await page.evaluate(() => ({
+    grey: document.querySelectorAll('[data-colour-ripple="grey"]').length,
+    light: document.querySelectorAll('[data-colour-ripple="light"]').length,
+    filters: document.querySelectorAll('#preqal-water').length,
+    hasMap: !!document.querySelector('#preqal-water feDisplacementMap'),
+  }));
+  expect(counts).toEqual({ grey: 1, light: 1, filters: 1, hasMap: true });
+});

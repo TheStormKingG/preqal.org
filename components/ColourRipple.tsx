@@ -302,9 +302,19 @@ const ColourRipple: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const waveRef = useRef<SVGFEImageElement>(null);
   const bendRef = useRef<SVGFEDisplacementMapElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     if (!greyRef.current || !canvasRef.current || !waveRef.current || !bendRef.current) return;
+    /* The page is pre-built for search engines, and that copy of the HTML
+       carries a lifeless set of these layers. The browser keeps it and adds
+       ours beside it. Its filter would win the shared id (the first one in
+       the page is the one used) and the bend would do nothing, so the
+       leftovers are removed. */
+    const own = [greyRef.current, canvasRef.current, svgRef.current];
+    document.querySelectorAll('[data-colour-ripple]').forEach((el) => {
+      if (!own.includes(el as never)) el.remove();
+    });
     layers = { grey: greyRef.current, canvas: canvasRef.current, wave: waveRef.current, bend: bendRef.current };
     setGrey(0);
     return () => {
@@ -333,7 +343,14 @@ const ColourRipple: React.FC = () => {
         className="pointer-events-none fixed inset-0 z-[201] h-full w-full"
         style={{ display: 'none' }}
       />
-      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }}>
+      <svg
+        ref={svgRef}
+        aria-hidden="true"
+        data-colour-ripple="filter"
+        width="0"
+        height="0"
+        style={{ position: 'absolute', width: 0, height: 0 }}
+      >
         <filter
           id={FILTER_ID}
           x="0"
