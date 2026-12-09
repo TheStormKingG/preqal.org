@@ -7,7 +7,7 @@ import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import TiltCard from '../components/TiltCard';
-import ColourRipple, { greyPage, colourPage, rippleColour, rippleSupported } from '../components/ColourRipple';
+import ColourRipple, { greyPage, colourPage, recolourFrom, recolourSupported } from '../components/ColourRipple';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { cubicBezier, parseCubicBezier } from '../lib/cubicBezier';
@@ -239,11 +239,11 @@ const PhaseSection: React.FC<{
     : prefersReduced
       ? { opacity: contentOpacity }
       : { opacity: contentOpacity, y: contentY };
-  /* Deck: where the colour ripple can run, the whole screen is grey until
-     the ripple from the badge brings the colour back, photo included, so the
-     photo needs no grey of its own. Elsewhere it keeps the older warm-up. */
+  /* Deck: where the recolour can run, the whole screen is grey until the
+     badge's pop brings the colour back, photo included, so the photo needs
+     no grey of its own. Elsewhere it keeps the older warm-up. */
   const imgStyle = deck
-    ? rippleSupported() && !prefersReduced
+    ? recolourSupported() && !prefersReduced
       ? undefined
       : {
           filter: isLit ? 'grayscale(0) brightness(1)' : 'grayscale(0.8) brightness(0.95)',
@@ -875,15 +875,16 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
     return () => t.forEach(clearTimeout);
   }, [active, goingDown, hasEntry, inMs, prefersReduced]);
 
-  /* The pop sends the colour ripple out from the centre of the box. The
-     centre is read again every frame, so the ripple stays on the box while
-     the slide is still gliding in (Phase 01 lights almost as it arrives). */
+  /* The pop brings the colour back, spreading out from the centre of the
+     box. The centre is read again every frame, so the colour keeps spreading
+     from the box while the slide is still gliding in (Phase 01 lights almost
+     as it arrives). */
   useEffect(() => {
     if (prefersReduced || !active || seq.stage !== 'lit' || !seq.burst) return;
-    rippleColour(() => {
+    recolourFrom(() => {
       const b = badgeRef.current?.getBoundingClientRect();
       return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
-    }, wrapRef.current);
+    });
   }, [active, seq.stage, seq.burst, prefersReduced]);
 
   /* Reduced motion: no flame. The badge is simply lit and the road up to it
