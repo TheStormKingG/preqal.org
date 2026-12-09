@@ -1192,7 +1192,7 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
             initial={{ x: 30 }} animate={{ x: 0 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <TiltCard className="hero-media">
+            <TiltCard className="hero-media mx-auto">
               <picture>
                 <source
                   type="image/avif"
