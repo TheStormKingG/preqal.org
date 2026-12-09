@@ -51,7 +51,16 @@ const overflows = (page: Page) =>
   });
 
 for (const s of SIZES) {
-  test(`every slide fits one screen — ${s.name}`, async ({ page }) => {
+  test(`every slide fits one screen — ${s.name}`, async ({ browser }) => {
+    /* Measured with reduced motion. This test is about where things finally
+       sit, and the deck's entrance moves are transforms that settle when a
+       slide is first seen: Phase 01's photo column starts 26px low and rises
+       as the slide arrives. Measured on load, before the IntersectionObserver
+       had decided whether that off-screen slide was "in view", it read as a
+       27px overflow on some runs and not others. Reduced motion starts every
+       piece in its resting place, so only real layout is measured. */
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
     await page.setViewportSize({ width: s.w, height: s.h });
     await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
@@ -66,6 +75,7 @@ for (const s of SIZES) {
     // the deck replaces page scrolling everywhere, phones included
     const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1);
     expect(scrolls, 'the page itself must not scroll').toBe(false);
+    await ctx.close();
   });
 }
 
