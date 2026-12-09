@@ -475,14 +475,16 @@ const PHASE_SLIDE_OFFSET = 1; // slide 0 is the hero; Phase 01 is slide 1
    The path is built in device pixels from the badge's measured position. */
 const MOBILE_WICK_X = 10;  // px from the left edge, where the phone's wick has always run
 const JOIN_BEND = 70;      // px over which the road eases from a slide's edge to its gutter
-const BURN_IN_MS = 720;    // flame travelling towards a badge
-const BURN_IN_PHONE_MS = 380; // the phone's badge sits near the top, so the run in is short
-const LIT_FIRST_MS = 160;  // a badge with no road to arrive along lights almost at once
-const LEAVE_MS = 430;      // flame burning away from a badge as its slide is left
-const BURST_MS = 950;      // how long the rings stay mounted
+/* Timing (Stefan, 9 Dec 2026): from the move to colour fully back, the dot's
+   run, the merge, the pop and the colour ripple together take 0.9s. */
+const BURN_IN_MS = 200;    // flame travelling towards a badge
+const BURN_IN_PHONE_MS = 140; // the phone's badge sits near the top, so the run in is short
+const LIT_FIRST_MS = 100;  // a badge with no road to arrive along lights almost at once
+const LEAVE_MS = 120;      // flame burning away from a badge as its slide is left
+const BURST_MS = 600;      // how long the rings stay mounted
 const IN_EASE = 'cubic-bezier(0.45, 0, 0.8, 0.6)';   // gathers speed into the badge
 const OUT_EASE = 'cubic-bezier(0.4, 0, 0.9, 0.7)';   // gathers speed off the slide, to hand over
-const MERGE_MS = 360;     // the dot melting into the number box once it reaches its edge
+const MERGE_MS = 100;     // the dot melting into the number box once it reaches its edge
 const DROP_R = 6.5;       // px, the dot that rides the front of the line
 const TRAIL_LEN = 0.22;    // share of a stretch the soft trail covers
 

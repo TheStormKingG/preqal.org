@@ -64,8 +64,47 @@ const readWicks = (page: Page): Promise<Snap> =>
     };
   });
 
+/* Watch every frame for a while and keep what each phase's wick looked
+   like. The run in now takes a fifth of a second (the whole move is 0.9s),
+   too short to hit reliably with a fixed wait, so the tests look back over
+   what happened instead of sampling one moment. */
+type Frame = { t: number; phases: { above: { draw: string; offset: number } | null; below: { draw: string; offset: number } | null; badge: string; lit: string }[] };
+const record = async (page: Page, ms: number, act: () => Promise<void>): Promise<Frame[]> => {
+  await page.evaluate((ms) => {
+    const w = window as unknown as { __frames: unknown[] };
+    w.__frames = [];
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      const slides = Array.from(document.querySelectorAll('main .relative.h-full')).filter((s) => s.querySelector('[data-phase-badge]'));
+      const seg = (svg: Element | null, name: string) => {
+        const p = svg?.querySelector(`path[data-wick="${name}"]`) as SVGPathElement | null;
+        return p ? { draw: p.getAttribute('data-wick-draw') ?? '', offset: parseFloat(getComputedStyle(p).strokeDashoffset) } : null;
+      };
+      w.__frames.push({
+        t: now - t0,
+        phases: slides.map((s) => {
+          const svg = s.querySelector('svg');
+          return {
+            above: seg(svg, 'above'),
+            below: seg(svg, 'below'),
+            badge: (s.querySelector('[data-phase-badge] > div') as HTMLElement | null)?.style.transform ?? '',
+            lit: s.querySelector('h2.phase-head')?.getAttribute('data-lit') ?? '',
+          };
+        }),
+      });
+      if (now - t0 < ms) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }, ms);
+  await act();
+  await page.waitForTimeout(ms + 100);
+  return page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames);
+};
+/** The first frame in which a stretch is burning. */
+const firstBurning = (frames: Frame[], phase: number, seg: 'above' | 'below') =>
+  frames.find((f) => f.phases[phase]?.[seg]?.draw === 'burning')?.phases[phase];
+
 const SETTLE = 2200; // the slide before burns out, this one burns in, the badge lights
-const MID = 700; // part-way through the burn in
 
 test.describe('phase wick', () => {
   test.beforeEach(async ({ page }) => {
@@ -77,14 +116,12 @@ test.describe('phase wick', () => {
   test('travelling down, the flame comes in from above and stops at the number', async ({ page }) => {
     await page.keyboard.press('ArrowDown'); // Phase 01
     await page.waitForTimeout(SETTLE);
-    await page.keyboard.press('ArrowDown'); // Phase 02
-    await page.waitForTimeout(MID);
-
-    const mid = (await readWicks(page)).phases[1];
-    expect(mid.above!.draw, 'the stretch above burns in').toBe('burning');
-    expect(mid.above!.offset, 'revealed from the top').toBeGreaterThan(0);
-    expect(mid.badge, 'the badge has not lit yet').toBe('scale(0.18)');
-    expect(mid.lit, 'nor has the headline').toBe('false');
+    const frames = await record(page, 1000, () => page.keyboard.press('ArrowDown')); // Phase 02
+    const mid = firstBurning(frames, 1, 'above');
+    expect(mid, 'the stretch above burns in').toBeTruthy();
+    expect(mid!.above!.offset, 'revealed from the top').toBeGreaterThan(0);
+    expect(mid!.badge, 'the badge has not lit yet').toBe('scale(0.18)');
+    expect(mid!.lit, 'nor has the headline').toBe('false');
 
     await page.waitForTimeout(SETTLE);
     const snap = await readWicks(page);
@@ -104,29 +141,29 @@ test.describe('phase wick', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown'); // Phase 02
     await page.waitForTimeout(SETTLE + 400);
-    await page.keyboard.press('ArrowDown'); // leave 02 for 03
-    await page.waitForTimeout(200);
+    const frames = await record(page, 1000, () => page.keyboard.press('ArrowDown')); // leave 02 for 03
 
-    const leaving = (await readWicks(page)).phases[1];
-    expect(leaving.below!.draw, 'phase 02 burns out towards 03').toBe('burning');
-    expect(leaving.below!.offset, 'from the badge downwards').toBeGreaterThan(0);
+    const leaving = firstBurning(frames, 1, 'below');
+    expect(leaving, 'phase 02 burns out towards 03').toBeTruthy();
+    expect(leaving!.below!.offset, 'from the badge downwards').toBeGreaterThan(0);
 
-    await page.waitForTimeout(500);
-    const snap = await readWicks(page);
-    expect(snap.phases[1].below!.offset, 'out to the join').toBe(0);
-    expect(snap.phases[2].above!.draw, 'and phase 03 picks it up').toBe('burning');
+    const pickUp = frames.findIndex((f) => f.phases[2]?.above?.draw === 'burning');
+    expect(pickUp, 'and phase 03 picks it up').toBeGreaterThan(-1);
+    const firstOut = frames.findIndex((f) => f.phases[1]?.below?.draw === 'burning');
+    expect(pickUp, 'after 02 has started burning out').toBeGreaterThanOrEqual(firstOut);
+    /* It burns all the way out to the join (it is rewound once its slide is
+       off-screen, so look for the moment it got there). */
+    expect(frames.some((f) => f.phases[1]?.below?.offset === 0), 'out to the join').toBe(true);
   });
 
   test('travelling back up, the flame comes in from below and stops at the number', async ({ page }) => {
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown'); // Phase 03
     await page.waitForTimeout(SETTLE);
-    await page.keyboard.press('ArrowUp'); // back to Phase 02
-    await page.waitForTimeout(MID);
-
-    const mid = (await readWicks(page)).phases[1];
-    expect(mid.below!.draw).toBe('burning');
-    expect(mid.below!.offset, 'revealed from the bottom').toBeLessThan(0);
-    expect(mid.above!.draw).toBe('hidden');
+    const frames = await record(page, 1000, () => page.keyboard.press('ArrowUp')); // back to Phase 02
+    const mid = firstBurning(frames, 1, 'below');
+    expect(mid, 'the stretch below burns in').toBeTruthy();
+    expect(mid!.below!.offset, 'revealed from the bottom').toBeLessThan(0);
+    expect(mid!.above!.draw).toBe('hidden');
 
     await page.waitForTimeout(SETTLE);
     const p2 = (await readWicks(page)).phases[1];
@@ -183,9 +220,8 @@ test.describe('phase wick', () => {
 
   test('repeat visits draw from the same end as the first visit', async ({ page }) => {
     const midFlight = async (key: 'ArrowDown' | 'ArrowUp', phase: number, seg: 'above' | 'below') => {
-      await page.keyboard.press(key);
-      await page.waitForTimeout(MID);
-      return (await readWicks(page)).phases[phase][seg]!.offset;
+      const frames = await record(page, 900, () => page.keyboard.press(key));
+      return firstBurning(frames, phase, seg)?.[seg]?.offset ?? NaN;
     };
 
     await page.keyboard.press('ArrowDown'); // Phase 01
