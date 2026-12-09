@@ -85,9 +85,9 @@ test('reduced motion: never grey', async ({ browser }) => {
 });
 
 /* The live page is pre-built for search engines and that HTML carries a
-   lifeless copy of the ripple layers. If it stayed, its filter would win the
-   shared id and the bend would do nothing. Recreate the leftovers and check
-   the live layers are the only ones left. */
+   lifeless copy of the recolour layer (and, from older builds, the water
+   ring canvas and bend filter). Recreate the leftovers and check the live
+   grey layer is the only thing left. */
 test('leftover layers from the pre-built page are cleared', async ({ page }) => {
   await page.route(URL, async (route) => {
     const res = await route.fetch();
@@ -106,7 +106,25 @@ test('leftover layers from the pre-built page are cleared', async ({ page }) => 
     grey: document.querySelectorAll('[data-colour-ripple="grey"]').length,
     light: document.querySelectorAll('[data-colour-ripple="light"]').length,
     filters: document.querySelectorAll('#preqal-water').length,
-    hasMap: !!document.querySelector('#preqal-water feDisplacementMap'),
   }));
-  expect(counts).toEqual({ grey: 1, light: 1, filters: 1, hasMap: true });
+  expect(counts).toEqual({ grey: 1, light: 0, filters: 0 });
+});
+
+/* Stefan, 9 Dec 2026: the recolour alone, with no water rings and no bend. */
+test('the colour comes back with no rings and no bend', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as unknown as { __seen: { canvas: boolean; filter: boolean } };
+    w.__seen = { canvas: false, filter: false };
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      if (document.querySelector('canvas[data-colour-ripple]')) w.__seen.canvas = true;
+      if (document.querySelector('[style*="url(#"]')) w.__seen.filter = true;
+      if (now - t0 < 1500) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(1600);
+  expect(await page.evaluate(() => (window as unknown as { __seen: unknown }).__seen)).toEqual({ canvas: false, filter: false });
 });
