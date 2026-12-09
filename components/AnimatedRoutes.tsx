@@ -1,25 +1,29 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Home from '../pages/Home';
 import { normalizePath } from '../lib/paths';
+import { lazyPage } from '../lib/staleBuild';
+import PageLoadBoundary from './PageLoadBoundary';
 
 // Route-level code splitting: only Home ships in the main bundle (it's the LCP page).
 // Every other page loads its own chunk on demand — no visual or behavioural change.
-const Resources = lazy(() => import('../pages/Resources'));
-const ServiceLanding = lazy(() => import('../pages/ServiceLanding'));
-const ServicesIndex = lazy(() => import('../pages/ServiceLanding').then(m => ({ default: m.ServicesIndex })));
-const GuideArticle = lazy(() => import('../pages/GuideArticle'));
-const GuidesIndex = lazy(() => import('../pages/GuideArticle').then(m => ({ default: m.GuidesIndex })));
-const ContactUs = lazy(() => import('../pages/ContactUs'));
-const PreqalNotPrequel = lazy(() => import('../pages/PreqalNotPrequel'));
-const SEOHealth = lazy(() => import('../pages/SEOHealth'));
-const MDST = lazy(() => import('../pages/MDST'));
-const PrivacyPolicy = lazy(() => import('../pages/PrivacyPolicy'));
-const TermsOfService = lazy(() => import('../pages/TermsOfService'));
-const BusinessGrowthAssessment = lazy(() => import('../pages/BusinessGrowthAssessment'));
-const BlogIndex = lazy(() => import('../pages/BlogIndex'));
-const BlogArticle = lazy(() => import('../pages/BlogArticle'));
-const NotFound = lazy(() => import('../pages/NotFound'));
+// lazyPage reloads once if a tab from before a release asks for a file that
+// release renamed (lib/staleBuild.ts); PageLoadBoundary catches anything left.
+const Resources = lazyPage(() => import('../pages/Resources'));
+const ServiceLanding = lazyPage(() => import('../pages/ServiceLanding'));
+const ServicesIndex = lazyPage(() => import('../pages/ServiceLanding').then(m => ({ default: m.ServicesIndex })));
+const GuideArticle = lazyPage(() => import('../pages/GuideArticle'));
+const GuidesIndex = lazyPage(() => import('../pages/GuideArticle').then(m => ({ default: m.GuidesIndex })));
+const ContactUs = lazyPage(() => import('../pages/ContactUs'));
+const PreqalNotPrequel = lazyPage(() => import('../pages/PreqalNotPrequel'));
+const SEOHealth = lazyPage(() => import('../pages/SEOHealth'));
+const MDST = lazyPage(() => import('../pages/MDST'));
+const PrivacyPolicy = lazyPage(() => import('../pages/PrivacyPolicy'));
+const TermsOfService = lazyPage(() => import('../pages/TermsOfService'));
+const BusinessGrowthAssessment = lazyPage(() => import('../pages/BusinessGrowthAssessment'));
+const BlogIndex = lazyPage(() => import('../pages/BlogIndex'));
+const BlogArticle = lazyPage(() => import('../pages/BlogArticle'));
+const NotFound = lazyPage(() => import('../pages/NotFound'));
 
 export const routeOrder = [
   '/',
@@ -68,6 +72,7 @@ const AnimatedRoutes: React.FC = () => {
 
   return (
     <div className={`page-transition ${getAnimationClass()}`}>
+      <PageLoadBoundary resetKey={displayLocation.pathname}>
       <Suspense fallback={null}>
       <Routes location={displayLocation}>
         <Route path="/"                           element={<Home />} />
@@ -110,6 +115,7 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="*"                           element={<NotFound />} />
       </Routes>
       </Suspense>
+      </PageLoadBoundary>
     </div>
   );
 };

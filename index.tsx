@@ -9,6 +9,10 @@ import '@fontsource/rubik/600.css';
 import '@fontsource/rubik/700.css';
 import '@fontsource/rubik/800.css';
 import './src/index.css';
+import { watchForStaleBuild } from './lib/staleBuild';
+
+// A tab opened before a release reloads itself onto it (lib/staleBuild.ts).
+watchForStaleBuild();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
