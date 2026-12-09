@@ -58,11 +58,22 @@ for (const s of SIZES) {
        as the slide arrives. Measured on load, before the IntersectionObserver
        had decided whether that off-screen slide was "in view", it read as a
        27px overflow on some runs and not others. Reduced motion starts every
-       piece in its resting place, so only real layout is measured. */
+       piece in its resting place, so only real layout is measured. The other
+       half of that flake was the font: see below. */
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.setViewportSize({ width: s.w, height: s.h });
     await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+    /* Rubik is self-hosted (@fontsource), but the dev server hands its files
+       over on demand, and on a slow CI runner they can still be on their way
+       when the network goes quiet. The wider fallback font then pushes
+       Phase 01 about 25px past its slide (CI, 9 Dec 2026). The fit is about
+       Rubik, so load the weights the slides use before measuring. */
+    await page.evaluate(async () => {
+      await Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 16px Rubik`)));
+      await document.fonts.ready;
+    });
+    expect(await page.evaluate(() => document.fonts.check('700 16px Rubik')), 'Rubik has loaded').toBe(true);
     await page.waitForTimeout(1500);
 
     const rows = (await overflows(page)) as Row[] | null;
