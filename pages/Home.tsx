@@ -6,6 +6,7 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
+import TiltCard from '../components/TiltCard';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { cubicBezier, parseCubicBezier } from '../lib/cubicBezier';
@@ -138,13 +139,8 @@ const ParallaxImage: React.FC<{ src: string; alt: string; pos?: string; deck?: b
   const still = deck || prefersReduced;
 
   return (
-    <div
-      ref={ref}
-      className="phase-media relative overflow-hidden rounded-3xl"
-      style={{
-        boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)',
-      }}
-    >
+    <TiltCard className="phase-media">
+    <div ref={ref} className="absolute inset-0">
       {near && (
         <picture>
         {/* Each phase names the same photograph its service page leads with,
@@ -179,6 +175,7 @@ const ParallaxImage: React.FC<{ src: string; alt: string; pos?: string; deck?: b
         style={{ background: 'linear-gradient(160deg, rgba(245,158,11,0.08) 0%, transparent 50%, rgba(15,23,42,0.16) 100%)' }}
       />
     </div>
+    </TiltCard>
   );
 };
 
@@ -1195,12 +1192,7 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
             initial={{ x: 30 }} animate={{ x: 0 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div
-              className="hero-media relative overflow-hidden rounded-3xl"
-              style={{
-                boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)',
-              }}
-            >
+            <TiltCard className="hero-media">
               <picture>
                 <source
                   type="image/avif"
@@ -1223,7 +1215,7 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
                 {...({ fetchpriority: 'high' } as Record<string, string>)}
               />
               </picture>
-            </div>
+            </TiltCard>
 
             <motion.p
               className={`text-sm lg:text-base text-slate-600 leading-relaxed text-center ${deck ? 'mt-3' : 'mt-4'}`}
