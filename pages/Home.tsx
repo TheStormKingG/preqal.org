@@ -7,6 +7,7 @@ import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import TiltCard from '../components/TiltCard';
+import ColourRipple, { greyPage, colourPage, rippleColour, rippleSupported } from '../components/ColourRipple';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { cubicBezier, parseCubicBezier } from '../lib/cubicBezier';
@@ -238,11 +239,16 @@ const PhaseSection: React.FC<{
     : prefersReduced
       ? { opacity: contentOpacity }
       : { opacity: contentOpacity, y: contentY };
+  /* Deck: where the colour ripple can run, the whole screen is grey until
+     the ripple from the badge brings the colour back, photo included, so the
+     photo needs no grey of its own. Elsewhere it keeps the older warm-up. */
   const imgStyle = deck
-    ? {
-        filter: isLit ? 'grayscale(0) brightness(1)' : 'grayscale(0.8) brightness(0.95)',
-        transition: prefersReduced ? 'none' : 'filter 1.1s ease-out',
-      }
+    ? rippleSupported() && !prefersReduced
+      ? undefined
+      : {
+          filter: isLit ? 'grayscale(0) brightness(1)' : 'grayscale(0.8) brightness(0.95)',
+          transition: prefersReduced ? 'none' : 'filter 1.1s ease-out',
+        }
     : { filter: imgFilter, opacity: imgOpacity };
 
   return (
@@ -867,6 +873,17 @@ const PhaseSlide: React.FC<{ phase: Phase; index: number }> = ({ phase, index })
     return () => t.forEach(clearTimeout);
   }, [active, goingDown, hasEntry, inMs, prefersReduced]);
 
+  /* The pop sends the colour ripple out from the centre of the box. The
+     centre is read again every frame, so the ripple stays on the box while
+     the slide is still gliding in (Phase 01 lights almost as it arrives). */
+  useEffect(() => {
+    if (prefersReduced || !active || seq.stage !== 'lit' || !seq.burst) return;
+    rippleColour(() => {
+      const b = badgeRef.current?.getBoundingClientRect();
+      return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
+    }, wrapRef.current);
+  }, [active, seq.stage, seq.burst, prefersReduced]);
+
   /* Reduced motion: no flame. The badge is simply lit and the road up to it
      is simply drawn. */
   const stage: WickStage = prefersReduced ? 'lit' : seq.stage;
@@ -1366,6 +1383,21 @@ const CTASection: React.FC<{ deck?: boolean; openWhatsApp: (source?: unknown) =>
   </section>
 );
 
+/* Every move onto a phase slide starts grey; the slide's badge brings the
+   colour back with its ripple. The hero, proof and contact slides have no
+   box to ripple from, so arriving on one of them simply brings the colour
+   back. */
+const ColourDirector: React.FC = () => {
+  const deck = useDeck();
+  const index = deck?.index ?? 0;
+  useEffect(() => {
+    const phase = index >= PHASE_SLIDE_OFFSET && index < PHASE_SLIDE_OFFSET + PHASES.length;
+    if (phase) greyPage();
+    else colourPage();
+  }, [index]);
+  return <ColourRipple />;
+};
+
 const Home: React.FC = () => {
   const { openWhatsApp } = useWhatsApp();
   const slides: DeckSlide[] = [
@@ -1411,7 +1443,15 @@ const Home: React.FC = () => {
   return (
     <>
       <SEO pageKey="home" extraSchemas={[getProfessionalServiceSchema()]} />
-      <SlideDeck slides={slides} overlay={<JourneyRail />} />
+      <SlideDeck
+        slides={slides}
+        overlay={
+          <>
+            <JourneyRail />
+            <ColourDirector />
+          </>
+        }
+      />
     </>
   );
 };
