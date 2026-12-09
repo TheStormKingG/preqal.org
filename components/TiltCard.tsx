@@ -8,7 +8,8 @@ import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } fro
    leans "down" wherever the pointer rests.
 
    Phones and tablets (no hover): there is no pointer, so the card follows the
-   tilt of the device instead. Tip the phone and the card tips the same way.
+   tilt of the device instead, the opposite way: tip the phone and the card
+   tips against it, so the side that drops comes up toward the reader.
    The resting pose re-centres itself over a few seconds, so a reader lying on
    a couch sees the card flat, not stuck at an angle.
 
@@ -19,7 +20,8 @@ import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } fro
 
 const MAX_TILT = 8; // degrees, either axis, pointer
 const MAX_TILT_DEVICE = 9; // degrees, either axis, device
-const DEVICE_GAIN = 0.6; // card degrees per degree of phone tilt
+/* Negative: the card leans against the phone (Stefan, 9 Dec 2026). */
+const DEVICE_GAIN = -0.6; // card degrees per degree of phone tilt
 const RECENTRE = 0.004; // share of the gap to the resting pose closed per reading (~60 a second)
 
 const REST_SHADOW = '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)';
@@ -149,7 +151,7 @@ const TiltCard: React.FC<{
     return `${dx.toFixed(1)}px ${dy.toFixed(1)}px ${blur.toFixed(1)}px rgba(163,177,198,${a.toFixed(2)}), -6px -6px 20px rgba(255,255,255,0.9)`;
   });
 
-  /* Phones and tablets: follow the device. */
+  /* Phones and tablets: lean against the device's tilt. */
   useEffect(() => {
     if (prefersReduced || canHover()) return;
     const onTilt = (t: DeviceTilt) => {
