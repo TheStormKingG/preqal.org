@@ -64,22 +64,61 @@ for (const s of SIZES) {
     const page = await ctx.newPage();
     await page.setViewportSize({ width: s.w, height: s.h });
     await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
-    /* Rubik is self-hosted (@fontsource), but the dev server hands its files
-       over on demand, and on a slow CI runner they can still be on their way
-       when the network goes quiet. The wider fallback font then pushes
-       Phase 01 about 25px past its slide (CI, 9 Dec 2026). The fit is about
-       Rubik, so load the weights the slides use before measuring. */
-    await page.evaluate(async () => {
-      await Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 16px Rubik`)));
-      await document.fonts.ready;
-    });
-    expect(await page.evaluate(() => document.fonts.check('700 16px Rubik')), 'Rubik has loaded').toBe(true);
+    /* Rubik is self-hosted (@fontsource), but on a slow CI runner its files
+       could still be missing when the slides were measured, and the wider
+       fallback font pushes Phase 01 about 25px past its slide (CI screenshots,
+       9 Dec 2026). document.fonts.check() cannot catch that: it says yes even
+       for a font that failed or does not exist. So wait until the weights the
+       slides use are actually loaded, reload once if they are not, and fail
+       plainly if Rubik never arrives rather than as a false overflow. */
+    const rubikLoaded = () =>
+      page.evaluate(async () => {
+        const want = ['400', '500', '700', '800'];
+        await Promise.all(want.map((w) => document.fonts.load(`${w} 16px Rubik`).catch(() => [])));
+        await document.fonts.ready;
+        const faces = Array.from(document.fonts).filter((f) => f.family.replace(/["']/g, '') === 'Rubik');
+        return want.every((w) => faces.some((f) => f.weight === w && f.status === 'loaded'));
+      });
+    let fontsOk = false;
+    for (let attempt = 0; attempt < 2 && !fontsOk; attempt++) {
+      if (attempt) await page.reload({ waitUntil: 'networkidle' });
+      fontsOk = await rubikLoaded();
+      if (!fontsOk) await page.waitForTimeout(15000).then(async () => (fontsOk = await rubikLoaded()));
+    }
+    expect(fontsOk, 'Rubik did not load, so the fit cannot be judged').toBe(true);
     await page.waitForTimeout(1500);
 
     const rows = (await overflows(page)) as Row[] | null;
     expect(rows, 'the deck should render at every width').not.toBeNull();
     expect(rows!.length).toBe(8);
+    /* If something overflows, say what and why: the element that sticks out
+       furthest, its font and transform, and the state of every Rubik face. */
+    const diag = async (label: string) =>
+      page.evaluate((label) => {
+        const sec = Array.from(document.querySelectorAll('main section[aria-label]')).find((x) => x.getAttribute('aria-label') === label);
+        if (!sec) return '';
+        const sr = sec.getBoundingClientRect();
+        let worst: Element | null = null;
+        let max = -Infinity;
+        sec.querySelectorAll('*').forEach((el) => {
+          const b = el.getBoundingClientRect();
+          if ((!b.width && !b.height) || getComputedStyle(el).pointerEvents === 'none') return;
+          if (b.bottom > max) { max = b.bottom; worst = el; }
+        });
+        const w = worst as Element | null;
+        const cs = w ? getComputedStyle(w) : null;
+        const faces = Array.from(document.fonts).filter((f) => /Rubik/.test(f.family)).map((f) => `${f.weight}:${f.status}`);
+        return JSON.stringify({
+          worst: w ? `${w.tagName}.${String((w as HTMLElement).className).slice(0, 60)} "${(w.textContent || '').trim().slice(0, 40)}"` : null,
+          bottomPastSlide: Math.round(max - sr.bottom),
+          font: cs?.fontFamily,
+          transform: cs?.transform,
+          h2Height: Math.round(sec.querySelector('h2')?.getBoundingClientRect().height ?? 0),
+          rubik: [...new Set(faces)],
+        });
+      }, label);
     for (const row of rows!) {
+      if (row.over > 1) console.warn(`deck-fit ${s.name} ${row.label}:`, await diag(row.label));
       expect(row.over, `${row.label} overflows its slide by ${row.over}px`).toBeLessThanOrEqual(1);
     }
 
