@@ -92,3 +92,25 @@ test('reduced motion: the card stays still', async ({ browser }) => {
   expect(a.lifted).toBe(false);
   await ctx.close();
 });
+
+/* On a narrow window the hero banner is held to a short height, so the photo
+   comes out narrower than its column. The card (and its shadow) must hug the
+   photo, never fill the column beside it. */
+for (const width of [390, 700, 900]) {
+  test(`the card is exactly the photo's size at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto(URL, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
+    const sizes = await page.locator('[data-tilt-card]').evaluateAll((cards) =>
+      cards.map((c) => {
+        const img = c.querySelector('img');
+        return img ? [(c as HTMLElement).offsetWidth, img.offsetWidth, (c as HTMLElement).offsetHeight, img.offsetHeight] : null;
+      }),
+    );
+    for (const s of sizes) {
+      if (!s) continue; // a far slide's photo is not loaded yet
+      expect(Math.abs(s[0] - s[1]), 'card width matches photo').toBeLessThanOrEqual(1);
+      expect(Math.abs(s[2] - s[3]), 'card height matches photo').toBeLessThanOrEqual(1);
+    }
+  });
+}
