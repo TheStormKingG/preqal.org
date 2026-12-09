@@ -23,8 +23,8 @@ import { createPortal } from 'react-dom';
 
    Reduced motion: none of this; the page stays in colour. ───────────────── */
 
-const WAVE_MS = 1500;          // box to the farthest corner
-const GREY_FADE_MS = 260;      // colour draining as a move starts
+const WAVE_MS = 440;           // box to the farthest corner (0.9s in all, with the dot's run)
+const GREY_FADE_MS = 120;      // colour draining as a move starts
 const EDGE = 70;               // px, soft edge between colour and grey
 const BEND_DESKTOP = 12;       // px, strongest push of the bend at the start
 const BEND_PHONE = 7;
