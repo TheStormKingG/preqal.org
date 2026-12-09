@@ -22,6 +22,8 @@ const MAX_TILT_DEVICE = 9; // degrees, either axis, device
 const DEVICE_GAIN = 0.6; // card degrees per degree of phone tilt
 const RECENTRE = 0.004; // share of the gap to the resting pose closed per reading (~60 a second)
 
+const REST_SHADOW = '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)';
+
 const tiltSpring = { stiffness: 150, damping: 16, mass: 0.8 };
 const liftSpring = { stiffness: 260, damping: 22 };
 
@@ -119,8 +121,8 @@ function armDevicePermission() {
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 const TiltCard: React.FC<{
-  /** Classes for the photo frame inside the card: size and aspect ratio.
-      It is always clipped to the house 24px corner. */
+  /** Classes for the card: size and aspect ratio. It is always clipped to
+      the house 24px corner. */
   className?: string;
   children: React.ReactNode;
 }> = ({ className, children }) => {
@@ -166,11 +168,22 @@ const TiltCard: React.FC<{
 
   const still = !!prefersReduced;
 
+  const cardRef = useRef<HTMLDivElement>(null);
+
   const onPointerMove = (e: React.PointerEvent) => {
-    if (still || e.pointerType === 'touch' || !frameRef.current) return;
-    const r = frameRef.current.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5; // -0.5 left … 0.5 right
-    const ny = (e.clientY - r.top) / r.height - 0.5; // -0.5 top … 0.5 bottom
+    const frame = frameRef.current;
+    const card = cardRef.current;
+    if (still || e.pointerType === 'touch' || !frame || !card) return;
+    /* Measured from the still frame plus the card's untransformed box, never
+       from the card's own on-screen rect, which changes as it leans. */
+    const f = frame.getBoundingClientRect();
+    /* The deck's fit ladder can scale a whole slide, so layout pixels
+       (offset*) and screen pixels (the rect) differ by that scale. */
+    const k = frame.offsetWidth ? f.width / frame.offsetWidth : 1;
+    const left = f.left + card.offsetLeft * k;
+    const top = f.top + card.offsetTop * k;
+    const nx = (e.clientX - left) / (card.offsetWidth * k) - 0.5; // -0.5 left … 0.5 right
+    const ny = (e.clientY - top) / (card.offsetHeight * k) - 0.5; // -0.5 top … 0.5 bottom
     /* The point under the pointer sinks: positive rotateX sends the top edge
        away, positive rotateY sends the right edge away. */
     rx.set(-ny * 2 * MAX_TILT);
@@ -188,27 +201,27 @@ const TiltCard: React.FC<{
     ry.set(0);
   };
 
+  /* The card is the photo frame itself, so its shadow hugs the photo at every
+     width. On a narrow window the hero banner is held to a short height and
+     comes out narrower than its column; a wrapper around it would show as an
+     empty panel beside the photo. overflow: hidden clips the photo to the
+     rounded corners but never the card's own shadow. */
   return (
-    <div
-      ref={frameRef}
-      data-tilt-frame
-      onPointerEnter={onPointerEnter}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-    >
+    <div ref={frameRef} data-tilt-frame className="relative">
       <motion.div
+        ref={cardRef}
         data-tilt-card
-        className="rounded-3xl"
+        className={`relative overflow-hidden rounded-3xl ${className ?? ''}`}
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
         style={
           still
-            ? { boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)' }
+            ? { boxShadow: REST_SHADOW }
             : { rotateX, rotateY, y, scale, boxShadow, transformPerspective: 900 }
         }
       >
-        {/* The clip lives one level in, so it never cuts off the shadow above. */}
-        <div className={`relative overflow-hidden rounded-3xl ${className ?? ''}`}>
-          {children}
-        </div>
+        {children}
       </motion.div>
     </div>
   );
