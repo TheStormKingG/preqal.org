@@ -39,7 +39,7 @@ test('desktop: the card lifts and the corner under the pointer sinks', async ({ 
   expect(a.lifted).toBe(false);
 });
 
-test('phone: the card follows the tilt of the device', async () => {
+test('phone: the card leans against the tilt of the device', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
@@ -63,7 +63,7 @@ test('phone: the card follows the tilt of the device', async () => {
     }
     await page.waitForTimeout(800);
     let a = await angles(page);
-    expect(a.y, 'right edge follows the phone away').toBeGreaterThan(3);
+    expect(a.y, 'phone right edge away, card right edge comes forward').toBeLessThan(-3);
 
     for (let i = 0; i < 8; i++) {
       await fire(48, 0); // tip the top edge away
@@ -71,7 +71,7 @@ test('phone: the card follows the tilt of the device', async () => {
     }
     await page.waitForTimeout(800);
     a = await angles(page);
-    expect(a.x, 'top edge follows the phone away').toBeGreaterThan(3);
+    expect(a.x, 'phone top edge away, card top edge comes forward').toBeLessThan(-3);
     expect(Math.abs(a.y)).toBeLessThan(1.5);
   } finally {
     await browser.close();
