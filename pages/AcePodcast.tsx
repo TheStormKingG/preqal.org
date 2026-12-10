@@ -40,7 +40,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 /** The ACE mark on a transparent ground. `size` is its height in pixels. */
 const AceMark: React.FC<{ size?: number }> = ({ size = 36 }) => (
   <img
-    src="/ace/ace-logo.webp"
+    src="/ace/ace-mark.webp"
     alt="ACE Podcast logo"
     width={Math.round(size * 0.654)}
     height={size}
