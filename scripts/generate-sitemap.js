@@ -26,6 +26,7 @@ const SERVICES = lastChanged('pages/ServiceLanding.tsx', 'pages/ServicesIndex.ts
 const GUIDES = lastChanged('pages/GuideArticle.tsx', 'pages/GuidesIndex.tsx');
 const DATES = {
   '/': lastChanged('pages/Home.tsx', 'components/Navbar.tsx', 'components/Footer.tsx'),
+  '/ace': lastChanged('pages/AcePodcast.tsx', 'data/acePodcast.ts'),
   '/contact': lastChanged('pages/ContactUs.tsx'),
   '/resources': lastChanged('pages/Resources.tsx'),
   '/business-growth-assessment': lastChanged('pages/BusinessGrowthAssessment.tsx'),
@@ -49,6 +50,7 @@ const routes = [
   { url: '/guides/iso-9001-cost-guyana', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/iso-9001-cost-guyana') },
   { url: '/guides/export-food-from-guyana', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/export-food-from-guyana') },
   { url: '/guides/guyana-development-bank-loan', changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/guides/guyana-development-bank-loan') },
+  { url: '/ace',                         changefreq: 'weekly',  priority: 0.7, lastmod: dateFor('/ace') },
   { url: '/contact',                     changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/contact') },
   { url: '/business-growth-assessment',  changefreq: 'monthly', priority: 0.8, lastmod: dateFor('/business-growth-assessment') },
   { url: '/resources',                   changefreq: 'monthly', priority: 0.7, lastmod: dateFor('/resources') },

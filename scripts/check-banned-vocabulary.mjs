@@ -58,6 +58,12 @@ const SKIP_KEYS = new Set([
  */
 const ALLOWED = [
   {
+    file: 'pages/AcePodcast.tsx',
+    term: 'elevate',
+    contains: 'A Chance to Elevate',
+    reason: 'The podcast\'s own name (ACE = A Chance to Elevate), a proper noun, not Preqal voice.',
+  },
+  {
     file: 'pages/BusinessGrowthAssessment.tsx',
     term: 'solutions',
     contains: 'Greenfield Solutions Ltd',

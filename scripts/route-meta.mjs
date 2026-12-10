@@ -108,6 +108,13 @@ export const routeMeta = {
     ogImage: `${BASE_URL}/og/resources.png`,
     ogType: 'website',
   },
+  '/ace': {
+    title: 'ACE Podcast | Plain Talk on Guyana\u2019s Big Questions | Preqal',
+    description: 'Watch every ACE Podcast episode with Dr. Gravesande. Plain talk on oil money, food prices, disasters and small business in Guyana.',
+    canonical: `${BASE_URL}/ace/`,
+    ogImage: `${BASE_URL}/og/ace.png`,
+    ogType: 'website',
+  },
   '/contact': {
     title: 'Contact Preqal | Get in Touch',
     description: 'Contact Preqal to discuss your quality, safety, and compliance needs. We help businesses move from chaos to compliance with evidence-driven management systems.',

@@ -24,6 +24,7 @@ const BusinessGrowthAssessment = lazyPage(() => import('../pages/BusinessGrowthA
 const BlogIndex = lazyPage(() => import('../pages/BlogIndex'));
 const BlogArticle = lazyPage(() => import('../pages/BlogArticle'));
 const NotFound = lazyPage(() => import('../pages/NotFound'));
+const AcePodcast = lazyPage(() => import('../pages/AcePodcast'));
 
 export const routeOrder = [
   '/',
@@ -103,6 +104,9 @@ const AnimatedRoutes: React.FC = () => {
         {/* Redirect old slug to new one */}
         <Route path="/quote-classifier"           element={<Navigate to="/business-growth-assessment" replace />} />
         <Route path="/preqal-not-prequel"         element={<PreqalNotPrequel />} />
+        {/* ACE Podcast — episodes play through Facebook's embedded player */}
+        <Route path="/ace"                        element={<AcePodcast />} />
+        <Route path="/podcast"                    element={<Navigate to="/ace/" replace />} />
         <Route path="/privacy-policy"             element={<PrivacyPolicy />} />
         <Route path="/terms-of-service"           element={<TermsOfService />} />
         {/* Hidden tool route - not in navigation */}

@@ -13,15 +13,21 @@ import ParticleField, { warp } from './components/ParticleField';
 import { initGA, trackPageView, trackLandingView } from './src/analytics/ga';
 import { normalizePath } from './lib/paths';
 
+/* Pages that bring their own chrome: the hidden tools, and the ACE Podcast
+   page, which runs dark and full-bleed like a streaming app. */
+const IMMERSIVE_ROUTES = ['/ace'];
+const isImmersive = (pathname: string) =>
+  pathname.startsWith('/tools/') || IMMERSIVE_ROUTES.includes(normalizePath(pathname));
+
 const ConditionalNavbar: React.FC = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/tools/')) return null;
+  if (isImmersive(location.pathname)) return null;
   return <Navbar />;
 };
 
 const ConditionalBottomNav: React.FC = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/tools/')) return null;
+  if (isImmersive(location.pathname)) return null;
   return <BottomNav />;
 };
 
@@ -32,7 +38,7 @@ const DECK_ROUTES = ['/', '/resources', '/contact'];
 
 const ConditionalFooter: React.FC = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/tools/')) return null;
+  if (isImmersive(location.pathname)) return null;
   if (DECK_ROUTES.includes(normalizePath(location.pathname))) return null;
   return <Footer />;
 };
@@ -102,7 +108,7 @@ const SiteParticles: React.FC = () => {
     if (first.current) { first.current = false; return; }
     warp(1);
   }, [pathname]);
-  if (pathname.startsWith('/tools/') || pathname.startsWith('/e-courses/learn')) return null;
+  if (isImmersive(pathname) || pathname.startsWith('/e-courses/learn')) return null;
   return <ParticleField />;
 };
 
