@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Info, ThumbsUp, MessageCircle, Share2, X, ChevronLeft, ChevronRight, Facebook } from 'lucide-react';
 import SEO from '../components/SEO';
@@ -38,14 +37,15 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 /* ── Small parts ─────────────────────────────────────────────────────────── */
 
+/** The ACE mark on a transparent ground. `size` is its height in pixels. */
 const AceMark: React.FC<{ size?: number }> = ({ size = 36 }) => (
   <img
     src="/ace/ace-logo.webp"
     alt="ACE Podcast logo"
-    width={size}
+    width={Math.round(size * 0.654)}
     height={size}
-    className="rounded-lg bg-white"
-    style={{ width: size, height: size }}
+    className="drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
+    style={{ height: size, width: 'auto' }}
   />
 );
 
@@ -339,7 +339,7 @@ const EpisodeSheet: React.FC<{
 
           <div className="p-5 md:p-8">
             <div className="mb-3 flex items-center gap-2">
-              <AceMark size={28} />
+              <AceMark size={32} />
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: ORANGE_LIGHT }}>
                 ACE Podcast · {ep.label}
               </span>
@@ -492,13 +492,9 @@ const AcePodcast: React.FC = () => {
           transition: 'background 0.3s',
         }}
       >
-        <Link to="/" aria-label="Preqal home" className="flex items-center gap-3">
-          <img src="/Preqal%20Logo%20Sep25-9-200.webp" alt="Preqal" width={200} height={48} className="h-6 w-auto md:h-7" />
-        </Link>
-        <span className="h-6 w-px bg-white/25" />
-        <a href="#top" className="-ml-2 flex items-center gap-2 sm:ml-0">
-          <AceMark size={30} />
-          <span className="hidden text-sm font-bold tracking-wide sm:inline">ACE Podcast</span>
+        <a href="#top" className="flex items-center gap-2.5" aria-label="ACE Podcast, back to top">
+          <AceMark size={42} />
+          <span className="text-base font-bold tracking-wide">ACE Podcast</span>
         </a>
         <nav className="ml-6 hidden gap-5 text-sm text-white/75 lg:flex" aria-label="ACE sections">
           <a href="#new" className="hover:text-white">New episodes</a>
@@ -546,8 +542,8 @@ const AcePodcast: React.FC = () => {
           <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${GROUND}, transparent)` }} />
         </div>
         <div className="relative md:hidden">
-          <img src="/ace/ace-hero-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={776} height={970} className="block aspect-[4/5] w-full object-cover object-top" />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 6%, rgba(7,9,10,0.6) 34%, rgba(7,9,10,0) 58%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 22%)` }} />
+          <img src="/ace/ace-hero-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={720} height={1080} className="block aspect-[2/3] w-full object-cover object-top" />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 4%, rgba(7,9,10,0.65) 28%, rgba(7,9,10,0) 48%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 18%)` }} />
           <div className="absolute inset-x-[4vw] bottom-6">
             <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
               Plain talk on Guyana&rsquo;s <span style={{ color: ORANGE }}>big questions.</span>
@@ -655,7 +651,7 @@ const AcePodcast: React.FC = () => {
       {/* Follow band */}
       <section className="mx-[4vw] mt-10 overflow-hidden rounded-2xl text-center" aria-label="Follow ACE">
         <div className="px-6 py-10 md:py-14" style={{ background: `radial-gradient(ellipse at 50% 0%, rgba(245,122,12,0.28), transparent 60%), ${PANEL}` }}>
-          <span className="inline-block"><AceMark size={64} /></span>
+          <span className="inline-block"><AceMark size={84} /></span>
           <h2 className="mt-4 text-2xl font-bold md:text-4xl">Never miss an episode</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/75">
             Follow the ACE Podcast on Facebook to see new episodes first. Got a question about Guyana you want answered in plain
