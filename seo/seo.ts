@@ -20,6 +20,13 @@ export const getSeoMeta = (pageKey: string): SEOData => {
       ogType: 'website',
       noindex: true
     },
+    ace: {
+      title: 'ACE Podcast | Plain Talk on Guyana\u2019s Big Questions | Preqal',
+      description: 'Watch every ACE Podcast episode with Dr. Gravesande. Plain talk on oil money, food prices, disasters and small business in Guyana.',
+      canonical: `${BASE_URL}/ace/`,
+      ogImage: `${BASE_URL}/og/ace.png`,
+      ogType: 'website'
+    },
     home: {
       title: 'Preqal | ISO 9001 System Setup for SMEs in Guyana',
       description: 'Preqal sets up ISO 9001 systems for SMEs in Guyana: process improvement and strategic direction for top management. An accredited body certifies it.',
