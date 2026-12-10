@@ -584,10 +584,10 @@ const AcePodcast: React.FC = () => {
           </div>
           <div className="relative">
             <img
-              src="/ace/ace-host.webp"
+              src="/ace/ace-host-2.webp"
               alt="Dr. Stefan Gravesande, host of the ACE Podcast"
-              width={1122}
-              height={1402}
+              width={1148}
+              height={1371}
               className="absolute inset-0 h-full w-full object-cover object-[40%_30%]"
             />
             <div
@@ -599,7 +599,7 @@ const AcePodcast: React.FC = () => {
 
         <div className="md:hidden">
           <div className="relative">
-            <img src="/ace/ace-host-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={634} height={952} className="block aspect-[2/3] w-full object-cover object-top" />
+            <img src="/ace/ace-host-phone-2.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={614} height={921} className="block aspect-[2/3] w-full object-cover object-top" />
             <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 4%, rgba(7,9,10,0.65) 28%, rgba(7,9,10,0) 48%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 18%)` }} />
             <div className="absolute inset-x-[4vw] bottom-6">
               <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
