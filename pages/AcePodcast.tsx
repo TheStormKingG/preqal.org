@@ -479,6 +479,44 @@ const AcePodcast: React.FC = () => {
     { ep: ACE_EPISODES[0], tint: 'rgba(15,23,42,0.55)' },
   ];
 
+  const heroInfo = (
+    <div className="max-w-xl">
+      <div className="mb-2 flex items-center gap-2 text-sm font-bold">
+        <Pill>New</Pill>
+        <span>{latest.label} is out</span>
+      </div>
+      <h1 className="text-3xl font-black leading-tight md:text-4xl">{latest.title}</h1>
+      <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-white/65">
+        <span>{formatDate(latest.posted)}</span>
+        <span>{latest.duration}</span>
+        <span style={{ color: ORANGE_LIGHT }}>{latest.topic}</span>
+      </p>
+      <p className="mt-3 text-base leading-relaxed text-white/85 md:text-lg">{latest.summary}</p>
+      <div className="mt-5 flex gap-3">
+        <motion.button
+          type="button"
+          onClick={() => openEpisode(latest, true)}
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          transition={spring}
+          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-base font-bold text-black md:flex-none"
+        >
+          <Play className="h-5 w-5 fill-current" />Play
+        </motion.button>
+        <motion.button
+          type="button"
+          onClick={() => openEpisode(latest)}
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          transition={spring}
+          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white/20 px-6 py-3 text-base font-bold text-white backdrop-blur md:flex-none"
+        >
+          <Info className="h-5 w-5" />More info
+        </motion.button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="relative min-h-screen pb-6 text-white" style={{ background: GROUND }}>
       <SEO pageKey="ace" />
@@ -527,66 +565,51 @@ const AcePodcast: React.FC = () => {
         </div>
       </header>, document.body)}
 
-      {/* Banner: desktop uses the show's cover art, phones get a tall still */}
+      {/* Banner: the host's photo (mirrored so he faces the words) with the
+          show's line and the newest episode. Desktop puts them side by side,
+          phones stack them. */}
       <section id="top" className="relative">
-        <div className="relative hidden md:block">
-          <img
-            src="/ace/ace-cover.webp"
-            srcSet="/ace/ace-cover-820.webp 820w, /ace/ace-cover.webp 1640w"
-            sizes="100vw"
-            alt="ACE Podcast. Plain talk on Guyana's big questions. Oil money, food prices, small business. Dr. Stefan Gravesande."
-            width={1640}
-            height={720}
-            className="block w-full"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${GROUND}, transparent)` }} />
-        </div>
-        <div className="relative md:hidden">
-          <img src="/ace/ace-hero-phone-2.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={607} height={910} className="block aspect-[2/3] w-full object-cover object-top" />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 4%, rgba(7,9,10,0.65) 28%, rgba(7,9,10,0) 48%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 18%)` }} />
-          <div className="absolute inset-x-[4vw] bottom-6">
-            <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
+        <div className="relative hidden min-h-[640px] md:grid md:h-[92vh] md:max-h-[900px] md:grid-cols-[minmax(0,1fr)_minmax(0,50%)]">
+          <div className="relative z-10 flex flex-col justify-center pb-10 pl-[4vw] pr-8 pt-24">
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em]" style={{ color: ORANGE_LIGHT }}>
+              The ACE Podcast · with Dr. Stefan Gravesande
+            </p>
+            <p className="mt-3 text-5xl font-black uppercase leading-[0.95] tracking-tight lg:text-6xl xl:text-7xl">
               Plain talk on Guyana&rsquo;s <span style={{ color: ORANGE }}>big questions.</span>
             </p>
-            <p className="mt-2 text-sm font-semibold text-white/85">Oil money, food prices, small business.</p>
+            <p className="mt-4 text-lg font-semibold text-white/85">Oil money, food prices, small business.</p>
+            <div className="mt-10">
+            {heroInfo}
+            </div>
+          </div>
+          <div className="relative">
+            <img
+              src="/ace/ace-host.webp"
+              alt="Dr. Stefan Gravesande, host of the ACE Podcast"
+              width={1122}
+              height={1402}
+              className="absolute inset-0 h-full w-full object-cover object-[40%_30%]"
+            />
+            <div
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(90deg, ${GROUND} 0%, rgba(7,9,10,0) 24%), linear-gradient(0deg, ${GROUND} 0%, rgba(7,9,10,0) 22%), linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0) 16%)` }}
+            />
           </div>
         </div>
 
-        <div className="relative z-10 px-[4vw] md:-mt-[9vw] md:pl-[13.4vw]">
-          <div className="max-w-xl">
-            <div className="mb-2 flex items-center gap-2 text-sm font-bold">
-              <Pill>New</Pill>
-              <span>{latest.label} is out</span>
+        <div className="md:hidden">
+          <div className="relative">
+            <img src="/ace/ace-host-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={634} height={952} className="block aspect-[2/3] w-full object-cover object-top" />
+            <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 4%, rgba(7,9,10,0.65) 28%, rgba(7,9,10,0) 48%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 18%)` }} />
+            <div className="absolute inset-x-[4vw] bottom-6">
+              <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
+                Plain talk on Guyana&rsquo;s <span style={{ color: ORANGE }}>big questions.</span>
+              </p>
+              <p className="mt-2 text-sm font-semibold text-white/85">Oil money, food prices, small business.</p>
             </div>
-            <h1 className="text-3xl font-black leading-tight md:text-5xl">{latest.title}</h1>
-            <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-white/65">
-              <span>{formatDate(latest.posted)}</span>
-              <span>{latest.duration}</span>
-              <span style={{ color: ORANGE_LIGHT }}>{latest.topic}</span>
-            </p>
-            <p className="mt-3 text-base leading-relaxed text-white/85 md:text-lg">{latest.summary}</p>
-            <div className="mt-5 flex gap-3">
-              <motion.button
-                type="button"
-                onClick={() => openEpisode(latest, true)}
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={spring}
-                className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-base font-bold text-black md:flex-none"
-              >
-                <Play className="h-5 w-5 fill-current" />Play
-              </motion.button>
-              <motion.button
-                type="button"
-                onClick={() => openEpisode(latest)}
-                whileHover={{ scale: 1.04, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={spring}
-                className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white/20 px-6 py-3 text-base font-bold text-white backdrop-blur md:flex-none"
-              >
-                <Info className="h-5 w-5" />More info
-              </motion.button>
-            </div>
+          </div>
+          <div className="relative z-10 px-[4vw]">
+            {heroInfo}
           </div>
         </div>
       </section>
