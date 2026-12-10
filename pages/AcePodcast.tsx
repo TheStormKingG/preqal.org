@@ -542,7 +542,7 @@ const AcePodcast: React.FC = () => {
           <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${GROUND}, transparent)` }} />
         </div>
         <div className="relative md:hidden">
-          <img src="/ace/ace-hero-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={720} height={1080} className="block aspect-[2/3] w-full object-cover object-top" />
+          <img src="/ace/ace-hero-phone-2.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={607} height={910} className="block aspect-[2/3] w-full object-cover object-top" />
           <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 4%, rgba(7,9,10,0.65) 28%, rgba(7,9,10,0) 48%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 18%)` }} />
           <div className="absolute inset-x-[4vw] bottom-6">
             <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
