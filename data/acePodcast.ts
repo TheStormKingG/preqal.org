@@ -26,6 +26,9 @@ export interface AceEpisode {
   facebookUrl: string;
   wide: string;
   tall: string;
+  /** False when Facebook refuses to play it off Facebook (usually licensed
+      music in the video). The page then sends viewers to the post instead. */
+  embeddable?: boolean;
 }
 
 export const ACE_EPISODES: AceEpisode[] = [
@@ -43,6 +46,9 @@ export const ACE_EPISODES: AceEpisode[] = [
     facebookUrl: 'https://www.facebook.com/reel/1396496635713075/',
     wide: '/ace/ep0-wide.webp',
     tall: '/ace/ep0-tall.webp',
+    // Facebook: "can't be embedded because it may contain content owned by
+    // someone else" (checked 2026-12-10). Re-upload without the music to fix.
+    embeddable: false,
   },
   {
     slug: 'life-after-oil',

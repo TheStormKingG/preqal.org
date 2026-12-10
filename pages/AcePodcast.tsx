@@ -293,18 +293,49 @@ const EpisodeSheet: React.FC<{
           {/* Facebook's player. Vertical, because ACE is filmed for phones. */}
           <div className="bg-black md:self-start md:bg-transparent md:p-6 md:pr-0">
             <div className="relative mx-auto aspect-[9/16] max-h-[78vh] w-full overflow-hidden md:rounded-lg">
-              <img src={ep.tall} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
-              <iframe
-                key={ep.slug}
-                title={`${ep.title}, ACE Podcast on Facebook`}
-                src={aceEmbedSrc(ep, autoplay)}
-                className="absolute inset-0 h-full w-full"
-                style={{ border: 0 }}
-                scrolling="no"
-                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              {ep.embeddable === false ? (
+                /* Facebook will not play this one off Facebook, so the
+                   poster becomes a door to the post itself. */
+                <a href={ep.facebookUrl} {...external} className="group absolute inset-0 block" aria-label={`Watch ${ep.title} on Facebook`}>
+                  <img src={ep.tall} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <span className="absolute inset-0 bg-black/45" />
+                  <span className="absolute inset-x-6 top-1/2 flex -translate-y-1/2 flex-col items-center gap-3 text-center">
+                    <motion.span
+                      whileHover={{ scale: 1.08 }}
+                      transition={spring}
+                      className="grid h-20 w-20 place-items-center rounded-full"
+                      style={{ background: ORANGE, color: '#0F172A' }}
+                    >
+                      <Play className="ml-1 h-9 w-9 fill-current" />
+                    </motion.span>
+                    <span className="text-lg font-bold text-white">Watch on Facebook</span>
+                    <span className="text-sm text-white/80">This episode plays on our Facebook page. Your view counts there.</span>
+                  </span>
+                </a>
+              ) : (
+                <>
+                  <img src={ep.tall} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                  <iframe
+                    key={ep.slug}
+                    title={`${ep.title}, ACE Podcast on Facebook`}
+                    src={aceEmbedSrc(ep, autoplay)}
+                    className="absolute inset-0 h-full w-full"
+                    style={{ border: 0 }}
+                    scrolling="no"
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </>
+              )}
             </div>
+            {ep.embeddable !== false && (
+              <p className="px-4 py-2 text-center text-xs text-white/55 md:px-0">
+                Video not loading?{' '}
+                <a href={ep.facebookUrl} {...external} className="font-semibold underline underline-offset-2" style={{ color: ORANGE_LIGHT }}>
+                  Watch it on Facebook
+                </a>
+              </p>
+            )}
           </div>
 
           <div className="p-5 md:p-8">
@@ -356,8 +387,9 @@ const EpisodeSheet: React.FC<{
               </motion.a>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-white/55">
-              The video plays through Facebook, so watching here counts as a view on the ACE Podcast page. Like, Comment and
-              Share open this episode on Facebook, where the conversation is happening.
+              {ep.embeddable === false
+                ? 'This episode opens on the ACE Podcast Facebook page. Like, Comment and Share open it there too, where the conversation is happening.'
+                : 'The video plays through Facebook, so watching here counts as a view on the ACE Podcast page. Like, Comment and Share open this episode on Facebook, where the conversation is happening.'}
             </p>
 
             <h3 className="mb-2 mt-8 text-lg font-bold text-white">More episodes</h3>
