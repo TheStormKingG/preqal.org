@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Info, ThumbsUp, MessageCircle, Share2, X, ChevronLeft, ChevronRight, Facebook } from 'lucide-react';
 import SEO from '../components/SEO';
 import { WhatsAppIcon, WHATSAPP_NUMBER } from '../components/WhatsAppContact';
-import { href } from '../lib/paths';
 import {
   ACE_EPISODES,
   ACE_FACEBOOK_PAGE,
@@ -496,10 +495,10 @@ const AcePodcast: React.FC = () => {
         <Link to="/" aria-label="Preqal home" className="flex items-center gap-3">
           <img src="/Preqal%20Logo%20Sep25-9-200.webp" alt="Preqal" width={200} height={48} className="h-6 w-auto md:h-7" />
         </Link>
-        <span className="hidden h-6 w-px bg-white/25 sm:block" />
-        <a href="#top" className="hidden items-center gap-2 sm:flex">
+        <span className="h-6 w-px bg-white/25" />
+        <a href="#top" className="-ml-2 flex items-center gap-2 sm:ml-0">
           <AceMark size={30} />
-          <span className="text-sm font-bold tracking-wide">ACE Podcast</span>
+          <span className="hidden text-sm font-bold tracking-wide sm:inline">ACE Podcast</span>
         </a>
         <nav className="ml-6 hidden gap-5 text-sm text-white/75 lg:flex" aria-label="ACE sections">
           <a href="#new" className="hover:text-white">New episodes</a>
@@ -547,8 +546,8 @@ const AcePodcast: React.FC = () => {
           <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${GROUND}, transparent)` }} />
         </div>
         <div className="relative md:hidden">
-          <img src={latest.tall} alt="" width={400} height={600} className="block h-[118vw] w-full object-cover object-top" />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 8%, rgba(7,9,10,0.55) 45%, rgba(7,9,10,0.1) 75%)` }} />
+          <img src="/ace/ace-hero-phone.webp" alt="Dr. Stefan Gravesande, host of the ACE Podcast" width={776} height={970} className="block aspect-[4/5] w-full object-cover object-top" />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${GROUND} 6%, rgba(7,9,10,0.6) 34%, rgba(7,9,10,0) 58%), linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 22%)` }} />
           <div className="absolute inset-x-[4vw] bottom-6">
             <p className="text-[34px] font-black uppercase leading-[0.95] tracking-tight">
               Plain talk on Guyana&rsquo;s <span style={{ color: ORANGE }}>big questions.</span>
@@ -689,9 +688,9 @@ const AcePodcast: React.FC = () => {
       </section>
 
       <footer className="mx-[4vw] mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-white/55 md:flex-row">
-        <p>
-          ACE stands for A Chance to Elevate. A show by Dr. Gravesande and{' '}
-          <Link to={href('/')} className="font-semibold text-white/80 underline-offset-2 hover:underline">Preqal</Link>.
+        <p className="text-center md:text-left">
+          <span className="block">ACE stands for A Chance to Elevate</span>
+          <span className="block">A show by Dr. Stefan Gravesande</span>
         </p>
         <p className="font-bold tracking-wider" style={{ color: ORANGE_LIGHT }}>Think. Prove. Improve.</p>
       </footer>
