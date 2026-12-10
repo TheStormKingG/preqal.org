@@ -100,9 +100,13 @@ export const ACE_EPISODES: AceEpisode[] = [
 export const aceNewestFirst = (): AceEpisode[] =>
   [...ACE_EPISODES].sort((a, b) => b.posted.localeCompare(a.posted) || b.number - a.number);
 
-/** Facebook's embedded video player for one episode. */
-export const aceEmbedSrc = (ep: AceEpisode, autoplay = false): string =>
-  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(ep.facebookUrl)}&show_text=false&width=560${autoplay ? '&autoplay=true' : ''}`;
+/** Facebook's embedded video player for one episode, sized to the box it
+    sits in. Facebook lays the player out for the width it is told, so a
+    width larger than the box zooms the video and crops its edges. No
+    autoplay: Facebook starts autoplayed videos muted, and browsers only
+    allow sound when the viewer taps play inside the player itself. */
+export const aceEmbedSrc = (ep: AceEpisode, width: number, height: number): string =>
+  `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(ep.facebookUrl)}&show_text=false&width=${width}&height=${height}`;
 
 /** Facebook's share window for one episode's post. */
 export const aceShareUrl = (ep: AceEpisode): string =>
