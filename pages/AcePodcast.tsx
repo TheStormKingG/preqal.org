@@ -240,11 +240,23 @@ const OrderCard: React.FC<{ ep: AceEpisode; position: number; onOpen: (ep: AceEp
 
 const EpisodeSheet: React.FC<{
   ep: AceEpisode;
-  autoplay: boolean;
   onClose: () => void;
   onOpen: (ep: AceEpisode, play?: boolean) => void;
-}> = ({ ep, autoplay, onClose, onOpen }) => {
+}> = ({ ep, onClose, onOpen }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const frameBox = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = frameBox.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      const h = Math.round(entry.contentRect.height);
+      setFrame((prev) => (prev && Math.abs(prev.w - w) < 8 && Math.abs(prev.h - h) < 8 ? prev : { w, h }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -291,7 +303,7 @@ const EpisodeSheet: React.FC<{
         <div className="grid md:grid-cols-[minmax(0,360px)_1fr]">
           {/* Facebook's player. Vertical, because ACE is filmed for phones. */}
           <div className="bg-black md:self-start md:bg-transparent md:p-6 md:pr-0">
-            <div className="relative mx-auto aspect-[9/16] max-h-[78vh] w-full overflow-hidden md:rounded-lg">
+            <div ref={frameBox} className="relative mx-auto aspect-[9/16] w-full overflow-hidden md:h-[min(78vh,600px)] md:w-auto md:rounded-lg">
               {ep.embeddable === false ? (
                 /* Facebook will not play this one off Facebook, so the
                    poster becomes a door to the post itself. */
@@ -314,16 +326,20 @@ const EpisodeSheet: React.FC<{
               ) : (
                 <>
                   <img src={ep.tall} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                  {frame && (
                   <iframe
-                    key={ep.slug}
+                    key={`${ep.slug}-${frame.w}`}
                     title={`${ep.title}, ACE Podcast on Facebook`}
-                    src={aceEmbedSrc(ep, autoplay)}
+                    src={aceEmbedSrc(ep, frame.w, frame.h)}
+                    width={frame.w}
+                    height={frame.h}
                     className="absolute inset-0 h-full w-full"
                     style={{ border: 0 }}
                     scrolling="no"
                     allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                     allowFullScreen
                   />
+                  )}
                 </>
               )}
             </div>
@@ -423,7 +439,6 @@ const EpisodeSheet: React.FC<{
 const AcePodcast: React.FC = () => {
   const newestFirst = useMemo(() => aceNewestFirst(), []);
   const latest = newestFirst[0];
-  const [autoplay, setAutoplay] = useState(false);
   const [solidBar, setSolidBar] = useState(false);
 
   /* Which episode is open lives in this page's own state, mirrored to the
@@ -441,8 +456,9 @@ const AcePodcast: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const openEpisode = useCallback((ep: AceEpisode, play = false) => {
-    setAutoplay(play);
+  /* `play` is kept for the callers' intent; the player itself starts on the
+     viewer's tap so the sound comes on (see aceEmbedSrc). */
+  const openEpisode = useCallback((ep: AceEpisode, _play = false) => {
     setOpenSlug(ep.slug);
     const url = `${window.location.pathname}?ep=${ep.slug}`;
     if (readSlug()) window.history.replaceState(window.history.state, '', url);
@@ -716,7 +732,7 @@ const AcePodcast: React.FC = () => {
 
       {createPortal(
         <AnimatePresence>
-          {open && <EpisodeSheet key="sheet" ep={open} autoplay={autoplay} onClose={closeEpisode} onOpen={openEpisode} />}
+          {open && <EpisodeSheet key="sheet" ep={open} onClose={closeEpisode} onOpen={openEpisode} />}
         </AnimatePresence>,
         document.body,
       )}
