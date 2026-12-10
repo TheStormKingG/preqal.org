@@ -43,12 +43,11 @@ export const ACE_EPISODES: AceEpisode[] = [
     minutes: 10,
     duration: '9:45',
     posted: '2026-12-04',
-    facebookUrl: 'https://www.facebook.com/reel/1396496635713075/',
+    // Re-uploaded 2026-12-10 without the licensed music so it can play on
+    // the site. Date kept at the first release so Episode 3 stays newest.
+    facebookUrl: 'https://www.facebook.com/reel/1690439235904164/',
     wide: '/ace/ep0-wide.webp',
     tall: '/ace/ep0-tall.webp',
-    // Facebook: "can't be embedded because it may contain content owned by
-    // someone else" (checked 2026-12-10). Re-upload without the music to fix.
-    embeddable: false,
   },
   {
     slug: 'life-after-oil',
