@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "is-iso-9001-worth-it-small-business",
+      "title": "Is ISO 9001 worth it for a small business in Guyana? | Preqal",
+      "description": "The largest study found ISO 9001 firms grew faster and closed less often. For a small Guyanese firm, whether it pays depends on two plain questions first.",
+      "published": "2026-12-10",
+      "updated": "2026-12-10",
+      "status": "published",
+      "topic": "business-performance",
+      "readMinutes": 6,
+      "ogImage": "/blog-photos/is-iso-9001-worth-it-small-business/workroom.301478f4-og.jpg",
+      "thumbnail": {
+        "src": "blog-photos/is-iso-9001-worth-it-small-business/workroom.301478f4",
+        "alt": "A woman in a blue coat and hairnet seated at her workstation in a textile workroom, with tall stacks of finished goods around her."
+      }
+    },
+    {
       "slug": "how-long-iso-9001-certification-takes",
       "title": "How long ISO 9001 certification takes in Guyana | Preqal",
       "description": "Six to twelve months is what the national standards bureau tells companies to expect. Here is where those months go, and what stretches them to three years.",
