@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Info, ThumbsUp, MessageCircle, Share2, X, ChevronLeft, ChevronRight, Facebook } from 'lucide-react';
 import SEO from '../components/SEO';
@@ -392,20 +392,35 @@ const EpisodeSheet: React.FC<{
 const AcePodcast: React.FC = () => {
   const newestFirst = useMemo(() => aceNewestFirst(), []);
   const latest = newestFirst[0];
-  const [params, setParams] = useSearchParams();
   const [autoplay, setAutoplay] = useState(false);
   const [solidBar, setSolidBar] = useState(false);
 
-  const open = ACE_EPISODES.find((e) => e.slug === params.get('ep')) ?? null;
+  /* Which episode is open lives in this page's own state, mirrored to the
+     address bar so every episode has a link. It cannot be read through the
+     router: AnimatedRoutes hands its pages a held copy of the location that
+     only moves when the path changes, so a change to ?ep= alone never
+     reached this page, and clicking an episode did nothing. */
+  const readSlug = () => new URLSearchParams(window.location.search).get('ep');
+  const [openSlug, setOpenSlug] = useState<string | null>(readSlug);
+  const open = ACE_EPISODES.find((e) => e.slug === openSlug) ?? null;
 
-  const openEpisode = useCallback(
-    (ep: AceEpisode, play = false) => {
-      setAutoplay(play);
-      setParams({ ep: ep.slug }, { replace: false });
-    },
-    [setParams],
-  );
-  const closeEpisode = useCallback(() => setParams({}, { replace: false }), [setParams]);
+  useEffect(() => {
+    const onPop = () => setOpenSlug(readSlug());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const openEpisode = useCallback((ep: AceEpisode, play = false) => {
+    setAutoplay(play);
+    setOpenSlug(ep.slug);
+    const url = `${window.location.pathname}?ep=${ep.slug}`;
+    if (readSlug()) window.history.replaceState(window.history.state, '', url);
+    else window.history.pushState(window.history.state, '', url);
+  }, []);
+  const closeEpisode = useCallback(() => {
+    setOpenSlug(null);
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, []);
 
   /* The site's top and bottom bars are hidden on this page, so the space the
      shell reserves for them goes too. Restored on the way out. */
