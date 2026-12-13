@@ -498,6 +498,8 @@ Each must be proven once by hand before the weekly task depends on it, including
 3. **`gh api` against the Git blobs / trees / commits / refs endpoints**, which makes **one** commit object and is a real push event that fires `deploy.yml` because the token is a user token, not the ambient `GITHUB_TOKEN`.
 4. **DISCLOSURE BRANCH.** Leave the commit local, set `publish.status = "COMMITTED_NOT_PUSHED"`, report it. Never claim published.
 
+**Cloud routines (since 2026-12-13).** The weekly writer and the review watcher run as Claude cloud routines, not as scheduled tasks on the Mac, so they keep running when the laptop is closed. Each run starts from a fresh clone of this repo, so path 1 (`osascript`) does not exist there. A cloud run uses path 2, `git push origin master --no-verify`, with the routine's own GitHub access, after `git pull --rebase origin master`. If that push is refused, it does not fall back to path 3; it goes straight to path 4 and says so in the first line of its report. The review queue, `content/blog/runs/review-state.json`, is tracked in git for the same reason: a run that changes it commits the change with the post change it records, in one commit.
+
 `gh workflow run deploy.yml` is **not** a push path — it rebuilds what is already on master and cannot publish an unpushed commit. It is the "republish" handle only.
 
 Do not cite `scripts/run-sync.sh` as evidence that a scheduled job pushes from here. The installed launch agent points at a different 405-byte script with no git stage, and `git log --grep='[auto]' -i` returns nothing (observation 0405).
