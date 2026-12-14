@@ -1,0 +1,340 @@
+{
+  "slug": "guyana-osh-act-small-employer",
+  "hero": {
+    "kicker": "HEALTH AND SAFETY",
+    "h1": "What Guyana's safety law asks of a small employer",
+    "standfirst": "Most small firms in Guyana have never read the Occupational Safety and Health Act. It still applies to them from the first hire, and its demands step up at six workers and again at twenty. Here's what each step asks of you."
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "Guyana's safety law applies from your first hire and grows with your payroll",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s1p1",
+          "text": "The Occupational Safety and Health Act was passed in 1997 and it covers every employer, however small. Its core duty is short. Every employer must provide and maintain a safe, sound, healthy and secure working environment as far as is reasonably practicable. A two-person workshop carries that duty as fully as a sawmill."
+        },
+        {
+          "kind": "p",
+          "id": "s1p2",
+          "text": "Every worker must also be trained to do the job safely, and the employer pays for that training. Then the law adds more as you hire. Once you regularly employ more than five people, you need a written safety and health policy, reviewed at least once a year. The workers must also pick at least one safety and health representative from among themselves."
+        },
+        {
+          "kind": "figure",
+          "id": "s1f1",
+          "src": "blog-figures/guyana-osh-act-small-employer/fig-1-steps.svg",
+          "alt": "A staircase of four steps showing what the safety law adds as a workplace grows, from a basic duty for every employer to a committee of at least four members at twenty workers.",
+          "caption": "Each new hire past five and past twenty changes what the law expects to find.",
+          "placement": "inline",
+          "claimIds": [
+            "c1",
+            "c12",
+            "c11",
+            "c3",
+            "c2",
+            "c5"
+          ]
+        },
+        {
+          "kind": "p",
+          "id": "s1p3",
+          "text": "At twenty workers the representative is no longer enough. The Act then requires a joint workplace safety and health committee, with at least four members where fewer than fifty people work. Most owners cross that line without noticing. The law notices."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The Ministry of Labour does inspect, and it has been asking for committees by name",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s2p1",
+          "text": "None of this sits unread. In November 2020 the Ministry of Labour put out a public reminder to employers about their duties under the Act. It called for joint workplace safety and health committees in every workplace that employs twenty or more people. Its Occupational Safety and Health Department offered to train committee members, and said it would follow up."
+        },
+        {
+          "kind": "p",
+          "id": "s2p2",
+          "text": "The follow-up is real. Between 2020 and 2025 the Ministry carried out 6,186 safety and health inspections across high-risk and low-risk sectors. That is roughly a thousand a year. A small firm should expect a visit, not hope to avoid one."
+        },
+        {
+          "kind": "photo",
+          "id": "s2ph1",
+          "src": "blog-photos/what-changed-behind-your-iso-certificate/surveillance.dd1ac41f",
+          "alt": "A man in a workplace holding a clipboard and looking at it, with equipment behind him.",
+          "caption": "An inspector reads your records before your machines.",
+          "placement": "inline",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "TruckRun E-bike Systems",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/a-man-standing-in-a-room-holding-a-clipboard-8iDaJg7TPz4",
+            "license": "Unsplash License"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "Serious accidents must be reported, and Guyana records dozens of deaths a year",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s3p1",
+          "text": "The Act puts a reporting duty on the employer. Any accident that kills a worker, or disables one for more than a day, must be notified to the safety and health authority. Many small firms only learn this after the accident. By then the duty is already late."
+        },
+        {
+          "kind": "p",
+          "id": "s3p2",
+          "text": "The numbers explain why the Ministry takes it seriously. In 2024 it received 543 accident reports and investigated 176 of them, including 32 deaths at work. This year started no better. In the first four months of 2026 there were 13 workplace deaths and 64 other incidents. Construction alone recorded 27 deaths between 2020 and the middle of 2024."
+        },
+        {
+          "kind": "photo",
+          "id": "s3ph1",
+          "src": "blog-photos/how-long-iso-9001-certification-takes/line.f483f5b2",
+          "alt": "Two women in blue coats standing on a production floor, one pointing up at the line while the other watches.",
+          "caption": "Most hazards are spotted by the people who work beside them every day.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "EqualStock",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/factory-workers-oversee-production-in-a-modern-factory-hDXuYYMtQgY",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s3p3",
+          "text": "Behind each figure is a workplace that thought it was too small to need a system. Some of them were right about their size. None of them were right about the risk."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "The fines in the Act are small, but the fine is not the cost",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s4p1",
+          "text": "The penalties written into the 1997 Act look too small to worry about. Fines run as high as GY$50,000, with up to three months in prison for some breaches. Obstructing a labour officer can cost as little as GY$5,000. On paper, they are small."
+        },
+        {
+          "kind": "p",
+          "id": "s4p2",
+          "text": "That gap has not gone unnoticed. In 2021 the government said it was looking at heavier fines and stronger penalties for businesses. The Ministry of Labour has since asked the International Labour Organization for help with a full upgrade of the national safety system, and that project runs from March 2026 to June 2027. A firm that plans around the old fines is planning around a number that is on its way out."
+        },
+        {
+          "kind": "p",
+          "id": "s4p3",
+          "text": "The fine was never the real bill anyway. A serious injury stops the work, takes a trained person off the job and puts the business in front of an inspector with nothing written down. The paperwork you skipped becomes the paperwork you write in a hurry."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Five things a small employer can put in place this quarter",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s5p1",
+          "text": "You do not need a consultant to meet the Act, and plenty of small firms manage it alone. What outside help buys you is a system that keeps running after the first enthusiastic month. Either way, the starting list is short."
+        },
+        {
+          "kind": "list",
+          "id": "s5l1",
+          "items": [
+            "Count the people you regularly employ, so you know which step of the law you are on.",
+            "Write a one-page safety and health policy and put a review date in the diary.",
+            "Have the workers choose their safety representative, or set up the committee at twenty.",
+            "Train every worker in the safe way to do their own job, and keep a record that you did.",
+            "Agree who reports an accident to the Ministry, and how fast."
+          ]
+        },
+        {
+          "kind": "photo",
+          "id": "s5ph1",
+          "src": "blog-photos/is-iso-9001-worth-it-small-business/check-sheet.b43bf330",
+          "alt": "A technician in a black jacket and knitted cap filling in a printed check sheet beside a piece of industrial equipment.",
+          "caption": "Training only counts in an inspection if there is a record that it happened.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "TECNIC Bioprocess Solutions",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/a-man-is-writing-by-a-car-NbEVXgI5C6U",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s5p2",
+          "text": "Tell your staff one more thing plainly. A worker who refuses work that is dangerous cannot lose pay or be disciplined while off the job. Saying so out loud costs nothing. It is also the cheapest early warning a business can buy."
+        },
+        {
+          "kind": "p",
+          "id": "s5p3",
+          "text": "Treat the Act like the wiring in your building. Nobody admires it. Everybody notices when it was never done properly."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "f1",
+      "q": "Does the Occupational Safety and Health Act apply to a small business in Guyana?",
+      "a": "Yes. The duty to keep a safe and healthy workplace applies to every employer, whatever the size. More duties are added once you regularly employ more than five people, and again at twenty."
+    },
+    {
+      "id": "f2",
+      "q": "When does a Guyanese workplace need a safety and health committee?",
+      "a": "When twenty or more workers are regularly employed. Below fifty workers the committee needs at least four members. Between six and nineteen workers, the workers choose at least one safety and health representative instead."
+    },
+    {
+      "id": "f3",
+      "q": "What accidents must an employer report in Guyana?",
+      "a": "Any accident that causes a death, or disables a worker for more than one day, must be reported to the safety and health authority. In 2024 the Ministry of Labour received 543 accident reports."
+    },
+    {
+      "id": "f4",
+      "q": "What are the fines under Guyana's OSH Act?",
+      "a": "Fines in the 1997 Act go up to GY$50,000 with up to three months in prison for some breaches. The government said in 2021 that it wanted heavier penalties, so plan for the law to get stricter."
+    }
+  ],
+  "closing": {
+    "text": "If you are not sure which step of the law your business is on, start with a diagnosis. A Risk Scan™ shows where your workplace stands against the Act and what is missing. QHSE Control then keeps your documents, risks, corrective actions and audits in one system your team will use.",
+    "ctaLabel": "Ask Dr. Gravesande where your workplace stands",
+    "ctaHref": "/contact"
+  },
+  "sources": [
+    {
+      "claimId": "c1",
+      "url": "https://guyanachronicle.com/?p=24515",
+      "publisher": "Guyana Chronicle (Labour Corner, quoting the Act)",
+      "quote": "provide and maintain a safe, sound, healthy and secure working environment as far as is reasonably practicable;",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c2",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "at a workplace at which twenty or more workers are regularly employed;",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c3",
+      "url": "https://guyanachronicle.com/?p=23274",
+      "publisher": "Guyana Chronicle (Labour Corner, quoting the Act)",
+      "quote": "where the number of workers regularly exceeds five, the employer shall cause the workers to select at least one safety and health representative",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c5",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "at least four persons, for a workplace where fewer than fifty workers are regularly employed",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c7",
+      "url": "https://dpi.gov.gy/press-release-the-ministry-of-labour-reminds-employers-of-their-duties-under-the-occupational-safety-and-health-act-chapter-99-06-laws-of-guyana",
+      "publisher": "Department of Public Information, Government of Guyana",
+      "quote": "Joint Workplace Safety and Health Committees in workplaces that employ twenty (20) or more persons.",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c8",
+      "url": "https://dpi.gov.gy/press-release-the-ministry-of-labour-reminds-employers-of-their-duties-under-the-occupational-safety-and-health-act-chapter-99-06-laws-of-guyana",
+      "publisher": "Department of Public Information, Government of Guyana",
+      "quote": "The Department provides training for members of the committee and will be following up with you",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c9",
+      "url": "https://guyanachronicle.com/?p=23150",
+      "publisher": "Guyana Chronicle (Labour Corner)",
+      "quote": "It is the duty of the employer to notify the Safety and Health Authority of any accident which causes loss of life",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c10",
+      "url": "https://guyanachronicle.com/?p=23150",
+      "publisher": "Guyana Chronicle (Labour Corner)",
+      "quote": "During the time the worker is off the job, he cannot lose pay, and no disciplinary action can be taken against him.",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c11",
+      "url": "https://guyanachronicle.com/?p=24515",
+      "publisher": "Guyana Chronicle (Labour Corner)",
+      "quote": "prepare and review at least annually, a written occupational safety and health policy",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c12",
+      "url": "https://guyanachronicle.com/?p=24769",
+      "publisher": "Guyana Chronicle (Labour Corner)",
+      "quote": "An employer shall provide to every worker, training on the safe and healthy manner of carrying out his work",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c13",
+      "url": "https://newsroom.gy/2021/11/30/workplace-accidents-govt-looking-to-impose-hefty-fines-stronger-penalties-on-businesses/",
+      "publisher": "News Room Guyana",
+      "quote": "The fines in the Act go as high as $50,000 with the addition of three-month imprisonment for varying infractions",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c14",
+      "url": "https://newsroom.gy/2021/11/30/workplace-accidents-govt-looking-to-impose-hefty-fines-stronger-penalties-on-businesses/",
+      "publisher": "News Room Guyana",
+      "quote": "companies can be fined as low as $5,000 for obstructing Labour Officers",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c16",
+      "url": "https://stabroeknews.com/2025/01/08/news/guyana/thirty-two-workplace-deaths-recorded-last-year-labour-minister",
+      "publisher": "Stabroek News",
+      "quote": "Additionally, 543 accident reports were received with 176 being investigated including the 32 fatalities.",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c17",
+      "url": "https://guyanachronicle.com/2026/04/29/no-worker-should-lose-life-health-or-dignity-on-the-job/",
+      "publisher": "Guyana Chronicle",
+      "quote": "For this period, there have been 13 workplace fatalities and 64 non-fatal incidents,",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c18",
+      "url": "https://guyanachronicle.com/2026/04/29/no-worker-should-lose-life-health-or-dignity-on-the-job/",
+      "publisher": "Guyana Chronicle",
+      "quote": "the ministry conducted 6,186 occupational health and safety inspections across high-risk and low-risk sectors",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c19",
+      "url": "https://stabroeknews.com/2024/08/29/news/guyana/twenty-seven-deaths-in-construction-industry-over-last-four-years",
+      "publisher": "Stabroek News",
+      "quote": "six recorded in 2020, five in 2021, five in 2022, seven in 2023, and four in 2024",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c20",
+      "url": "https://www.ilo.org/projects-and-partnerships/projects/strengthening-occupational-safety-and-health-systems-guyana",
+      "publisher": "International Labour Organization",
+      "quote": "the Ministry of Labour has formally requested ILO technical assistance for a comprehensive OSH systems upgrade",
+      "retrieved": "2026-12-14"
+    }
+  ],
+  "relatedGuides": [
+    "iso-9001-cost-guyana"
+  ],
+  "relatedServices": [
+    "risk-scan",
+    "qhse-control"
+  ]
+}
