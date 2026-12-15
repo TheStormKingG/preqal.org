@@ -32,6 +32,7 @@
             "c12",
             "c11",
             "c3",
+            "c4",
             "c2",
             "c5"
           ]
@@ -39,7 +40,7 @@
         {
           "kind": "p",
           "id": "s1p3",
-          "text": "At twenty workers the representative is no longer enough. The Act then requires a joint workplace safety and health committee, with at least four members where fewer than fifty people work. Most owners cross that line without noticing. The law notices."
+          "text": "At twenty workers a single representative is no longer what the Act asks for. It requires a joint workplace safety and health committee instead, with at least four members where fewer than fifty people work. Most owners cross that line without noticing. The law notices."
         }
       ]
     },
@@ -50,7 +51,7 @@
         {
           "kind": "p",
           "id": "s2p1",
-          "text": "None of this sits unread. In November 2020 the Ministry of Labour put out a public reminder to employers about their duties under the Act. It called for joint workplace safety and health committees in every workplace that employs twenty or more people. Its Occupational Safety and Health Department offered to train committee members, and said it would follow up."
+          "text": "None of this sits unread. The Ministry of Labour has put out a public reminder to employers about their duties under the Act. It called for joint workplace safety and health committees in every workplace that employs twenty or more people. Its Occupational Safety and Health Department offered to train committee members, and said it would follow up."
         },
         {
           "kind": "p",
@@ -87,7 +88,7 @@
         {
           "kind": "p",
           "id": "s3p2",
-          "text": "The numbers explain why the Ministry takes it seriously. In 2024 it received 543 accident reports and investigated 176 of them, including 32 deaths at work. This year started no better. In the first four months of 2026 there were 13 workplace deaths and 64 other incidents. Construction alone recorded 27 deaths between 2020 and the middle of 2024."
+          "text": "The numbers explain why the Ministry takes it seriously. In 2024 it received 543 accident reports and investigated 176 of them, including 32 deaths at work. This year started no better. In the first four months of 2026 there were 13 workplace deaths and 64 other incidents. Construction alone recorded 27 deaths between 2020 and August 2024."
         },
         {
           "kind": "photo",
@@ -119,12 +120,12 @@
         {
           "kind": "p",
           "id": "s4p1",
-          "text": "The penalties written into the 1997 Act look too small to worry about. Fines run as high as GY$50,000, with up to three months in prison for some breaches. Obstructing a labour officer can cost as little as GY$5,000. On paper, they are small."
+          "text": "The penalties written into the 1997 Act look too small to worry about. In 2021 the Minister of Labour said its fines go as high as GY$50,000, with up to three months in prison for some breaches. Obstructing a labour officer can cost as little as GY$5,000. On paper, they are small."
         },
         {
           "kind": "p",
           "id": "s4p2",
-          "text": "That gap has not gone unnoticed. In 2021 the government said it was looking at heavier fines and stronger penalties for businesses. The Ministry of Labour has since asked the International Labour Organization for help with a full upgrade of the national safety system, and that project runs from March 2026 to June 2027. A firm that plans around the old fines is planning around a number that is on its way out."
+          "text": "That gap has not gone unnoticed. The government said at the same time that it was looking at heavier fines and stronger penalties for businesses. The Ministry of Labour has since asked the International Labour Organization for help with a full upgrade of the national safety system, and that project runs from March 2026 to June 2027. A firm that plans around the old fines is planning around a number that is on its way out."
         },
         {
           "kind": "p",
@@ -172,7 +173,7 @@
         {
           "kind": "p",
           "id": "s5p2",
-          "text": "Tell your staff one more thing plainly. A worker who refuses work that is dangerous cannot lose pay or be disciplined while off the job. Saying so out loud costs nothing. It is also the cheapest early warning a business can buy."
+          "text": "Tell your staff one more thing plainly. A worker with good reason to believe a job puts life or health in serious and immediate danger may refuse it, and must report the refusal straight away. While it is looked into, that worker cannot lose pay or be disciplined. The right has limits: it does not cover a few jobs the Minister has named by order, or a refusal that would directly endanger someone else. Saying so out loud costs nothing. It is also the cheapest early warning a business can buy."
         },
         {
           "kind": "p",
@@ -201,7 +202,7 @@
     {
       "id": "f4",
       "q": "What are the fines under Guyana's OSH Act?",
-      "a": "Fines in the 1997 Act go up to GY$50,000 with up to three months in prison for some breaches. The government said in 2021 that it wanted heavier penalties, so plan for the law to get stricter."
+      "a": "The Minister of Labour said in 2021 that fines in the 1997 Act go up to GY$50,000, with up to three months in prison for some breaches. The government also said it wanted heavier penalties, so plan for the law to get stricter."
     }
   ],
   "closing": {
@@ -212,10 +213,10 @@
   "sources": [
     {
       "claimId": "c1",
-      "url": "https://guyanachronicle.com/?p=24515",
-      "publisher": "Guyana Chronicle (Labour Corner, quoting the Act)",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
       "quote": "provide and maintain a safe, sound, healthy and secure working environment as far as is reasonably practicable;",
-      "retrieved": "2026-12-14"
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c2",
@@ -226,10 +227,17 @@
     },
     {
       "claimId": "c3",
-      "url": "https://guyanachronicle.com/?p=23274",
-      "publisher": "Guyana Chronicle (Labour Corner, quoting the Act)",
-      "quote": "where the number of workers regularly exceeds five, the employer shall cause the workers to select at least one safety and health representative",
-      "retrieved": "2026-12-14"
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "where the number of workers regularly exceeds five, the employer shall cause the workers",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "claimId": "c4",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "At a construction site or other workplace where no committee is required under section 23",
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c5",
@@ -237,6 +245,13 @@
       "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
       "quote": "at least four persons, for a workplace where fewer than fifty workers are regularly employed",
       "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c6",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "32 of 1997",
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c7",
@@ -268,17 +283,17 @@
     },
     {
       "claimId": "c11",
-      "url": "https://guyanachronicle.com/?p=24515",
-      "publisher": "Guyana Chronicle (Labour Corner)",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
       "quote": "prepare and review at least annually, a written occupational safety and health policy",
-      "retrieved": "2026-12-14"
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c12",
-      "url": "https://guyanachronicle.com/?p=24769",
-      "publisher": "Guyana Chronicle (Labour Corner)",
-      "quote": "An employer shall provide to every worker, training on the safe and healthy manner of carrying out his work",
-      "retrieved": "2026-12-14"
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "to every worker, training on the safe and healthy manner of carrying out his work; and",
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c13",
@@ -293,6 +308,13 @@
       "publisher": "News Room Guyana",
       "quote": "companies can be fined as low as $5,000 for obstructing Labour Officers",
       "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c15",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "an imminent and serious danger to his life or health.",
+      "retrieved": "2026-12-15"
     },
     {
       "claimId": "c16",
@@ -328,6 +350,20 @@
       "publisher": "International Labour Organization",
       "quote": "the Ministry of Labour has formally requested ILO technical assistance for a comprehensive OSH systems upgrade",
       "retrieved": "2026-12-14"
+    },
+    {
+      "claimId": "c21",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "the worker shall forthwith report the circumstances of the",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "claimId": "c22",
+      "url": "https://mola.gov.gy/laws/Volume%2018%20Cap.%2091.02%20-%2096.011695529331.pdf",
+      "publisher": "Ministry of Legal Affairs, Laws of Guyana (Occupational Safety and Health Act, Cap. 99:06)",
+      "quote": "who belongs to any of the categories of persons specified for such purpose in an order of the Minister; and",
+      "retrieved": "2026-12-15"
     }
   ],
   "relatedGuides": [
