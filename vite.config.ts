@@ -70,6 +70,11 @@ export default defineConfig(({ mode }) => {
         dedupe: ['react', 'react-dom', 'react-is'],
       },
       build: {
+        // The blog review watcher runs in a cloud machine whose only browser is
+        // puppeteer's bundled Chromium 78, which cannot parse `??` or `?.`.
+        // There it sets PRERENDER_LEGACY_CHROME=1 so the check build is lowered
+        // to Chrome 78 syntax. CI's deploy build leaves it unset (default target).
+        ...(process.env.PRERENDER_LEGACY_CHROME ? { target: 'chrome78' } : {}),
         minify: 'esbuild',
         cssMinify: true,
         chunkSizeWarningLimit: 600,
