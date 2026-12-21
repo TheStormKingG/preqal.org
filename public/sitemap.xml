@@ -122,7 +122,7 @@
   </url>
   <url>
     <loc>https://preqal.org/blog/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -165,6 +165,12 @@
   <url>
     <loc>https://preqal.org/blog/quality-system-after-certification/</loc>
     <lastmod>2026-10-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://preqal.org/blog/how-the-iso-9001-audit-fee-is-set/</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
