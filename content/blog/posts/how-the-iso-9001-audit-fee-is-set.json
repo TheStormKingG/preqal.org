@@ -1,0 +1,344 @@
+{
+  "slug": "how-the-iso-9001-audit-fee-is-set",
+  "hero": {
+    "kicker": "QUALITY MANAGEMENT",
+    "h1": "How the ISO 9001 certification audit fee is worked out",
+    "standfirst": "The certification body doesn't price your certificate. It prices days, and a published table sets how many. Once you can read the days, you can read any ISO 9001 certification cost you are quoted in Guyana."
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "The certification body bills by the audit day, and a table sets the days",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s1p1",
+          "text": "A certification body does not sell you a certificate at a fixed price. It sells audit days. The number of days comes from a table in a rule book called IAF MD 5, which accredited certification bodies are expected to start from. Your headcount is the first number that goes into it, before anything else about the business is weighed."
+        },
+        {
+          "kind": "p",
+          "id": "s1p2",
+          "text": "The table is short and plain. One to five people means one and a half days for the initial audit, counted across Stage 1 and Stage 2, while sixteen to twenty-five people means three days and twenty-six to forty-five means four. An audit day is normally eight hours, so a three-day audit buys roughly twenty-four hours of auditor time."
+        },
+        {
+          "kind": "figure",
+          "id": "s1f1",
+          "src": "blog-figures/how-the-iso-9001-audit-fee-is-set/fig-1.svg",
+          "alt": "A stepped bar chart of initial ISO 9001 audit days by headcount, rising from one and a half days for one to five people to four days for twenty-six to forty-five.",
+          "caption": "Initial audit days rise with headcount, one band at a time.",
+          "placement": "inline",
+          "claimIds": [
+            "c1",
+            "c10"
+          ]
+        },
+        {
+          "kind": "p",
+          "id": "s1p3",
+          "text": "That third band matters in Guyana. The Small Business Act counts a firm as small only if it employs no more than twenty-five people, along with limits on revenue and assets, so even the largest small business in Guyana starts from the three-day band and most start lower. Think of the table as a taxi meter rather than a price tag, with headcount as the distance."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The days can move, but only so far and only with a written reason",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s2p1",
+          "text": "The table is where the meter starts, not where it stops. The certification body adjusts the days for your business, and a system that covers highly complex processes or an unusually wide range of activities pushes them up. Days can come down too. They never fall more than 30% below the table figure."
+        },
+        {
+          "kind": "p",
+          "id": "s2p2",
+          "text": "The United Kingdom Accreditation Service has told certification bodies that the figures are an average and not a minimum. It also reads the rule as requiring the calculation and its justification to be given to the client. You can ask to see the working. A body that has done the sum properly will not mind showing it to you, line by line, before you sign anything."
+        },
+        {
+          "kind": "p",
+          "id": "s2p3",
+          "text": "A quote that names one flat price and no days is the thing to watch for. Certificate mills sell that way, because no real audit sits behind the paper to be counted. The cheap quote looks like a shorter ride. Often it is no ride at all."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "The fee comes back every year at about a third of the first audit",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s3p1",
+          "text": "The first audit is not the last bill. A certificate runs on a three-year cycle, with surveillance audits in the years between. Surveillance takes about a third of the initial audit time each year. At recertification the body plans roughly two thirds of what a fresh initial audit would take."
+        },
+        {
+          "kind": "p",
+          "id": "s3p2",
+          "text": "Take a Guyanese firm of twenty-five people. Its initial audit starts from three days, each surveillance year adds about one day and recertification adds about two, so a small firm should budget for the whole cycle at once. The later years cost less. They still cost something."
+        },
+        {
+          "kind": "figure",
+          "id": "s3f1",
+          "src": "blog-figures/how-the-iso-9001-audit-fee-is-set/fig-2.svg",
+          "alt": "A bar chart of audit days across one certificate cycle for a firm of twenty-five people, with three days at certification, about one day in each surveillance year and about two at recertification.",
+          "caption": "The first audit is the large bill. The cycle keeps billing after it.",
+          "placement": "inline",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c6",
+            "c9",
+            "c10",
+            "c15"
+          ]
+        },
+        {
+          "kind": "p",
+          "id": "s3p3",
+          "text": "The Saint Lucia Bureau of Standards gives a sense of scale. Its first-year surveillance audit for its three-year certification ran over two days, done by a registrar from the United States. Travel is not counted in audit days. So ask how travel will be billed, and by whom, before you sign anything."
+        },
+        {
+          "kind": "photo",
+          "id": "s3ph1",
+          "src": "blog-photos/how-the-iso-9001-audit-fee-is-set/records.c52d1d24",
+          "alt": "A worker in a blue coat and hairnet writing on a form at a long workbench, with folders and finished goods around her.",
+          "caption": "Surveillance years are paid for in days, and the auditor spends them on records like these.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "Equal Stock",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/factory-worker-writing-at-a-desk-eOP3jtHAIng",
+            "license": "Unsplash License"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "The certification body and the consultant send separate bills for separate work",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s4p1",
+          "text": "You could prepare for the audit on your own, and some firms do. What you cannot do is buy the audit days from whoever built your system. A consultant cannot sell you the certificate, and a certification body cannot build your system. The two bills never merge."
+        },
+        {
+          "kind": "p",
+          "id": "s4p2",
+          "text": "Guyana has a step in between. The Guyana National Bureau of Standards offers audits that show a company whether it is ready before the final audit by the certification body. That is a readiness check and not a certificate, so the certification body still comes in afterwards and counts its own days."
+        },
+        {
+          "kind": "photo",
+          "id": "s4ph1",
+          "src": "blog-photos/how-the-iso-9001-audit-fee-is-set/figures.58b72deb",
+          "alt": "Three people at an office table going over printed figures, with a calculator and papers spread between them.",
+          "caption": "Read the days on a quote before you read the price.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "UMAIR AZAAD",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/a-group-of-people-sitting-around-a-table-Z7_3zLivjsg",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s4p3",
+          "text": "The rule book behind the table came from the International Accreditation Forum. Global Accreditation Cooperation Incorporated took over that work on 1 January 2026. The ANSI National Accreditation Board says all accreditation requirements continue to apply during the change. The table still stands."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Three questions to put to any certification body before you sign",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s5p1",
+          "text": "Most of the confusion goes once the days are on paper. Ask each certification body the same three questions, in writing. Then compare like with like."
+        },
+        {
+          "kind": "list",
+          "id": "s5l1",
+          "ordered": true,
+          "items": [
+            "How many audit days do you plan for the initial audit, and how did you get there from our headcount?",
+            "What is your day rate, and how is travel billed on top of it?",
+            "How many days will each surveillance year and the recertification take?"
+          ]
+        },
+        {
+          "kind": "photo",
+          "id": "s5ph1",
+          "src": "blog-photos/how-the-iso-9001-audit-fee-is-set/the-call.1c61c688",
+          "alt": "A business owner in a shirt and tie on the phone, writing notes in a notebook beside an open laptop and a cup of coffee.",
+          "caption": "Three questions on one call settle most of the gap between two quotes.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "Vitaly Gariev",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/man-on-phone-taking-notes-at-desk-P08ADyMEr18",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s5p2",
+          "text": "A low day rate on too few days is not a saving. It is an audit that runs out of time before it reaches your records. Read the days first and the price second. The days are the bill."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "f1",
+      "q": "How much does the ISO 9001 certification audit cost in Guyana?",
+      "a": "It is the day rate of the certification body multiplied by the audit days, plus travel. The days start from a table based on headcount, from one and a half days for one to five people to four days for twenty-six to forty-five. Ask each body for both figures in writing."
+    },
+    {
+      "id": "f2",
+      "q": "How many audit days does a small business need for ISO 9001?",
+      "a": "A firm of up to twenty-five people, the small business ceiling under the Small Business Act in Guyana, starts from three days or fewer for the initial audit. The body can adjust that for complexity, but it cannot go more than 30% below the table."
+    },
+    {
+      "id": "f3",
+      "q": "Are there yearly costs after ISO 9001 certification?",
+      "a": "Yes. Surveillance audits take about a third of the initial audit time each year, and recertification about two thirds of a fresh initial audit. Budget for the whole three-year cycle at once."
+    },
+    {
+      "id": "f4",
+      "q": "Should a certification body quote a fixed price with no audit days?",
+      "a": "No. The audit time rules expect the body to work out the days and give the client the calculation. A flat price with no days behind it is a reason to check who accredits that body."
+    }
+  ],
+  "closing": {
+    "text": "Systems Builder™ gets your system ready for the certification audit, and its mock audit at the end shows you how an auditor will see it before the paid days begin. Certified Care™ keeps the system ready for every surveillance year after that. If you already hold a quote from a certification body, Dr. Gravesande can read the days in it with you before you sign.",
+    "ctaLabel": "Ask Dr. Gravesande to read your certification audit quote",
+    "ctaHref": "/contact"
+  },
+  "sources": [
+    {
+      "claimId": "c1",
+      "url": "https://www.sac-accreditation.gov.sg/files/iaf-md-5-issue4-version3-2023.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5:2023, hosted by the Singapore Accreditation Council",
+      "quote": "Relationship between Effective Number of Personnel and Audit Time",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c2",
+      "url": "https://www.sac-accreditation.gov.sg/files/iaf-md-5-issue4-version3-2023.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5:2023, hosted by the Singapore Accreditation Council",
+      "quote": "the total amount of time spent annually on surveillance being about 1/3 of the audit time",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c3",
+      "url": "https://www.sac-accreditation.gov.sg/files/iaf-md-5-issue4-version3-2023.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5:2023, hosted by the Singapore Accreditation Council",
+      "quote": "System covers highly complex processes or relatively high number of unique activities",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c4",
+      "url": "https://cdn-v2.iasonline.org/wp-content/uploads/2021/02/6.-IAF-MD5.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5, hosted by the International Accreditation Service",
+      "quote": "normally 8 hours and may or may not include a lunch break",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c5",
+      "url": "https://cdn-v2.iasonline.org/wp-content/uploads/2021/02/6.-IAF-MD5.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5, hosted by the International Accreditation Service",
+      "quote": "The reduction of audit time of management systems shall not exceed 30% of the times established",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c6",
+      "url": "https://cdn-v2.iasonline.org/wp-content/uploads/2021/02/6.-IAF-MD5.pdf",
+      "publisher": "International Accreditation Forum, IAF MD 5, hosted by the International Accreditation Service",
+      "quote": "The audit time for the recertification is normally approximately 2/3 of the audit time that would be",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c7",
+      "url": "https://www.ukas.com/resources/technical-bulletins/iaf-md5-update/",
+      "publisher": "United Kingdom Accreditation Service",
+      "quote": "it is not a minimum figure and time allocation should be based on the specific organisation being audited",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c8",
+      "url": "https://www.ukas.com/resources/technical-bulletins/iaf-md5-update/",
+      "publisher": "United Kingdom Accreditation Service",
+      "quote": "This clause requires the calculation and justification of audit time to be provided to the client organisation",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c9",
+      "url": "https://www.ukas.com/resources/technical-bulletins/iaf-md5-update/",
+      "publisher": "United Kingdom Accreditation Service",
+      "quote": "Please note that travel is not included in the on-site duration.",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c10",
+      "url": "https://dpi.gov.gy/national-assembly-passes-small-business-amendment-bill",
+      "publisher": "Department of Public Information, Guyana",
+      "quote": "The amendment ensures that once a business employs a maximum of 25 persons",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c11",
+      "url": "https://anab.ansi.org/?p=53167",
+      "publisher": "ANSI National Accreditation Board",
+      "quote": "all accreditation requirements continue to apply during the transition",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c12",
+      "url": "https://www.apac-accreditation.org/global-accreditation-cooperation-incorporated-to-replace-iaf-and-ilac/",
+      "publisher": "Asia Pacific Accreditation Cooperation",
+      "quote": "On 1 January 2026 the Global Accreditation Cooperation Incorporated became operational.",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c13",
+      "url": "https://website.crosq.org/slbs-aces-surveillance-audit-for-iso-90012015-certification/",
+      "publisher": "CARICOM Regional Organisation for Standards and Quality",
+      "quote": "The surveillance audit was conducted over two days by the independent accredited registrar company",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c14",
+      "url": "https://website.crosq.org/slbs-aces-surveillance-audit-for-iso-90012015-certification/",
+      "publisher": "CARICOM Regional Organisation for Standards and Quality",
+      "quote": "Perry Johnsons Registrars of the United States",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c15",
+      "url": "https://website.crosq.org/slbs-aces-surveillance-audit-for-iso-90012015-certification/",
+      "publisher": "CARICOM Regional Organisation for Standards and Quality",
+      "quote": "first year surveillance audit for the three-year certification",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "claimId": "c16",
+      "url": "https://kaieteurnewsonline.com/2021/04/18/gnbs-auditing-service-aids-efficiency-and-certification-readiness/",
+      "publisher": "Kaieteur News, reporting a Guyana National Bureau of Standards release",
+      "quote": "Companies pursuing certification or accreditation can also utilise the GNBS auditing services to determine their readiness",
+      "retrieved": "2026-12-21"
+    }
+  ],
+  "relatedGuides": [
+    "iso-9001-cost-guyana"
+  ],
+  "relatedServices": [
+    "systems-builder",
+    "certified-care"
+  ]
+}

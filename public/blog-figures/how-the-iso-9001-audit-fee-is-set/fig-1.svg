@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="t1">
+  <title id="t1">A stepped bar chart of initial ISO 9001 audit days by headcount, rising from one and a half days for one to five people to four days for twenty-six to forty-five.</title>
+  <rect x="0" y="0" width="640" height="400" fill="#e0e5ec"/>
+  <text x="40" y="44" font-family="Rubik, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Initial audit days by headcount</text>
+  <rect x="40" y="236.0" width="88" height="84.0" rx="8" fill="#f59e0b"/>
+  <text x="84.0" y="226.0" text-anchor="middle" font-family="Rubik, sans-serif" font-size="22" font-weight="700" fill="#0f172a">1.5</text>
+  <text x="84.0" y="350" text-anchor="middle" font-family="Rubik, sans-serif" font-size="18" font-weight="500" fill="#475569">1-5</text>
+  <rect x="152" y="208" width="88" height="112" rx="8" fill="#f59e0b"/>
+  <text x="196.0" y="198" text-anchor="middle" font-family="Rubik, sans-serif" font-size="22" font-weight="700" fill="#0f172a">2</text>
+  <text x="196.0" y="350" text-anchor="middle" font-family="Rubik, sans-serif" font-size="18" font-weight="500" fill="#475569">6-10</text>
+  <rect x="264" y="180.0" width="88" height="140.0" rx="8" fill="#f59e0b"/>
+  <text x="308.0" y="170.0" text-anchor="middle" font-family="Rubik, sans-serif" font-size="22" font-weight="700" fill="#0f172a">2.5</text>
+  <text x="308.0" y="350" text-anchor="middle" font-family="Rubik, sans-serif" font-size="18" font-weight="500" fill="#475569">11-15</text>
+  <rect x="376" y="152" width="88" height="168" rx="8" fill="#b45309"/>
+  <text x="420.0" y="142" text-anchor="middle" font-family="Rubik, sans-serif" font-size="22" font-weight="700" fill="#0f172a">3</text>
+  <text x="420.0" y="350" text-anchor="middle" font-family="Rubik, sans-serif" font-size="18" font-weight="500" fill="#475569">16-25</text>
+  <rect x="488" y="96" width="88" height="224" rx="8" fill="#f59e0b"/>
+  <text x="532.0" y="86" text-anchor="middle" font-family="Rubik, sans-serif" font-size="22" font-weight="700" fill="#0f172a">4</text>
+  <text x="532.0" y="350" text-anchor="middle" font-family="Rubik, sans-serif" font-size="18" font-weight="500" fill="#475569">26-45</text>
+  <line x1="32" y1="320" x2="600" y2="320" stroke="#a3b1c6" stroke-width="2"/>
+  <text x="40" y="384" font-family="Rubik, sans-serif" font-size="16" fill="#55657a">People in scope. Darker bar: the small business ceiling.</text>
+</svg>

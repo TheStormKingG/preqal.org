@@ -1,6 +1,21 @@
 {
   "posts": [
     {
+      "slug": "how-the-iso-9001-audit-fee-is-set",
+      "title": "How the ISO 9001 certification audit fee is set in Guyana | Preqal",
+      "description": "A certification body prices ISO 9001 by audit days, and a published table sets the days by headcount. How to read the days, the yearly fees and a quote.",
+      "published": "2026-12-21",
+      "updated": "2026-12-21",
+      "status": "draft",
+      "topic": "quality-management",
+      "readMinutes": 6,
+      "ogImage": "/blog-photos/how-the-iso-9001-audit-fee-is-set/figures.58b72deb-og.jpg",
+      "thumbnail": {
+        "src": "blog-photos/how-the-iso-9001-audit-fee-is-set/figures.58b72deb",
+        "alt": "Three people at an office table going over printed figures, with a calculator and papers spread between them."
+      }
+    },
+    {
       "slug": "guyana-osh-act-small-employer",
       "title": "What Guyana's safety law asks of a small employer | Preqal",
       "description": "Guyana's safety law applies to every employer from the first hire. What it asks at six workers and at twenty, how the Ministry inspects, and what to do first.",
