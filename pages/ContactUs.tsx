@@ -65,13 +65,32 @@ const Hero: React.FC = () => (
               boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)',
             }}
           >
-            <img
-              src={`${import.meta.env.BASE_URL}images/contact-hero.png`}
-              alt="Preqal — ready to help your business"
-              className="w-full h-full object-cover"
-              width="400"
-              height="500"
-            />
+            {/* Sized to the frame it fills: 400px wide on the desktop, the full
+                column on a phone. The old source was a 7.3 MB, 2624px PNG,
+                which drew in slowly from the top on a first visit. It is the
+                page's first picture, so it loads at once and at high priority. */}
+            <picture className="block w-full h-full">
+              <source
+                type="image/avif"
+                srcSet={`${import.meta.env.BASE_URL}images/contact-hero-480.avif 480w, ${import.meta.env.BASE_URL}images/contact-hero-800.avif 800w, ${import.meta.env.BASE_URL}images/contact-hero-1200.avif 1200w`}
+                sizes="(min-width: 1024px) 400px, calc(100vw - 2rem)"
+              />
+              <source
+                type="image/webp"
+                srcSet={`${import.meta.env.BASE_URL}images/contact-hero-480.webp 480w, ${import.meta.env.BASE_URL}images/contact-hero-800.webp 800w, ${import.meta.env.BASE_URL}images/contact-hero-1200.webp 1200w`}
+                sizes="(min-width: 1024px) 400px, calc(100vw - 2rem)"
+              />
+              <img
+                src={`${import.meta.env.BASE_URL}images/contact-hero-800.webp`}
+                alt="Preqal — ready to help your business"
+                className="w-full h-full object-cover"
+                width="400"
+                height="500"
+                loading="eager"
+                decoding="async"
+                {...({ fetchpriority: 'high' } as Record<string, string>)}
+              />
+            </picture>
             {/* Amber + dark gradient wash */}
             <div
               className="absolute inset-0 pointer-events-none"
