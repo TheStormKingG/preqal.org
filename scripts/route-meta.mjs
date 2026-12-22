@@ -95,8 +95,8 @@ export const routeMeta = {
     ogType: 'article',
   },
   '/guides/guyana-development-bank-loan': {
-    title: 'How to Get a Guyana Development Bank Loan | Preqal',
-    description: 'The Guyana Development Bank lends up to G$3 million at zero interest. What each loan asks for, the steps in order and how to prepare your plan.',
+    title: 'Guyana Development Bank Loan: How to Apply Online | Preqal',
+    description: 'Apply online at gdb.gov.gy. Open an account with your ID, then pick the Quick Loan (up to G$300,000) or SME Loan (up to G$3 million). The steps, in order.',
     canonical: `${BASE_URL}/guides/guyana-development-bank-loan/`,
     ogImage: `${BASE_URL}/og/resources.png`,
     ogType: 'article',

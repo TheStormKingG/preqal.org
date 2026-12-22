@@ -17,6 +17,9 @@ export interface Guide {
   description: string;
   h1: React.ReactNode;
   intro: string;
+  /* A short box under the intro for readers who came for one practical
+     answer, such as where to apply. Optional: most guides have none. */
+  applyBox?: { heading: string; text: string; linkLabel: string; url: string };
   sections: GuideSection[];
   faqs: { q: string; a: string }[];
   serviceSlug: string;
@@ -269,12 +272,22 @@ export const GUIDES: Guide[] = [
       src: 'service-photos/business-plan/planning.9c7729f4',
       alt: 'Three colleagues around a boardroom table with laptops open, working through a plan.',
     },
-    title: 'How to Get a Guyana Development Bank Loan | Preqal',
+    /* Retitled 2026-12-22 from Search Console: most people who saw this
+       guide in Google were looking for where to apply online (the portal,
+       the website, the online application), so the title and the box below
+       the intro answer that first. */
+    title: 'Guyana Development Bank Loan: How to Apply Online | Preqal',
     description:
-      'The Guyana Development Bank lends up to G$3 million at zero interest. What each loan asks for, the steps in order and how to prepare your plan.',
+      'Apply online at gdb.gov.gy. Open an account with your ID, then pick the Quick Loan (up to G$300,000) or SME Loan (up to G$3 million). The steps, in order.',
     h1: <>How to get a loan from the <em style={{ color: '#b45309' }}>Guyana Development Bank</em></>,
     intro:
       'The Guyana Development Bank opened its online portal on 5 October 2026. It lends up to G$3 million at zero interest, and the Government says it asks for no collateral. So the Bank decides on what you tell it about your business. This guide sets out what it asks for and how to get ready.',
+    applyBox: {
+      heading: 'Where to apply',
+      text: 'You apply on the Bank\'s own website, gdb.gov.gy. Open an account there with your ID, then choose a loan. The Bank\'s sign-in page says applying is free. Preqal is not part of the Bank. This guide explains the steps, and we can help you write the plan the SME Loan asks for.',
+      linkLabel: 'Go to the Bank\'s website',
+      url: 'https://gdb.gov.gy/',
+    },
     published: '2026-11-28',
     serviceSlug: 'business-plan',
     serviceName: 'Business Plan',

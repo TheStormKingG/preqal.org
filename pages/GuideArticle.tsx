@@ -97,6 +97,26 @@ const GuideArticle: React.FC = () => {
             {guide.intro}
           </motion.p>
 
+          {guide.applyBox && (
+            <motion.aside
+              className="rounded-2xl p-6 mb-10"
+              style={{ ...glassCard, borderLeft: '4px solid #f59e0b' }}
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.28 }}
+            >
+              <h2 className="text-lg font-bold text-slate-900 mb-2">{guide.applyBox.heading}</h2>
+              <p className="text-base text-slate-600 leading-relaxed mb-4">{guide.applyBox.text}</p>
+              <motion.a
+                href={guide.applyBox.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-amber-600 border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
+                whileHover={{ x: 2 }}
+              >
+                {guide.applyBox.linkLabel} <ArrowRight className="h-3.5 w-3.5" />
+              </motion.a>
+            </motion.aside>
+          )}
+
           {guide.sections.map((s) => (
             <ScrollReveal key={s.h2} yFrom={14}>
               <section className="mb-9">
