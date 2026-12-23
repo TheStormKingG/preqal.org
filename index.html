@@ -37,6 +37,11 @@
       imagesizes="(min-width: 1024px) 520px, calc(100vw - 48px)"
       fetchpriority="high"
     />
+    <!-- Metricool web tracker (Preqal Inc. brand). Skipped when a headless
+         browser drives the page (navigator.webdriver), so the build's prerender
+         pass neither counts a visit nor bakes a second copy of be.js into the
+         static HTML. -->
+    <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}if(!navigator.webdriver){loadScript(function(){beTracker.t({hash:"7bdf585d563a4cca8681d4e0c99c4cad"})})}</script>
   </head>
   <body>
     <div id="root">
