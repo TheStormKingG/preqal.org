@@ -5,7 +5,7 @@ import CollapsibleSection from '../components/CollapsibleSection';
 import { href } from '../lib/paths';
 
 const PrivacyPolicy: React.FC = () => {
-  const lastUpdated = 'April 1, 2026';
+  const lastUpdated = 'December 23, 2026';
 
   return (
     <>
@@ -47,9 +47,10 @@ const PrivacyPolicy: React.FC = () => {
                 </CollapsibleSection>
                 <CollapsibleSection title="Information collected automatically" headingLevel="h3">
                   <ul className="list-disc list-inside space-y-2 text-slate-700">
-                    <li><strong>Analytics data:</strong> Via Google Analytics 4 — page views, session duration, referral source, device type, browser, and approximate geographic location (city-level)</li>
-                    <li><strong>Cookies:</strong> We use essential cookies for site functionality and analytics cookies (Google Analytics). No advertising or tracking cookies are used</li>
-                    <li><strong>IP addresses:</strong> Collected by our hosting provider (GitHub Pages) and analytics service. Used for IP canonicalization and security purposes only</li>
+                    <li><strong>Visit counts:</strong> Via Metricool, on every visit — the pages you view, where you came from (such as a search or a social media post), device type, browser, and rough location. This runs for every visitor, whether or not you accept Google Analytics</li>
+                    <li><strong>Analytics data:</strong> Via Google Analytics 4, only if you say yes — page views, session duration, referral source, device type, browser, and approximate geographic location (city-level)</li>
+                    <li><strong>Cookies:</strong> We use essential cookies for site functionality, Metricool's visit-count cookies on every visit, and Google Analytics cookies if you say yes. No advertising cookies are used</li>
+                    <li><strong>IP addresses:</strong> Collected by our hosting provider (GitHub Pages) and our analytics services. Used for IP canonicalization and security purposes only</li>
                   </ul>
                 </CollapsibleSection>
               </section>
@@ -85,6 +86,7 @@ const PrivacyPolicy: React.FC = () => {
                   <ul className="list-disc list-inside space-y-2 text-slate-700">
                     <li><strong>Supabase</strong> (database hosting) — stores form submissions securely. Supabase maintains SOC 2 Type II compliance. Data may be processed in the United States under Standard Contractual Clauses</li>
                     <li><strong>EmailJS</strong> (email delivery) — transmits form data to our team email. Data processed in accordance with EmailJS privacy policy</li>
+                    <li><strong>Metricool</strong> (visit counts) — loads on every visit and counts which pages are read and where visitors came from, so we can see which of our posts bring people to the site. Metricool handles this data under its own privacy policy</li>
                     <li><strong>Google Analytics 4</strong> (analytics) — loads only if you accept analytics cookies via our consent banner; collects anonymized usage data. Google is certified under the EU-US Data Privacy Framework. You can withdraw consent at any time by clearing your browser's site data for preqal.org</li>
                   <li><strong>WhatsApp</strong> (messaging, optional) — if you choose to contact us via the WhatsApp button, your message is handled by WhatsApp/Meta under their own privacy policy; we only receive what you send us</li>
                     <li><strong>GitHub Pages</strong> (hosting) — serves the website. GitHub/Microsoft maintains compliance with GDPR requirements</li>
@@ -106,7 +108,7 @@ const PrivacyPolicy: React.FC = () => {
                 <ul className="list-disc list-inside space-y-2 text-slate-700">
                   <li><strong>Contact form and service request data:</strong> Retained for 24 months from the date of submission, then deleted unless an ongoing business relationship exists</li>
                   <li><strong>Template downloads:</strong> No personal data is collected — templates download directly with no form</li>
-                  <li><strong>Analytics data:</strong> Google Analytics data is retained for 14 months (Google's default)</li>
+                  <li><strong>Analytics data:</strong> Google Analytics data is retained for 14 months (Google's default). Metricool visit data is kept by Metricool under its own terms</li>
                   <li><strong>Email records:</strong> Retained in accordance with our email provider's standard retention policies</li>
                 </ul>
               </section>
@@ -138,7 +140,8 @@ const PrivacyPolicy: React.FC = () => {
                 <p className="text-slate-700 leading-relaxed mb-4">Our website uses the following cookies:</p>
                 <ul className="list-disc list-inside space-y-2 text-slate-700">
                   <li><strong>Essential cookies:</strong> Required for basic site functionality (session management, security)</li>
-                  <li><strong>Analytics cookies:</strong> Google Analytics 4 cookies (_ga, _ga_*) to help us understand how visitors use our site. These cookies collect anonymized data and do not personally identify you</li>
+                  <li><strong>Visit-count cookies:</strong> Metricool cookies (pvisitor, _tccl_visitor), set on every visit so a returning visitor is not counted as new. They do not hold your name or contact details</li>
+                  <li><strong>Analytics cookies:</strong> Set only if you accept — Google Analytics 4 cookies (_ga, _ga_*) to help us understand how visitors use our site. These cookies collect anonymized data and do not personally identify you</li>
                 </ul>
                 <p className="text-slate-700 leading-relaxed mt-4">We do not use advertising cookies, social media tracking cookies, or any third-party marketing cookies.</p>
               </section>

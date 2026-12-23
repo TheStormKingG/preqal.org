@@ -8,6 +8,8 @@ import { href } from '../lib/paths';
  * GDPR/ePrivacy cookie-consent banner.
  * Google Analytics only loads after explicit opt-in; declining stores the
  * choice and never loads GA. Essential functionality never depends on this.
+ * Metricool's visit counter (index.html) runs for every visitor, and the
+ * banner text says so; it is not behind this choice.
  */
 const CookieConsent: React.FC = () => {
   const [visible, setVisible] = useState(false);
@@ -42,14 +44,15 @@ const CookieConsent: React.FC = () => {
         >
           <div className="max-w-6xl mx-auto flex items-center gap-2.5 sm:gap-6">
             <p className="hidden sm:block flex-1 min-w-0 text-sm text-slate-600 leading-snug">
-              We'd like to use Google Analytics to see how visitors use this site.
-              No analytics run unless you say yes. See our{' '}
+              Metricool counts every visit to this site, with a small cookie, so we
+              can see which pages people read. Google Analytics runs only if you say
+              yes. See our{' '}
               <Link to={href('/privacy-policy')} className="text-amber-600 font-semibold hover:text-amber-900 underline">
                 Privacy Policy
               </Link>.
             </p>
             <p className="sm:hidden flex-1 min-w-0 text-xs text-slate-600 leading-snug">
-              Analytics only if you say yes.{' '}
+              We count visits. Google Analytics only if you say yes.{' '}
               <Link to={href('/privacy-policy')} className="text-amber-600 font-semibold underline">
                 Privacy
               </Link>
