@@ -1,9 +1,10 @@
 import React, { useState, useEffect, Suspense } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, type Location } from 'react-router-dom';
 import Home from '../pages/Home';
 import { normalizePath } from '../lib/paths';
 import { lazyPage } from '../lib/staleBuild';
 import PageLoadBoundary from './PageLoadBoundary';
+import { greyForPageMove, pageArrived } from './ColourRipple';
 
 // Route-level code splitting: only Home ships in the main bundle (it's the LCP page).
 // Every other page loads its own chunk on demand — no visual or behavioural change.
@@ -37,6 +38,13 @@ export const routeOrder = [
   '/terms-of-service',
 ];
 
+/* Sits beside the routes inside Suspense, so it reports only once the page's
+   own file has loaded and the page is really on the screen. */
+const PageArrived: React.FC<{ at: Location }> = ({ at }) => {
+  useEffect(() => { pageArrived(); }, [at]);
+  return null;
+};
+
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
@@ -49,6 +57,7 @@ const AnimatedRoutes: React.FC = () => {
 
   useEffect(() => {
     if (location.pathname !== displayLocation.pathname) {
+      greyForPageMove();
       const raf = requestAnimationFrame(() => setTransitionStage('exit'));
       return () => cancelAnimationFrame(raf);
     }
@@ -118,6 +127,7 @@ const AnimatedRoutes: React.FC = () => {
             know that to be sure /tools/mdst still resolves. */}
         <Route path="*"                           element={<NotFound />} />
       </Routes>
+      <PageArrived at={displayLocation} />
       </Suspense>
       </PageLoadBoundary>
     </div>
