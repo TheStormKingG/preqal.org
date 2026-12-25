@@ -63,7 +63,7 @@ async function watch(page: Page, what: string, move: () => Promise<unknown>, spa
   expect(back, `${what}: and is back everywhere`).toBeGreaterThan(hole);
   expect(log[log.length - 1].shown, `${what}: ends in full colour`).toBe(false);
   expect(log.slice(back).some((f) => f.shown), `${what}: plays once`).toBe(false);
-  console.log(`[recolour] ${what}: full grey ${Math.round(log[full].t)}ms, opens ${Math.round(log[hole].t)}ms, colour back ${Math.round(log[back].t)}ms`);
+  process.stdout.write(`[recolour] ${what}: full grey ${Math.round(log[full].t)}ms, opens ${Math.round(log[hole].t)}ms, colour back ${Math.round(log[back].t)}ms\n`);
 }
 
 const deck = (page: Page) =>
@@ -135,7 +135,7 @@ for (const size of SIZES) {
           const early = path === '/' && i === 1;
           await page.clock.runFor(early ? 60 : 250);
           const mid = await colour(page);
-          console.log(`[pixels] ${size.name} ${path} slide ${i} to ${i + 1}: ${(mid * 100).toFixed(2)}% of the screen in colour mid-move`);
+          process.stdout.write(`[pixels] ${size.name} ${path} slide ${i} to ${i + 1}: ${(mid * 100).toFixed(2)}% of the screen in colour mid-move\n`);
           if (!early) expect(mid, `${path} slide ${i + 1}: grey mid-move`).toBeLessThan(0.002);
           await page.clock.runFor(2000);
         }
