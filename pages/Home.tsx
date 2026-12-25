@@ -7,7 +7,7 @@ import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import Footer from '../components/Footer';
 import TiltCard from '../components/TiltCard';
-import ColourRipple, { greyPage, colourPage, recolourFrom, recolourSupported } from '../components/ColourRipple';
+import { recolourFrom, recolourSupported } from '../components/ColourRipple';
 import SlideDeck, { useDeck, useBelowWidth, DeckParallax, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { wickEntry, wickExit, wickDraw, type WickSegment, type WickStage } from '../lib/wickRun';
 import { cubicBezier, parseCubicBezier } from '../lib/cubicBezier';
@@ -1386,21 +1386,6 @@ const CTASection: React.FC<{ deck?: boolean; openWhatsApp: (source?: unknown) =>
   </section>
 );
 
-/* Every move onto a phase slide starts grey; the slide's badge brings the
-   colour back with its ripple. The hero, proof and contact slides have no
-   box to ripple from, so arriving on one of them simply brings the colour
-   back. */
-const ColourDirector: React.FC = () => {
-  const deck = useDeck();
-  const index = deck?.index ?? 0;
-  useEffect(() => {
-    const phase = index >= PHASE_SLIDE_OFFSET && index < PHASE_SLIDE_OFFSET + PHASES.length;
-    if (phase) greyPage();
-    else colourPage();
-  }, [index]);
-  return <ColourRipple />;
-};
-
 const Home: React.FC = () => {
   const { openWhatsApp } = useWhatsApp();
   const slides: DeckSlide[] = [
@@ -1419,6 +1404,7 @@ const Home: React.FC = () => {
       ...PHASES.map((phase, i) => ({
         label: `Phase ${phase.number} · ${phase.chapter}`,
         node: <PhaseSlide phase={phase} index={i} />,
+        ownRecolour: true, // the colour comes back from the numbered box
       })),
     {
       label: 'Proof & next step',
@@ -1448,12 +1434,7 @@ const Home: React.FC = () => {
       <SEO pageKey="home" extraSchemas={[getProfessionalServiceSchema()]} />
       <SlideDeck
         slides={slides}
-        overlay={
-          <>
-            <JourneyRail />
-            <ColourDirector />
-          </>
-        }
+        overlay={<JourneyRail />}
       />
     </>
   );

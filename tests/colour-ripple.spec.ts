@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /* Moving onto a phase slide turns the whole screen grey; the badge's pop
-   sends a ripple out that brings the colour back. Slides without a badge
-   stay in colour, and reduced motion never goes grey. */
+   sends a ripple out that brings the colour back. Every other slide and every
+   page change does the same from the middle of the screen: that is
+   recolour-everywhere.spec.ts. Reduced motion never goes grey. */
 
 const URL = 'http://localhost:3000/';
 
@@ -60,17 +61,6 @@ test('a phase slide starts grey and the ripple from its badge brings the colour 
   expect(Math.abs(x - (badge.x + badge.width / 2))).toBeLessThan(6);
   expect(Math.abs(y - (badge.y + badge.height / 2))).toBeLessThan(6);
   expect((await grey(page)).shown, 'colour everywhere after the wave').toBe(false);
-});
-
-test('slides with no badge stay in colour', async ({ page }) => {
-  await open(page);
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(i < 5 ? 2600 : 400);
-  }
-  // Now on the proof slide.
-  await page.waitForTimeout(500);
-  expect((await grey(page)).shown).toBe(false);
 });
 
 test('reduced motion: never grey', async ({ browser }) => {

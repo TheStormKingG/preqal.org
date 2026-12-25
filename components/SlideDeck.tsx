@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { warp } from './ParticleField';
+import { recolourSlide } from './ColourRipple';
 
 /* ─── Full-screen slide deck ───
    Replaces free scrolling with one-gesture-one-slide navigation: wheel,
@@ -23,6 +24,10 @@ export interface DeckSlide {
      It scrolls inside itself, and the deck only takes over once that inner
      scroll has run out in the direction of travel. */
   scrollable?: boolean;
+  /* Every move greys the screen and brings the colour back (ColourRipple).
+     Set this on a slide that brings it back itself, from a point of its own;
+     the rest get it from the middle of the screen. */
+  ownRecolour?: boolean;
 }
 
 interface DeckApi {
@@ -170,6 +175,7 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
           ? (stops.find((v) => v > here + 4) ?? stops[stops.length - 1])
           : ([...stops].reverse().find((v) => v < here - 4) ?? 0);
       el.scrollTo({ top: target, behavior: prefersReduced ? 'auto' : 'smooth' });
+      recolourSlide(); // a full new view, so to the reader it is a new slide
       lockedRef.current = true; // ignore the tail of the same gesture
       window.clearTimeout(unlockTimerRef.current);
       unlockTimerRef.current = window.setTimeout(() => { lockedRef.current = false; }, PAGE_LOCK_MS);
@@ -438,14 +444,16 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
   const [announce, setAnnounce] = useState('');
   const prevIndex = useRef(index);
   const label = slides[index]?.label ?? '';
+  const ownRecolour = !!slides[index]?.ownRecolour;
   useEffect(() => {
     if (prevIndex.current === index) return;
     prevIndex.current = index;
+    recolourSlide(ownRecolour);
     warp(dir === 1 ? 1 : -1); // the particle field behind the page jumps with the slide
     setAnnounce(`Slide ${index + 1} of ${count}: ${label}`);
     // preventScroll: a native scroll here would offset the transformed track.
     sectionRefs.current[index]?.focus({ preventScroll: true });
-  }, [index, count, label, dir]);
+  }, [index, count, label, dir, ownRecolour]);
 
   return (
     <DeckContext.Provider value={{ goTo, index, count, dir, slideH }}>
