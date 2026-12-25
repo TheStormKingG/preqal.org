@@ -7,7 +7,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { RotateCw } from 'lucide-react';
 import { warp } from './ParticleField';
 import { recolourSlide } from './ColourRipple';
 
@@ -88,6 +89,14 @@ const SLIDE_MS = 520; // one slide's travel
    together, so the Tab key and a screen reader agree about what is on the
    page. React 18 does not know the attribute, so it is spread as a string. */
 const INERT = { inert: '' } as Record<string, string>;
+/* Pull down to refresh. The deck takes every vertical drag for itself, so on a
+   deck page the phone's own pull to refresh never sees the gesture. Safari has
+   no way to hand over only the downward half of it, so the deck does the job
+   itself, on the first slide alone. Pages that scroll keep the phone's own. */
+const PULL_DISTANCE = 120; // px of finger travel that asks for a refresh
+const PULL_MIN_MS = 300; // a flick is a slide gesture that ran out of slides, not a pull
+const PULL_REST_MS = 500; // time on the first slide before a pull can start one
+const PULL_CHIP = 44; // px, the size of the round marker that follows the finger
 const PAGE_LOCK_MS = 420; // gesture cooldown while a slide pages inside itself
 
 /* `overlay` renders above the track, inside the deck's context but outside any
@@ -117,6 +126,13 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
   const touchTimeRef = useRef(0);
   const consumedRef = useRef(false);
   const scrollerRef = useRef<HTMLElement | null>(null);
+  const canPullRef = useRef(false); // this gesture started at rest on the first slide
+  const pullingRef = useRef(false);
+  const restedAtRef = useRef(-Infinity); // when the deck last finished a move
+  const pull = useMotionValue(0); // 0 at rest, 1 far enough to refresh
+  const pullY = useTransform(pull, [0, 1, 1.5], [-PULL_CHIP - 8, 28, 44]);
+  const pullTurn = useTransform(pull, [0, 1], [-200, 0]);
+  const pullInk = useTransform(pull, [0.9, 1], ['#55657a', '#b45309']);
 
   const unlockTimerRef = useRef(0);
   const count = slides.length;
@@ -178,13 +194,17 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
       recolourSlide(); // a full new view, so to the reader it is a new slide
       lockedRef.current = true; // ignore the tail of the same gesture
       window.clearTimeout(unlockTimerRef.current);
-      unlockTimerRef.current = window.setTimeout(() => { lockedRef.current = false; }, PAGE_LOCK_MS);
+      unlockTimerRef.current = window.setTimeout(() => {
+        lockedRef.current = false;
+        restedAtRef.current = performance.now();
+      }, PAGE_LOCK_MS);
     },
     [prefersReduced],
   );
 
   const releaseLock = useCallback(() => {
     lockedRef.current = false;
+    restedAtRef.current = performance.now();
     waitQuietRef.current = true;
     accRef.current = 0;
     lastSizeRef.current = Infinity; // nothing to compare the first event against
@@ -301,13 +321,27 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    const endPull = () => {
+      if (!pullingRef.current) return;
+      pullingRef.current = false;
+      animate(pull, 0, { duration: prefersReduced ? 0 : 0.25, ease: 'easeOut' });
+    };
+
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
+      const secondFinger = touchYRef.current !== null;
+      endPull();
       touchYRef.current = e.clientY;
       touchXRef.current = e.clientX;
       touchTimeRef.current = performance.now();
       consumedRef.current = false;
       scrollerRef.current = innerScroller(e.target);
+      canPullRef.current =
+        !secondFinger &&
+        indexRef.current === 0 &&
+        !lockedRef.current &&
+        performance.now() - restedAtRef.current > PULL_REST_MS &&
+        !(scrollerRef.current && hasRoom(scrollerRef.current, -1));
     };
 
     /* Acting here rather than on pointerup is most of what makes the deck feel
@@ -317,6 +351,10 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
       const startY = touchYRef.current;
+      if (startY !== null && pullingRef.current) {
+        pull.set(Math.max(0, Math.min(1.5, (e.clientY - startY) / PULL_DISTANCE)));
+        return;
+      }
       if (startY === null || consumedRef.current || lockedRef.current) return;
       const dy = startY - e.clientY;
       const travel = Math.abs(dy);
@@ -334,16 +372,30 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
         pageScroll(scroller, direction);
         return;
       }
+      if (direction < 0 && canPullRef.current) {
+        pullingRef.current = true;
+        pull.set(travel / PULL_DISTANCE);
+        return;
+      }
       step(direction);
     };
 
-    const onUp = () => {
+    const onCancel = () => {
+      endPull();
       touchYRef.current = null;
       scrollerRef.current = null;
       consumedRef.current = false;
+      canPullRef.current = false;
     };
 
-    const onCancel = onUp;
+    const onUp = () => {
+      if (pullingRef.current && pull.get() >= 1 && performance.now() - touchTimeRef.current >= PULL_MIN_MS) {
+        pullingRef.current = false;
+        pull.set(1); // the marker stays put until the fresh page replaces it
+        window.location.reload();
+      }
+      onCancel();
+    };
     // Belt and braces for engines that still try to pan or rubber-band the
     // page from inside the deck (old iOS Safari quirks, pull-to-refresh).
     const onTouchMove = (e: TouchEvent) => {
@@ -361,7 +413,16 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
       el.removeEventListener('pointercancel', onCancel);
       el.removeEventListener('touchmove', onTouchMove);
     };
-  }, [step, innerScroller, pageScroll]);
+  }, [step, innerScroller, pageScroll, pull, prefersReduced]);
+
+  /* The bars above and below the deck are not the deck's, so a pull that starts
+     on one is the phone's own. Past the first slide it must not refresh. */
+  useEffect(() => {
+    if (index === 0) return;
+    const root = document.documentElement;
+    root.style.overscrollBehaviorY = 'none';
+    return () => { root.style.overscrollBehaviorY = ''; };
+  }, [index]);
 
   /* Keyboard. */
   useEffect(() => {
@@ -524,6 +585,22 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
             (the particle field on Home). */}
         {underlay}
         {overlay}
+        <motion.div
+          aria-hidden="true"
+          data-pull-marker
+          className="pointer-events-none absolute left-1/2 top-0 z-50 flex items-center justify-center rounded-full bg-white"
+          style={{
+            y: pullY,
+            rotate: pullTurn,
+            color: pullInk,
+            width: PULL_CHIP,
+            height: PULL_CHIP,
+            marginLeft: -PULL_CHIP / 2,
+            boxShadow: '0 4px 14px rgba(15,23,42,0.22)',
+          }}
+        >
+          <RotateCw size={20} strokeWidth={2.5} />
+        </motion.div>
         <p className="sr-only">Use the arrow keys, or swipe, to move between slides.</p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {announce}
