@@ -90,3 +90,27 @@ test.only('private preview build works in a sandboxed frame', async ({ browser }
     }
   } finally { srv.close(); }
 });
+
+for (const [n, w, h] of [['computer', 1440, 900], ['phone', 390, 844]] as const) {
+  test.only(`assessment page with its settings, ${n}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+    for (const to of ['/business-growth-assessment/', '/', '/business-growth-assessment/']) {
+      const r = await page.evaluate((path) => new Promise<string>((ok) => {
+        const t0 = performance.now(); let g = 0, o = 0;
+        window.history.pushState({}, '', path); window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        const go = () => {
+          const s = (document.querySelector('[data-colour-ripple]') as HTMLElement).style; const t = performance.now() - t0;
+          if (!g && /grayscale\(1/.test(s.backdropFilter)) g = t;
+          if (g && !o && /transparent/.test(s.maskImage)) o = t;
+          if (o && s.display === 'none') return ok(`grey ${g | 0} opens ${o | 0} back ${t | 0} h1=${document.querySelector('main h1')?.textContent?.slice(0, 40)}`);
+          if (t > 3500) return ok(`TIMEOUT ${g} ${o}`);
+          requestAnimationFrame(go);
+        }; go();
+      }), to);
+      process.stdout.write(`@@assess@@${n} ${to} ${r}\n`);
+      await page.waitForTimeout(500);
+    }
+  });
+}
