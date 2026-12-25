@@ -8,7 +8,9 @@ import sharp from 'sharp';
    Each move is watched frame by frame: it must go fully grey, then open a
    growing hole of colour, then clear. A second pass freezes the clock in the
    middle of each move and reads the pixels, so "grey" is what the reader
-   sees and not only what the style attribute says. */
+   sees and not only what the style attribute says. (On a frozen clock some
+   slides' own contents never finish flying in; the bars, the photographs that
+   have, and the background are what that pass reads.) */
 
 const BASE = 'http://localhost:3000';
 const SIZES = [
