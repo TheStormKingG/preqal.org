@@ -175,7 +175,10 @@ for (const size of SIZES) {
         '/guides/iso-9001-cost-guyana/', '/business-growth-assessment/', '/preqal-not-prequel/', '/ace/',
         '/privacy-policy/', '/terms-of-service/', '/no-such-page/', '/',
       ]) {
-        await watch(page, `${size.name} to ${to}`, () => go(to), 1700);
+        /* The assessment page cannot start without its Supabase settings, which
+           this test server does not have. It shows the site's error panel, so
+           nothing reports arriving and the colour must come back by itself. */
+        await watch(page, `${size.name} to ${to}`, () => go(to), to.includes('assessment') ? 2800 : 1700);
       }
     });
 
