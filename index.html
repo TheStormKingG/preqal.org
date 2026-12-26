@@ -9,7 +9,7 @@
          line and ring still moving, until the app takes over
          (components/PullToRefresh.tsx, .pulled in src/index.css). The page just
          left lies over this one until it is whole (lib/refreshSweep.ts). -->
-    <script>try{var pulled=JSON.parse(sessionStorage.getItem('preqal-pulled')||'null');if(pulled){sessionStorage.removeItem('preqal-pulled');document.documentElement.style.setProperty('--pull-line',(parseFloat(pulled.at)||0)*100+'%');document.documentElement.classList.add('pulled');(pulled.fonts||[]).forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href=u;document.head.appendChild(l)})}}catch(e){pulled=null}</script>
+    <script>try{var pulled=JSON.parse(sessionStorage.getItem('preqal-pulled')||'null');if(pulled){sessionStorage.removeItem('preqal-pulled');document.documentElement.style.setProperty('--pull-line',(parseFloat(pulled.at)||0)*100+'%');document.documentElement.classList.add('pulled');}}catch(e){pulled=null}</script>
     <!-- DNS prefetch for external resources -->
     <link rel="dns-prefetch" href="https://asq.org" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />
@@ -49,7 +49,7 @@
     <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}if(!navigator.webdriver){loadScript(function(){beTracker.t({hash:"7bdf585d563a4cca8681d4e0c99c4cad"})})}</script>
   </head>
   <body>
-    <script>if(window.pulled&&pulled.page){var left=document.createElement('div');left.setAttribute('data-left-page','');left.setAttribute('aria-hidden','true');left.setAttribute('inert','');left.innerHTML=pulled.page;document.body.appendChild(left);pulled=null}</script>
+    <script>if(window.pulled&&pulled.page){var type=document.createElement('style');type.textContent=pulled.fonts||'';document.head.appendChild(type);var left=document.createElement('div');left.setAttribute('data-left-page','');left.setAttribute('aria-hidden','true');left.setAttribute('inert','');left.innerHTML=pulled.page;document.body.appendChild(left);pulled=null}</script>
     <div id="root">
       <!-- Noscript fallback for SEO crawlers -->
       <noscript>

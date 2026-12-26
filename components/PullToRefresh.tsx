@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, MotionGlobalConfig, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { normalizePath } from '../lib/paths';
-import { createSweep, fetchFreshCopy, leavePage, uncoverPage, type Sweep } from '../lib/refreshSweep';
+import { createSweep, fetchFreshCopy, leavePage, packPage, uncoverPage, type Sweep } from '../lib/refreshSweep';
 
 /* ─── Pull down to refresh ───
    At the very top of a page, pulling down refreshes it. The page follows at
@@ -308,8 +308,10 @@ const PullToRefresh: React.FC = () => {
         return;
       }
       if (copy === 'newer' && stillAtTop()) {
+        const packed = await packPage();
+        if (off || !alive) return;
         // The line runs on until the very moment this page goes, so its place is noted then.
-        const leave = () => leavePage(sweep.current?.at() ?? 0);
+        const leave = () => leavePage(sweep.current?.at() ?? 0, packed);
         if (!still) window.addEventListener('pagehide', leave);
         window.location.reload();
         // Still here? The reload was stopped, so this page carries on.

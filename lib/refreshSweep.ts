@@ -145,20 +145,64 @@ export async function fetchFreshCopy(signal: AbortSignal): Promise<'same' | 'new
 export const LEFT_KEY = 'preqal-pulled';
 const COPY_LIMIT = 1_500_000; // characters; more than any page here, well inside what a browser keeps
 
-export function leavePage(at: number) {
-  const fonts = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\/assets\/rubik-latin-\d+[^/]*\.woff2$/.test(u));
-  const copy = document.getElementById('root')!.cloneNode(true) as HTMLElement;
+const inView = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return box.width > 0 && box.top < window.innerHeight && box.bottom > 0;
+};
+
+interface Packed { fonts: string; pictures: Map<HTMLImageElement, string> }
+
+/** The type and the pictures on screen, as text, so the copy needs nothing from the network. */
+export async function packPage(): Promise<Packed> {
+  const pictures = new Map<HTMLImageElement, string>();
+  document.querySelectorAll<HTMLImageElement>('#root img').forEach((img) => {
+    if (!img.complete || !img.naturalWidth || !inView(img)) return;
+    try {
+      const box = img.getBoundingClientRect();
+      const scale = Math.min(1, (Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight)) * Math.min(window.devicePixelRatio, 2));
+      const sheet = document.createElement('canvas');
+      sheet.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      sheet.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      sheet.getContext('2d')!.drawImage(img, 0, 0, sheet.width, sheet.height);
+      // Small ones are logos and icons, which may be see-through.
+      pictures.set(img, box.width * box.height < 20_000 ? sheet.toDataURL('image/png') : sheet.toDataURL('image/jpeg', 0.85));
+    } catch { /* its own file will have to do */ }
+  });
+  const faces = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\/assets\/rubik-latin-\d+[^/]*\.woff2$/.test(u));
+  const fonts = await Promise.all(faces.map(async (url) => {
+    const bytes = new Uint8Array(await (await fetch(url, { cache: 'force-cache' })).arrayBuffer());
+    let text = '';
+    bytes.forEach((b) => { text += String.fromCharCode(b); });
+    const weight = /latin-(\d+)/.exec(url)![1];
+    return `@font-face{font-family:Rubik;font-weight:${weight};src:url(data:font/woff2;base64,${btoa(text)}) format("woff2")}`;
+  })).catch(() => []);
+  return { fonts: fonts.join(''), pictures };
+}
+
+export function leavePage(at: number, packed: Packed) {
+  const root = document.getElementById('root')!;
+  const copy = root.cloneNode(true) as HTMLElement;
+  // Before anything is taken out of the copy, its pictures line up with the page's.
+  const from = root.querySelectorAll('img');
+  copy.querySelectorAll('img').forEach((img, i) => {
+    img.loading = 'eager';
+    img.decoding = 'sync';
+    const picture = packed.pictures.get(from[i]);
+    if (!picture) return;
+    img.parentElement?.querySelectorAll(':scope > source').forEach((s) => s.remove());
+    img.removeAttribute('srcset');
+    img.src = picture;
+  });
   copy.querySelectorAll('[data-pull-drop], [data-pull-grey], [data-left-page], script, noscript').forEach((el) => el.remove());
   const main = copy.querySelector('main');
   main?.removeAttribute('id'); // the new page's own is the one to find
   // Its swipe in from the side would play again.
   copy.querySelector('.page-transition')?.removeAttribute('class');
-  copy.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decoding = 'sync'; });
   const page = copy.innerHTML;
   try {
-    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts, page: page.length < COPY_LIMIT ? page : '' }));
+    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts: packed.fonts, page: page.length < COPY_LIMIT ? page : '' }));
   } catch {
-    try { sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts, page: '' })); } catch { /* private mode: the page just opens closed */ }
+    try { sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, page: '' })); } catch { /* private mode: the page just opens closed */ }
   }
 }
 
@@ -166,10 +210,10 @@ export function leavePage(at: number) {
 export async function uncoverPage() {
   const copy = document.querySelector('[data-left-page]');
   if (!copy) return;
-  const seen = Array.from(document.querySelectorAll<HTMLImageElement>('#main img')).filter((img) => {
-    const box = img.getBoundingClientRect();
-    return box.width > 0 && box.top < window.innerHeight && box.bottom > 0;
-  });
+  // The parts that show themselves as they come into view have to have done so.
+  const hidden = () => Array.from(document.querySelectorAll<HTMLElement>('#main [style*="opacity"]')).some((el) => el.style.opacity === '0' && inView(el) && el.getBoundingClientRect().top < window.innerHeight - 60);
+  for (let i = 0; i < 20 && hidden(); i += 1) await new Promise((ok) => { window.setTimeout(ok, 50); });
+  const seen = Array.from(document.querySelectorAll<HTMLImageElement>('#main img')).filter(inView);
   await Promise.race([
     Promise.all([document.fonts.ready, ...seen.map((img) => img.decode().catch(() => {}))]),
     new Promise((ok) => { window.setTimeout(ok, 1500); }),
