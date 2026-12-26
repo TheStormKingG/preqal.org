@@ -5,9 +5,11 @@
          handled by the consent-gated loader in src/analytics/ga.ts (GDPR/ePrivacy). -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- A page refreshed by a pull opens held down, with its ring turning, until
-         the app closes it up (components/PullToRefresh.tsx). -->
-    <script>try{if(sessionStorage.getItem('preqal-pulled')){sessionStorage.removeItem('preqal-pulled');document.documentElement.classList.add('pulled')}}catch(e){}</script>
+    <!-- A page reloaded by a pull opens held down and grey below its line, the
+         line and ring still moving, until the app takes over
+         (components/PullToRefresh.tsx, .pulled in src/index.css). The page just
+         left lies over this one until it is whole (lib/refreshSweep.ts). -->
+    <script>try{var pulled=JSON.parse(sessionStorage.getItem('preqal-pulled')||'null');if(pulled){sessionStorage.removeItem('preqal-pulled');document.documentElement.style.setProperty('--pull-line',(parseFloat(pulled.at)||0)*100+'%');document.documentElement.classList.add('pulled');if(pulled.page){(pulled.fonts||[]).forEach(function(f){try{var t=atob(f[1]),b=new Uint8Array(t.length),i=t.length;while(i--)b[i]=t.charCodeAt(i);document.fonts.add(new FontFace('Rubik Left',b.buffer,{weight:f[0]}))}catch(e){}});var lay=[];[['page',pulled.page],['mark',pulled.mark]].forEach(function(p){var left=document.createElement('div');left.setAttribute('data-left-'+p[0],'');left.setAttribute('aria-hidden','true');left.setAttribute('inert','');left.innerHTML=p[1]||'';lay.push(left)});new MutationObserver(function(_,o){if(document.body){o.disconnect();lay.forEach(function(l){document.body.appendChild(l)})}}).observe(document.documentElement,{childList:true})}}}catch(e){}</script>
     <!-- DNS prefetch for external resources -->
     <link rel="dns-prefetch" href="https://asq.org" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />

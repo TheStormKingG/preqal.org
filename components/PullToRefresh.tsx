@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { animate, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { animate, MotionGlobalConfig, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { normalizePath } from '../lib/paths';
+import { createSweep, fetchFreshCopy, leavePage, packPage, uncoverPage, type Sweep } from '../lib/refreshSweep';
 
 /* ─── Pull down to refresh ───
    At the very top of a page, pulling down refreshes it. The page follows at
@@ -9,15 +10,20 @@ import { normalizePath } from '../lib/paths';
    out from under the top bar, stretches on a thinning neck and lets go at the
    exact point where letting go refreshes. Free of the bar it is the Preqal
    mark. On release the page springs up to a short gap, a ring turns round the
-   mark while the page loads, and the fresh page closes the gap as it lands.
+   mark while the page loads, and the refreshed page closes the gap.
    (26 Dec 2026: Stefan asked for this motion, from a video he sent.)
+
+   The screen turns grey as the finger pulls, all but the drop. On release the
+   colour comes back from the top down behind a line that takes as long as the
+   refresh does (lib/refreshSweep.ts). (26 Dec 2026: his addition.)
 
    Mounted once, in App. Pages that scroll are handled here, by touch. A slide
    deck takes every vertical drag for itself, so it works out whether a drag is
    a pull and passes it on through pullTo() and pullEnd().
 
    Reduced motion: the page stays put and nothing stretches. The mark fades in
-   on a white disc and its ring closes as the pull gets far enough. ───────── */
+   on a white disc and its ring closes as the pull gets far enough. The page
+   keeps its colour. ───────────────────────────────────────────────────── */
 
 const PULL_DISTANCE = 160; // px of finger travel that asks for a refresh
 const PULL_MIN_MS = 300; // quicker than this is a flick, not a pull
@@ -26,8 +32,13 @@ const FREE_GAP = PULL_DISTANCE * FOLLOW; // px of gap at which the drop lets go
 const EXTRA_GAP = 34; // px the page can still stretch after that
 const HOLD_GAP = 66; // px left open while the page loads
 const CLAIM = 6; // px of downward travel before a drag on a scrolling page is a pull
-const SPIN_MS = 620; // spring and a first turn of the ring, before the reload
-const PAGE_WAIT_MS = 3000; // longest the fresh page holds the gap open
+const SPIN_MS = 620; // spring and a first turn of the ring, however quick the refresh
+const GIVE_UP_MS = 20_000; // a refresh that takes longer than this has failed
+const REDRAW_MS = 180; // for a redrawn page to settle before the line runs on
+const PAGE_WAIT_MS = 3000; // longest a reloaded page waits for its content
+const TOO_LATE_MS = 8000; // .pulled in index.css has closed the page up by itself by now
+const GREY_BY = 0.85; // share of the pull by which the screen is fully grey
+const SAY_MS = 5000;
 const SPRING = [0.34, 1.56, 0.64, 1] as const; // goes a little past, then settles
 
 const R = 17; // the drop
@@ -38,8 +49,6 @@ const H = 130;
 const CX = W / 2;
 const RING_LENGTH = 2 * Math.PI * RING_R;
 const ORANGE = '#F67702';
-/* Set just before the reload; index.html reads it and holds the gap open. */
-const FLAG = 'preqal-pulled';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -98,12 +107,27 @@ let mounted: { to: (travel: number) => void; end: (mayRefresh: boolean) => void 
 let refreshing = false;
 /* This page was opened by a pull, and still has its gap to close. */
 let arriving = typeof document !== 'undefined' && document.documentElement.classList.contains('pulled');
+if (arriving) MotionGlobalConfig.skipAnimations = true; // it is the same page, so it does not make an entrance
+
+/* App redraws the page being shown, from the start, when this is called. */
+let redraw: (() => void) | null = null;
+export const onRefresh = (fn: () => void) => {
+  redraw = fn;
+  return () => { if (redraw === fn) redraw = null; };
+};
+
+/** The reader has not gone anywhere, or started typing, while the page was loading. */
+const stillAtTop = () =>
+  window.scrollY <= 2 &&
+  !document.querySelector('[data-deck]:not([data-deck="0"])') &&
+  !document.activeElement?.matches('input, textarea, select');
+const pause = (ms: number) => new Promise<void>((ok) => { window.setTimeout(ok, ms); });
 
 /** The finger is `travel` px below where the pull started. */
 export const pullTo = (travel: number) => mounted?.to(travel);
 /** The finger has lifted (true) or the gesture was called off (false). */
 export const pullEnd = (lifted: boolean) => mounted?.end(lifted);
-/** True from a release that refreshes until the page is replaced. */
+/** True from a release that refreshes until the page is back at rest. */
 export const isRefreshing = () => refreshing;
 
 /* The hidden tools keep the phone's own pull, and so does the ACE Podcast
@@ -121,19 +145,29 @@ const PullToRefresh: React.FC = () => {
   const goo = useRef<SVGPathElement>(null);
   const mark = useRef<SVGGElement>(null);
   const ring = useRef<SVGCircleElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const sweep = useRef<Sweep | null>(null);
+  const callOff = useRef<(() => void) | null>(null); // ends a refresh under way
+  const [failed, setFailed] = useState(false);
 
   /* A refreshed page is the same page, so it does not swipe in from the side
      the way a newly opened one does. */
-  const openedAt = useRef(pathname);
   useLayoutEffect(() => {
-    if (arriving) document.documentElement.classList.add('pull-arrived');
-    if (pathname !== openedAt.current) document.documentElement.classList.remove('pull-arrived');
+    document.documentElement.classList.toggle('pull-arrived', arriving);
+    return () => callOff.current?.(); // another page was opened: nothing left to refresh
   }, [pathname]);
+
+  useEffect(() => {
+    if (!failed) return;
+    const t = window.setTimeout(() => setFailed(false), SAY_MS);
+    return () => window.clearTimeout(t);
+  }, [failed]);
 
   /* Drawing. Every frame is worked out from the three values above, so a pull
      can stop, turn back or be let go of anywhere without a jump. */
   useLayoutEffect(() => {
     const main = document.getElementById('main');
+    if (panel.current && !still) sweep.current = createSweep(panel.current);
     const draw = () => {
       const g = gap.get();
       const on = g > 0.2;
@@ -166,6 +200,7 @@ const PullToRefresh: React.FC = () => {
       // The page slides back up over the mark, so the layer ends where it starts.
       if (layer.current) layer.current.style.height = `${n(g)}px`;
       const p = g / FREE_GAP;
+      if (!refreshing && !arriving) sweep.current?.tint(clamp(p / GREY_BY));
       const over = Math.max(0, p - 1);
       const hang = R * (-1 + 3.45 * clamp((p - 0.12) / 0.88)) + over * 30;
       const y = mix(hang, g / 2, l);
@@ -194,12 +229,14 @@ const PullToRefresh: React.FC = () => {
     const subs = [gap.on('change', draw), free.on('change', draw), load.on('change', draw)];
     return () => {
       subs.forEach((off) => off());
+      sweep.current?.stop();
+      sweep.current = null;
       if (main) {
         main.style.translate = '';
         if (main.parentElement) main.parentElement.style.overflow = '';
       }
     };
-  }, [gap, free, load, still]);
+  }, [active, gap, free, load, still]);
 
   /* What the finger does. */
   useEffect(() => {
@@ -209,6 +246,7 @@ const PullToRefresh: React.FC = () => {
     let loose = false; // pulled far enough: the drop is off the bar
     let running: AnimationPlaybackControls[] = [];
     let timer = 0;
+    let alive = true;
     const halt = () => { running.forEach((a) => a.stop()); running = []; };
 
     const to = (travel: number) => {
@@ -229,22 +267,82 @@ const PullToRefresh: React.FC = () => {
       else running.push(animate(free, loose ? 1 : 0, { duration: loose ? 0.26 : 0.12, ease: 'easeOut' }));
     };
 
+    /* Everything back at rest. `how` is what becomes of the grey: the line runs
+       on to the bottom, or the colour simply returns. */
+    const settle = async (how: 'finish' | 'clear') => {
+      callOff.current = null;
+      halt();
+      if (still) gap.set(0);
+      else running = [animate(gap, 0, { duration: 0.42, ease: [0.22, 1, 0.36, 1] })];
+      // A slow phone can still be closing the gap when the line has landed.
+      const closed = still ? undefined : Promise.race([running[0], pause(1500)]);
+      await Promise.all([sweep.current?.[how](), closed]);
+      if (!alive || callOff.current) return;
+      halt();
+      gap.set(0); // before `refreshing` ends: from there on the gap makes the grey
+      refreshing = false;
+      free.set(0);
+      load.set(0);
+    };
+
+    const refresh = async () => {
+      refreshing = true;
+      setFailed(false);
+      const since = performance.now();
+      const ask = new AbortController();
+      let off = false;
+      callOff.current = () => { off = true; ask.abort(); void settle('clear'); };
+      if (!still) {
+        free.set(1);
+        running = [
+          animate(gap, HOLD_GAP, { duration: 0.4, ease: SPRING }),
+          animate(load, 1, { duration: 0.24, ease: 'easeOut' }),
+        ];
+        sweep.current?.start();
+      }
+      const limit = window.setTimeout(() => ask.abort(), GIVE_UP_MS);
+      const copy = await fetchFreshCopy(ask.signal).catch(() => 'failed' as const);
+      window.clearTimeout(limit);
+      await pause(Math.max(0, (still ? 120 : SPIN_MS) - (performance.now() - since)));
+      if (off || !alive) return;
+
+      if (copy === 'failed') {
+        setFailed(true);
+        void settle('clear');
+        return;
+      }
+      if (copy === 'newer' && stillAtTop()) {
+        const packed = await packPage();
+        if (off || !alive) return;
+        // The line runs on until the very moment this page goes, so its place is noted then.
+        const leave = () => leavePage(sweep.current?.at() ?? 0, packed);
+        if (!still) window.addEventListener('pagehide', leave);
+        window.location.reload();
+        // Still here? The reload was stopped, so this page carries on.
+        await pause(TOO_LATE_MS);
+        window.removeEventListener('pagehide', leave);
+        if (off || !alive) return;
+        void settle('clear');
+        return;
+      }
+      if (copy === 'same' && stillAtTop()) {
+        document.documentElement.classList.add('pull-arrived');
+        MotionGlobalConfig.skipAnimations = true;
+        redraw?.();
+        await pause(REDRAW_MS);
+        MotionGlobalConfig.skipAnimations = false;
+        if (off || !alive) return;
+      }
+      void settle('finish');
+    };
+
     const end = (lifted: boolean) => {
       if (!startedAt || refreshing) return;
       const held = performance.now() - startedAt;
       startedAt = 0;
       halt();
       if (lifted && travelled >= PULL_DISTANCE && held >= PULL_MIN_MS) {
-        refreshing = true;
-        if (!still) {
-          free.set(1);
-          running = [
-            animate(gap, HOLD_GAP, { duration: 0.4, ease: SPRING }),
-            animate(load, 1, { duration: 0.24, ease: 'easeOut' }),
-          ];
-          try { sessionStorage.setItem(FLAG, '1'); } catch { /* private mode: the page just opens closed */ }
-        }
-        timer = window.setTimeout(() => window.location.reload(), still ? 120 : SPIN_MS);
+        void refresh();
         return;
       }
       running = [
@@ -298,29 +396,47 @@ const PullToRefresh: React.FC = () => {
     const root = document.documentElement;
     root.style.overscrollBehaviorY = 'none';
 
-    /* A page that was just refreshed by a pull arrives held open, its ring
-       still turning (index.html and .pulled in index.css). Close it up once
-       the page itself is there. */
+    /* A page that a pull really reloaded arrives held open, its ring turning
+       and its line part way down (index.html and .pulled in index.css). Take
+       over from there, and close it up once the page itself is there. */
+    if (arriving && performance.now() > TOO_LATE_MS) {
+      arriving = false;
+      root.classList.remove('pulled');
+      document.querySelectorAll('[data-left-page], [data-left-mark]').forEach((el) => el.remove());
+      MotionGlobalConfig.skipAnimations = false;
+    }
     if (arriving) {
+      const line = getComputedStyle(document.body, '::before').transform.match(/matrix\(([^)]+)\)/);
+      sweep.current?.start(line ? parseFloat(line[1].split(',')[5]) / window.innerHeight : 0);
       root.classList.remove('pulled');
       gap.set(HOLD_GAP);
       free.set(1);
       load.set(1);
       const since = performance.now();
-      const settle = () => {
+      const ready = () => {
         if (!document.querySelector('#main .page-transition > *') && performance.now() - since < PAGE_WAIT_MS) {
-          timer = window.setTimeout(settle, 60);
+          timer = window.setTimeout(ready, 60);
           return;
         }
-        arriving = false;
-        running = [animate(gap, 0, { duration: 0.42, ease: [0.22, 1, 0.36, 1], onComplete: () => { free.set(0); load.set(0); } })];
+        timer = window.setTimeout(async () => {
+          await uncoverPage();
+          if (!alive) return;
+          MotionGlobalConfig.skipAnimations = false;
+          refreshing = true;
+          arriving = false;
+          void settle('finish');
+        }, REDRAW_MS);
       };
-      timer = window.setTimeout(settle, 260);
+      ready();
     }
 
     return () => {
+      alive = false;
+      callOff.current = null;
+      refreshing = false;
       halt();
       window.clearTimeout(timer);
+      sweep.current?.stop();
       gap.set(0);
       free.set(0);
       load.set(0);
@@ -335,11 +451,31 @@ const PullToRefresh: React.FC = () => {
 
   if (!active) return null;
   return (
+    <>
+    {/* Grey over the whole screen, the bars included; its top edge is the line. */}
+    <div
+      ref={panel}
+      aria-hidden="true"
+      data-pull-grey
+      className="pointer-events-none fixed inset-0 z-[200]"
+      style={{ display: 'none', willChange: 'transform' }}
+    >
+      <div className="absolute inset-x-0 -top-[59px] h-[60px] border-b-[3px] border-[#F67702] bg-gradient-to-t from-[#F67702]/25 to-transparent" style={{ opacity: 0 }} />
+    </div>
+    <p
+      role="status"
+      className={failed
+        ? 'pointer-events-none fixed left-1/2 top-[calc(var(--chrome-top)+12px)] z-[202] w-max max-w-[90vw] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-medium text-white shadow-lg'
+        : 'sr-only'}
+    >
+      {failed ? 'Could not refresh. Check your connection and pull again.' : ''}
+    </p>
+    {/* Above the grey, so the drop is the one thing that keeps its colour. */}
     <div
       ref={layer}
       aria-hidden="true"
       data-pull-drop
-      className="pointer-events-none fixed left-1/2 top-[var(--chrome-top)] z-40 overflow-hidden"
+      className="pointer-events-none fixed left-1/2 top-[var(--chrome-top)] z-[201] overflow-hidden"
       style={{ width: W, height: H, marginLeft: -W / 2, visibility: 'hidden' }}
     >
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none">
@@ -370,6 +506,7 @@ const PullToRefresh: React.FC = () => {
         </g>
       </svg>
     </div>
+    </>
   );
 };
 

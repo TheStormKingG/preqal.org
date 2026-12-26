@@ -2,25 +2,60 @@ import { test, expect, chromium, webkit, devices, type Page, type CDPSession } f
 
 /* Pulling down at the very top of a page refreshes it, and nowhere else.
    A slide deck decides for itself what is a pull (SlideDeck); pages that
-   scroll are listened to directly. Both show the same motion (PullToRefresh). */
+   scroll are listened to directly. Both show the same motion (PullToRefresh):
+   the screen greys with the pull, and colour comes back from the top down
+   behind a line that takes as long as the refresh does (lib/refreshSweep). */
 
 const BASE = 'http://localhost:3000';
 const DECKS = ['/', '/resources/', '/contact/'];
 const SCROLLING = ['/blog/', '/blog/how-the-iso-9001-audit-fee-is-set/', '/services/', '/services/risk-scan/', '/guides/', '/business-growth-assessment/', '/privacy-policy/', '/no-such-page/'];
 
 type Drag = (from: number, to: number, ms: number, lift?: boolean) => Promise<void>;
-type Marked = Window & { __here?: boolean };
+/** What the screen looked like, frame by frame. */
+type Frame = { t: number; grey: number; line: number; gap: number; fresh: boolean; side: number };
+type Watched = Window & { __film: Frame[] };
 
 const slide = (page: Page) =>
   page.evaluate(() =>
     Array.from(document.querySelectorAll('main section.deck-slide')).findIndex((s) => s.getAttribute('aria-hidden') === 'false'),
   );
-const mark = (page: Page) => page.evaluate(() => { (window as Marked).__here = true; });
+/* A refresh draws the page again, so whatever was on it before is gone. */
+const mark = (page: Page) => page.evaluate(() => { document.querySelector('.page-transition')!.setAttribute('data-before', ''); });
+const isFresh = (page: Page) => page.evaluate(() => !document.querySelector('[data-before]'));
 const refreshed = async (page: Page) => {
   await page.waitForTimeout(1200);
   await page.waitForLoadState('load');
-  return page.evaluate(() => !(window as Marked).__here);
+  return isFresh(page);
 };
+const film = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as Watched;
+    w.__film = [];
+    const look = () => {
+      const panel = document.querySelector<HTMLElement>('[data-pull-grey]')!;
+      const css = getComputedStyle(panel);
+      const shown = css.display !== 'none' && css.opacity !== '0';
+      const m = css.transform.match(/matrix\(([^)]+)\)/);
+      w.__film.push({
+        t: performance.now(),
+        grey: shown ? Number((css.backdropFilter || css.getPropertyValue('-webkit-backdrop-filter')).match(/grayscale\(([\d.]+)/)?.[1] ?? 0) : 0,
+        line: shown && m ? parseFloat(m[1].split(',')[5]) / panel.offsetHeight : 0,
+        gap: parseFloat(document.getElementById('main')!.style.translate.split(' ')[1] ?? '0'),
+        fresh: !document.querySelector('[data-before]'),
+        side: Math.abs(document.querySelector('.page-transition')!.getBoundingClientRect().left),
+      });
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+const seenFilm = (page: Page) => page.evaluate(() => (window as unknown as Watched).__film);
+/* Holds up the refresh, which asks for the page's own address again. */
+const answerIn = (page: Page, ms: number) =>
+  page.route((url) => url.origin === BASE, async (route) => {
+    if (route.request().resourceType() !== 'fetch' || !route.request().url().endsWith('/')) return route.fallback();
+    await new Promise((ok) => setTimeout(ok, ms));
+    await route.fallback().catch(() => {});
+  });
 const greyLeft = (page: Page) =>
   page.evaluate(() => {
     const el = document.querySelector<HTMLElement>('[data-colour-ripple]');
@@ -84,7 +119,7 @@ for (const engine of ['Android', 'Apple'] as const) {
         /* As quick as the engine will take it: four moves with no pause. */
         const flick = (from: number, to: number) => (engine === 'Android' ? androidDrag(cdp!, page, x)(from, to, 0) : drag(from, to, 60));
         await open(page, path);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
 
         await mark(page);
         await drag(200, 270, 400);
@@ -99,14 +134,14 @@ for (const engine of ['Android', 'Apple'] as const) {
         await drag(200, 440, 450);
         await page.waitForTimeout(150);
         await drag(200, 440, 450);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
         expect(await refreshed(page), 'swiping back up to the first slide never refreshes it').toBe(false);
 
         await drag(200, 440, 500);
         expect(await refreshed(page), 'a pull at rest on the first slide does').toBe(true);
         await page.waitForTimeout(1800);
         expect(new URL(page.url()).pathname, 'on the same page').toBe(path);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
         expect(await greyLeft(page), 'in full colour').toBe(false);
       } finally {
         await browser.close();
@@ -167,50 +202,114 @@ for (const engine of ['Android', 'Apple'] as const) {
   });
 }
 
-test('the pull: the drop lets go exactly where letting go refreshes, and the page opens held, then closes', async () => {
+test('the pull: the drop lets go exactly where letting go refreshes, and the grey follows the finger', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
     const drag = androidDrag(cdp, page, 200);
-    const seen = () =>
-      page.evaluate(() => ({
-        gap: parseFloat(document.getElementById('main')!.style.translate.split(' ')[1] ?? '0'),
-        mark: Number(document.querySelector<SVGElement>('.pull-mark')!.style.opacity),
-      }));
-    await open(page, '/');
-    await drag(200, 300, 300, false);
-    let at = await seen();
-    expect(at.gap, 'the page follows at half the distance').toBeCloseTo(46, 0);
-    expect(at.mark, 'still a drop').toBe(0);
-    await androidBack(cdp, page);
-    await drag(200, 380, 300, false);
-    await page.waitForTimeout(350);
-    at = await seen();
-    expect(at.gap).toBeGreaterThan(80);
-    expect(at.mark, 'now the mark').toBe(1);
-    await androidBack(cdp, page);
-    await page.addInitScript(() => {
-      const w = window as unknown as { __gaps: number[]; __side: number };
-      w.__gaps = [];
-      w.__side = 0;
-      const look = () => {
-        const main = document.getElementById('main');
-        if (main) w.__gaps.push(parseFloat(getComputedStyle(main).translate.split(' ')[1] ?? '0'));
-        const view = document.querySelector('.page-transition');
-        if (view) w.__side = Math.max(w.__side, Math.abs(view.getBoundingClientRect().left));
-        requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
+    const mk = () => page.evaluate(() => Number(document.querySelector<SVGElement>('.pull-mark')!.style.opacity));
+    const now = async () => (await seenFilm(page)).at(-1)!;
+    for (const path of ['/', '/blog/']) {
+      await open(page, path);
+      await film(page);
+      await mark(page);
+      await drag(200, 300, 300, false);
+      await page.waitForTimeout(80);
+      expect((await now()).gap, 'the page follows at half the distance').toBeCloseTo(path === '/' ? 46 : 47, 0);
+      expect((await now()).grey, 'part way to grey').toBeGreaterThan(0.4);
+      expect((await now()).grey).toBeLessThan(0.9);
+      expect(await mk(), 'still a drop').toBe(0);
+      await androidBack(cdp, page);
+      expect((await now()).grey, 'let go early, the colour comes back').toBe(0);
+      await drag(200, 380, 300, false);
+      await page.waitForTimeout(350);
+      expect((await now()).gap).toBeGreaterThan(80);
+      expect((await now()).grey, 'fully grey').toBe(1);
+      expect(await mk(), 'now the mark').toBe(1);
+      await androidBack(cdp, page);
+      expect((await now()).grey).toBe(0);
+      expect(await isFresh(page), 'and nothing was refreshed').toBe(false);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const engine of ['Android', 'Apple'] as const) {
+  for (const [speed, ms] of [['at once', 0], ['after 3 seconds', 3000]] as const) {
+    test(`${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
+      test.setTimeout(120_000);
+      const browser = await (engine === 'Android' ? chromium : webkit).launch();
+      try {
+        const ctx = await browser.newContext({ ...devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'] });
+        const page = await ctx.newPage();
+        const cdp = engine === 'Android' ? await ctx.newCDPSession(page) : null;
+        for (const path of ['/', '/blog/']) {
+          const drag = cdp ? androidDrag(cdp, page, 200) : path === '/' ? appleDrag(page, 200) : appleTouch(page, 200);
+          await open(page, path);
+          await answerIn(page, ms);
+          await mark(page);
+          await film(page);
+          await drag(200, 440, 450);
+          await expect.poll(async () => (await seenFilm(page)).at(-1)!.fresh, { timeout: ms + 5000 }).toBe(true);
+          await expect.poll(async () => { const f = (await seenFilm(page)).at(-1)!; return f.grey + f.gap; }, { timeout: 5000 }).toBe(0);
+          const shots = await seenFilm(page);
+          const first = shots.findIndex((f) => f.line > 0);
+          const last = shots.length - 1 - [...shots].reverse().findIndex((f) => f.line > 0);
+          const run = shots.slice(first, last + 1);
+          expect(run.every((f, i) => i === 0 || f.line >= run[i - 1].line - 0.001), `${path} the line only ever goes down`).toBe(true);
+          expect(run.every((f) => f.grey === 1), `${path} fully grey below it all the way`).toBe(true);
+          expect(shots.slice(last + 1).every((f) => f.grey === 0), `${path} and no grey after it`).toBe(true);
+          expect(run[0].line, `${path} sets off from the top`).toBeLessThan(0.3);
+          const drawn = shots.findIndex((f) => f.fresh);
+          expect(drawn, `${path} the page is fresh before the line lands`).toBeLessThanOrEqual(last + 1); // + 1: a slow machine may draw both in one frame
+          expect(shots[drawn].line, `${path} and the line never lands before it`).toBeLessThan(0.93);
+          expect(Math.max(...shots.map((f) => f.side)), `${path} nothing swipes in from the side`).toBe(0);
+          if (ms) {
+            const waited = run.filter((f) => f.t < shots[drawn].t);
+            for (let t = waited[0].t; t + 700 < shots[drawn].t; t += 350) {
+              const part = waited.filter((f) => f.t >= t && f.t < t + 700);
+              if (part.length > 1) expect(part.at(-1)!.line - part[0].line, `${path} still moving ${Math.round(t - waited[0].t)}ms in`).toBeGreaterThan(0.003);
+            }
+          }
+          await page.unrouteAll({ behavior: 'ignoreErrors' });
+        }
+      } finally {
+        await browser.close();
+      }
     });
+  }
+}
+
+test('a refresh that fails, or is walked away from, gives the colour back', async () => {
+  test.setTimeout(90_000);
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
+    const page = await ctx.newPage();
+    const drag = androidDrag(await ctx.newCDPSession(page), page, 200);
+    await open(page, '/blog/');
+    await mark(page);
+    await film(page);
+    await ctx.setOffline(true);
     await drag(200, 440, 450);
-    await page.waitForTimeout(4500);
-    const gaps = await page.evaluate(() => (window as unknown as { __gaps: number[] }).__gaps);
-    expect(await page.evaluate(() => (window as unknown as { __side: number }).__side), 'without swiping in from the side').toBe(0);
-    expect(gaps[0], 'the fresh page opens held down').toBe(66);
-    expect(gaps[gaps.length - 1], 'and closes up').toBe(0);
-    expect(gaps.every((v, i) => i === 0 || v <= gaps[i - 1] + 0.01), 'in one smooth move').toBe(true);
+    await expect(page.getByText('Could not refresh.')).toBeVisible();
+    await expect.poll(async () => { const f = (await seenFilm(page)).at(-1)!; return f.grey + f.gap; }).toBe(0);
+    expect(await isFresh(page), 'the page is left as it was').toBe(false);
+    await expect(page.getByText('Could not refresh.')).toHaveCount(0, { timeout: 8000 });
+    await ctx.setOffline(false);
+
+    await answerIn(page, 6000);
+    await drag(200, 440, 450);
+    await page.waitForTimeout(800);
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
+    await page.waitForTimeout(2600);
+    expect(new URL(page.url()).pathname).toMatch(/^\/contact/);
+    const f = (await seenFilm(page)).at(-1)!;
+    expect(f.grey + f.gap, 'another page opens in colour, not held down').toBe(0);
+    expect(await greyLeft(page)).toBe(false);
   } finally {
     await browser.close();
   }
@@ -237,6 +336,8 @@ test('with reduced motion the page stays put, and a pull still refreshes', async
       await androidBack(cdp, page);
       await drag(200, 440, 450);
       expect(await refreshed(page), path).toBe(true);
+      expect(await page.locator('[data-pull-grey]').evaluate((el) => getComputedStyle(el).display), 'in colour throughout').toBe('none');
+      expect(await page.locator('[data-pull-drop]').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
     }
   } finally {
     await browser.close();
