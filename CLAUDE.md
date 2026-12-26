@@ -2,6 +2,12 @@
 
 > Last updated: 2026-05-08
 
+> ⚠️ **The QMS came off the site on 2026-12-26** (Stefan's decision). `public/ims/`, `public/qms/`
+> and `public/qms.html` are gone and git-ignored: anything placed there would be published with no
+> sign-in. Never restore them to `public/`. A private copy is in Stefan's Google Drive, and the database
+> rows were kept. Sections below that describe the
+> IMS documents, registers and QMS page are kept as reference for the private copies only.
+
 ## What this project is
 
 **preqal.org** — the public website and tooling platform for Preqal, a quality/safety/compliance consultancy serving poultry, agri-food, and eco-hospitality businesses.
@@ -46,7 +52,6 @@ preqal.org/
 │   ├── admin-dashboard.html   # ⚠️ Standalone HTML — NOT part of the React SPA
 │   ├── client-onboarding.html # Token-based onboarding form
 │   ├── funnel.html
-│   ├── qms.html
 │   ├── employee-onboarding.html
 │   └── 404.html               # GitHub Pages SPA redirect hack
 └── medical-director-scope-tool-(md-st)/  # Separate Vite app (sub-project)
@@ -139,18 +144,6 @@ Dark navy sidebar (240px, `#0f172a`, sticky) + main content area. Rebuilt 2026-0
 | Traffic | `traffic` | `page_views` analytics |
 | CRM Clients | `crm` | Full CRM — add/edit/delete clients |
 | Funnel | `funnel` | `/funnel.html` embedded in iframe |
-| QMS | — | Opens `/qms.html` in new tab |
-
-### Client QMS (dynamic sidebar section)
-
-Below the main nav items, a **CLIENT QMS** section heading appears. For every `crm_clients` row where `qms_active = true`, a "{Company}'s QMS" nav item is injected dynamically by `loadClientQMS()`. Each item shows a `#section-client-{uuid}` with that client's own `qms_documents` (filtered by `client_id`).
-
-**Key JS functions:**
-- `switchSection(section)` — shows/hides main sections + hides all `[id^="section-client-"]`
-- `switchClientSection(id, name)` — shows a client QMS section, hides all main sections
-- `loadClientQMS()` — fetches `crm_clients WHERE qms_active=true`, injects nav + sections
-- `loadClientDocs(clientId)` — renders doc table for a client
-- Called after `loadAll()` in `handleSession()`
 
 ### CRM features
 
@@ -219,7 +212,6 @@ These are NOT React routes — they're served directly by GitHub Pages:
 - `admin-dashboard.html` — internal ops tool
 - `client-onboarding.html` — token-based onboarding form
 - `funnel.html` — funnel page
-- `qms.html` — QMS page
 - `employee-onboarding.html` — employee onboarding
 
 When editing these, remember they embed Supabase JS via CDN and EmailJS via CDN — no bundler involved.
@@ -414,9 +406,9 @@ See `docs/guides/register-live-sync-deploy.md` for the one-time setup (migration
 
 ---
 
-## QMS (`public/qms.html`)
+## QMS page (removed from the site 2026-12-26)
 
-Standalone HTML served at `preqal.org/qms.html`. Rebuilt 2026-05-08 with dark navy sidebar layout matching admin dashboard.
+Was a standalone HTML page at `preqal.org/qms/`. Rebuilt 2026-05-08 with dark navy sidebar layout matching admin dashboard.
 
 ### Sidebar sections (tab-style)
 
@@ -442,7 +434,7 @@ The stat cards (on the Dashboard section) each call `switchTab('X')` to navigate
 ## Key conventions
 
 - **Design:** Neumorphic + glass hybrid. Background `#e0e5ec`. Rubik typeface. Amber accent. See "Preqal Brand Design System" section above.
-- **Standalone HTML pages** (`admin-dashboard.html`, `qms.html`, etc.) use dark navy sidebar layout — NOT the old horizontal tab bar. Both use the same sidebar CSS pattern.
+- **Standalone HTML pages** (`admin-dashboard.html`, etc.) use dark navy sidebar layout — NOT the old horizontal tab bar. 
 - **No server-side rendering** — pure SPA + static HTML files + Supabase backend.
 - **GitHub Pages SPA hack:** `public/404.html` redirects unknown paths to `index.html` via query string; `App.tsx` `GitHubPagesRedirect` component unwraps it.
 - **Canonical domain enforcement** in `App.tsx` — redirects IP addresses and non-canonical subdomains to `https://preqal.org`.

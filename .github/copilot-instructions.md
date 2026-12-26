@@ -27,7 +27,7 @@ do shell script "cd '/Users/stefangravesande/Documents/Projects/Preqal 2027/Apps
 - `contexts/AuthContext.tsx` — Supabase auth context
 
 ## Standalone HTML pages (NOT React routes)
-`public/admin-dashboard.html`, `public/qms.html`, `public/client-onboarding.html`, `public/funnel.html`, `public/employee-onboarding.html`
+`public/admin-dashboard.html`, `public/client-onboarding.html`, `public/funnel.html`, `public/employee-onboarding.html`
 These embed Supabase JS and EmailJS via CDN — no bundler involved. Edit directly.
 
 ## Supabase (project: gndcjmxxgtnoidxgcdnx)
