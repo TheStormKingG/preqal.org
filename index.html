@@ -5,6 +5,9 @@
          handled by the consent-gated loader in src/analytics/ga.ts (GDPR/ePrivacy). -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A page refreshed by a pull opens held down, with its ring turning, until
+         the app closes it up (components/PullToRefresh.tsx). -->
+    <script>try{if(sessionStorage.getItem('preqal-pulled')){sessionStorage.removeItem('preqal-pulled');document.documentElement.classList.add('pulled')}}catch(e){}</script>
     <!-- DNS prefetch for external resources -->
     <link rel="dns-prefetch" href="https://asq.org" />
     <link rel="dns-prefetch" href="https://www.youtube.com" />

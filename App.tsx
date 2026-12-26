@@ -10,6 +10,7 @@ import AnimatedRoutes from './components/AnimatedRoutes';
 import { WhatsAppProvider } from './components/WhatsAppContact';
 import CookieConsent from './components/CookieConsent';
 import ColourRipple from './components/ColourRipple';
+import PullToRefresh from './components/PullToRefresh';
 import ParticleField, { warp } from './components/ParticleField';
 import { initGA, trackPageView, trackLandingView } from './src/analytics/ga';
 import { normalizePath } from './lib/paths';
@@ -191,6 +192,7 @@ const App: React.FC = () => {
         </div>
         <ConditionalBottomNav />
         <CookieConsent />
+        <PullToRefresh />
         {/* The grey-then-colour sweep on every slide and page change. */}
         <ColourRipple />
         </LogoIntroProvider>
