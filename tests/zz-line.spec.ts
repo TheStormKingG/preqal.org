@@ -31,7 +31,7 @@ for (const engine of ['Android', 'Apple']) for (const [size, w, h, dpr] of [['ph
     // The browser's own dots per pixel, not an emulated one: borders are cut to whole dots from the real figure.
     const b = await (engine === 'Android' ? chromium.launch({ args: [`--force-device-scale-factor=${dpr}`, `--window-size=${w},${h}`, '--hide-scrollbars'] }) : webkit.launch());
     try {
-      const ctx = await b.newContext(engine === 'Android' ? { viewport: null, hasTouch: true } : { viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true, isMobile: size.startsWith('phone') });
+      const ctx = await b.newContext(engine === 'Android' ? { viewport: null, deviceScaleFactor: undefined, hasTouch: true } : { viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true, isMobile: size.startsWith('phone') });
       const page = await ctx.newPage();
       await page.addInitScript(() => { localStorage.setItem('preqal-analytics-consent', 'denied'); });
       await page.route((u) => u.origin === B, async (route) => { if (route.request().resourceType() === 'fetch' && route.request().url().endsWith('/')) await new Promise((r) => setTimeout(r, 11000)); await route.fallback().catch(() => {}); });

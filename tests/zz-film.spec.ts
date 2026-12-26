@@ -16,7 +16,7 @@ for (const which of ['old', 'new'] as const) test(`film ${which}`, async () => {
   test.setTimeout(900_000);
   const dir = `zz-frames-${which}`;
   const browser = await chromium.launch({ args: ['--force-device-scale-factor=3', '--window-size=390,844', '--hide-scrollbars'] });
-  const ctx = await browser.newContext({ viewport: null, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: null, deviceScaleFactor: undefined, hasTouch: true });
   /* Framer finds no animate() on Element and falls back to the film's clock; the colour line's own stays, and is stepped below. */
   await ctx.addInitScript(() => { try { localStorage.setItem('preqal-analytics-consent', 'denied'); const e = Element.prototype as unknown as { animate?: unknown }; (HTMLElement.prototype as unknown as { animate?: unknown }).animate = e.animate; delete e.animate; } catch { /* none */ } });
   const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
