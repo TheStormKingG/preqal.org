@@ -71,7 +71,7 @@ const appleDrag = (page: Page, x: number): Drag => (from, to, ms, lift = true) =
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
-    test.only(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
+    test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -136,7 +136,7 @@ const appleTouch = (page: Page, x: number): Drag => (from, to, ms) =>
   });
 
 for (const engine of ['Android', 'Apple'] as const) {
-  test.only(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
+  test(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
     test.setTimeout(240_000);
     const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
@@ -167,7 +167,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   });
 }
 
-test.only('the pull: the drop lets go exactly where letting go refreshes, and the page opens held, then closes', async () => {
+test('the pull: the drop lets go exactly where letting go refreshes, and the page opens held, then closes', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
@@ -216,7 +216,7 @@ test.only('the pull: the drop lets go exactly where letting go refreshes, and th
   }
 });
 
-test.only('with reduced motion the page stays put, and a pull still refreshes', async () => {
+test('with reduced motion the page stays put, and a pull still refreshes', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'], reducedMotion: 'reduce' });
@@ -244,7 +244,7 @@ test.only('with reduced motion the page stays put, and a pull still refreshes', 
 });
 
 for (const size of [{ n: 'computer', width: 1440, height: 813 }, { n: 'phone', width: 390, height: 844 }]) {
-  test.only(`live fonts, glow and grey ${size.n}`, async ({ page }) => {
+  test(`live fonts, glow and grey ${size.n}`, async ({ page }) => {
     test.setTimeout(150_000);
     await page.setViewportSize(size);
     for (const path of ['/', '/resources/', '/contact/', '/blog/', '/blog/how-the-iso-9001-audit-fee-is-set/', '/services/systems-builder/', '/guides/', '/business-growth-assessment/', '/ace/', '/privacy-policy/']) {
@@ -276,7 +276,7 @@ for (const size of [{ n: 'computer', width: 1440, height: 813 }, { n: 'phone', w
 }
 
 
-test.only('live pull picture', async () => {
+test('live pull picture', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -288,5 +288,25 @@ test.only('live pull picture', async () => {
       for (let i = 0, n = 0; i < s.length; i += 6000, n++) process.stdout.write(`@@pull-${id}.jpg@@${String(n).padStart(5, '0')}@@${s.slice(i, i + 6000)}\n`);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(2500);
     }
+  } finally { await browser.close(); }
+});
+
+for (const [name, path] of [['assess', '/business-growth-assessment/'], ['privacy', '/privacy-policy/']]) test.only(`trace ${name}`, async () => {
+  test.setTimeout(90_000);
+  const browser = await webkit.launch();
+  try {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => process.stdout.write(`@@trace@@${name} error ${e.message.slice(0, 300)}\n`));
+    page.on('console', (m) => { if (m.type() === 'error') process.stdout.write(`@@trace@@${name} console ${m.text().slice(0, 200)}\n`); });
+    page.on('framenavigated', (f) => { if (f === page.mainFrame()) process.stdout.write(`@@trace@@${name} nav ${f.url()} ${Date.now() % 1e6}\n`); });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __t: unknown[]; __n: number }; w.__t = []; w.__n = 0; let last = '';
+      const look = () => { const m = document.getElementById('main'); const v = document.querySelector('.page-transition'); const k = [m?.style.translate, document.documentElement.className, v?.children.length, v?.className, document.visibilityState].join('|'); if (k !== last) { w.__t.push([Math.round(performance.now()), k]); last = k; } };
+      setInterval(look, 20); const r = () => { w.__n++; requestAnimationFrame(r); }; requestAnimationFrame(r);
+    });
+    await open(page, path);
+    await appleTouch(page, 200)(200, 440, 450);
+    for (const s of [1500, 2500, 3000, 4000]) { await page.waitForTimeout(s); const r = await page.evaluate(() => { const w = window as unknown as { __t: unknown[][]; __n: number }; return { now: Math.round(performance.now()), frames: w.__n, t: w.__t.slice(0, 6).concat(w.__t.slice(-4)) }; }); process.stdout.write(`@@trace@@${name} ${JSON.stringify(r)}\n`); }
   } finally { await browser.close(); }
 });
