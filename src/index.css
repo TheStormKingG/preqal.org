@@ -350,6 +350,8 @@ main:focus-visible { outline: none; box-shadow: none; }
 @keyframes pull-hide { to { visibility: hidden; } }
 .pulled #main { translate: 0 66px; animation: pull-close 0.4s ease-out 4s forwards; }
 .pulled [data-pull-drop] { visibility: visible !important; animation: pull-hide 0s 4s forwards; }
+/* Shortened, not removed: taking this off again must not replay the swipe. */
+.pulled .page-transition, .pull-arrived .page-transition { animation-duration: 0.01ms !important; }
 .pulled .pull-mark, .pulled .pull-ring { opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) { .pull-ring { animation: none; } }
 

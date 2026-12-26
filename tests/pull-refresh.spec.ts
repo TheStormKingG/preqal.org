@@ -194,11 +194,14 @@ test('the pull: the drop lets go exactly where letting go refreshes, and the pag
     expect(at.mark, 'now the mark').toBe(1);
     await androidBack(cdp, page);
     await page.addInitScript(() => {
-      const w = window as unknown as { __gaps: number[] };
+      const w = window as unknown as { __gaps: number[]; __side: number };
       w.__gaps = [];
+      w.__side = 0;
       const look = () => {
         const main = document.getElementById('main');
         if (main) w.__gaps.push(parseFloat(getComputedStyle(main).translate.split(' ')[1] ?? '0'));
+        const view = document.querySelector('.page-transition');
+        if (view) w.__side = Math.max(w.__side, Math.abs(view.getBoundingClientRect().left));
         requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
@@ -206,6 +209,7 @@ test('the pull: the drop lets go exactly where letting go refreshes, and the pag
     await drag(200, 440, 450);
     await page.waitForTimeout(4500);
     const gaps = await page.evaluate(() => (window as unknown as { __gaps: number[] }).__gaps);
+    expect(await page.evaluate(() => (window as unknown as { __side: number }).__side), 'without swiping in from the side').toBe(0);
     expect(gaps[0], 'the fresh page opens held down').toBe(66);
     expect(gaps[gaps.length - 1], 'and closes up').toBe(0);
     expect(gaps.every((v, i) => i === 0 || v <= gaps[i - 1] + 0.01), 'in one smooth move').toBe(true);

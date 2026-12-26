@@ -122,6 +122,14 @@ const PullToRefresh: React.FC = () => {
   const mark = useRef<SVGGElement>(null);
   const ring = useRef<SVGCircleElement>(null);
 
+  /* A refreshed page is the same page, so it does not swipe in from the side
+     the way a newly opened one does. */
+  const openedAt = useRef(pathname);
+  useLayoutEffect(() => {
+    if (arriving) document.documentElement.classList.add('pull-arrived');
+    if (pathname !== openedAt.current) document.documentElement.classList.remove('pull-arrived');
+  }, [pathname]);
+
   /* Drawing. Every frame is worked out from the three values above, so a pull
      can stop, turn back or be let go of anywhere without a jump. */
   useLayoutEffect(() => {
