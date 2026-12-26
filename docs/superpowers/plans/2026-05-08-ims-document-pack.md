@@ -375,7 +375,7 @@ async function generateREG04() {
     'ISO 9001:2015 §7.1.2 | All current human and agentic workers', 9);
   headerRow(ws1, ['Emp ID','Name','Type','Role','Email','Phone','Start Date','Status','Qualifications'], [10,25,18,25,30,18,14,12,35]);
   [
-    ['EMP-01','Dr. Stefan Gravesande','Human Employee','Managing Director / Lead Consultant','stefan.gravesande@preqal.org','+1 868 xxx xxxx','2024-01-01','Active','PhD, ISO 9001 Lead Auditor, ISO 45001 Lead Auditor'],
+    ['EMP-01','Dr. Stefan Gravesande','Human Employee','Managing Director / Lead Consultant','stefan.gravesande@preqal.org','+1 868 xxx xxxx','2024-01-01','Active','ISO 45001 Lead Auditor'],
     ['AGT-01','Lead Capture Agent','Agentic Employee','Automated lead classification and routing','N/A','N/A','2026-05-07','Active','Claude AI (Anthropic) — SOP-02 authorised'],
     ['AGT-02','Quote Generation Agent','Agentic Employee','Proposal drafting and tier classification','N/A','N/A','2026-05-07','Active','Claude AI (Anthropic) — SOP-03 authorised'],
     ['AGT-03','Onboarding Agent','Agentic Employee','Client onboarding document prep','N/A','N/A','2026-05-07','Active','Claude AI (Anthropic) — SOP-05 authorised'],
@@ -391,7 +391,6 @@ async function generateREG04() {
     'ISO 9001:2015 §7.2 | Competence and training records', 7);
   headerRow(ws2, ['Log ID','Employee ID','Training Title','Provider','Date Completed','Expiry Date','Certificate Ref'], [10,12,40,25,16,16,20]);
   [
-    ['TRN-001','EMP-01','ISO 9001:2015 Lead Auditor','IRCA-accredited body','[DATE]','[DATE+3Y]','[CERT REF]'],
     ['TRN-002','EMP-01','ISO 45001:2018 Lead Auditor','IRCA-accredited body','[DATE]','[DATE+3Y]','[CERT REF]'],
     ['TRN-003','EMP-01','ISO 22000 FSMS Awareness','[Provider]','[DATE]','N/A','[CERT REF]'],
   ].forEach((r,i) => dataRow(ws2, r, i % 2 === 1));
