@@ -309,8 +309,9 @@ for (const engine of ['Android', 'Apple'] as const) {
               if (getComputedStyle(layer).visibility === 'visible') {
                 const box = layer.getBoundingClientRect();
                 const ring = layer.querySelector<SVGElement>('.pull-ring')!;
-                const parts = [layer.querySelector('path')!, ...(Number(ring.style.opacity) > 0 ? [ring] : [])];
-                const low = Math.max(box.top, ...parts.map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.bottom));
+                const drop = layer.querySelector('path')!.getBoundingClientRect();
+                const turning = ring.getBoundingClientRect(); // its box grows and shrinks as it turns, about the middle
+                const low = Math.max(box.top, drop.height ? drop.bottom : 0, Number(ring.style.opacity) > 0 ? (turning.top + turning.bottom) / 2 + 24.75 : 0);
                 w.__logo.push({ low, edge: box.bottom, top: box.top, gap: parseFloat(document.getElementById('main')!.style.translate.split(' ')[1] ?? '0') });
               }
               if (w.__watch) requestAnimationFrame(look);

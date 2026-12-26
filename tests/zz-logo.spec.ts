@@ -6,7 +6,7 @@ const L = 'http://localhost:3000';
 const say = (s: string) => process.stdout.write(`${s}\n`);
 const out = (name: string, b: Buffer) => { const s = b.toString('base64'); for (let i = 0, n = 0; i < s.length; i += 6000, n++) say(`@@${name}@@${String(n).padStart(5, '0')}@@${s.slice(i, i + 6000)}`); };
 const FPS = 60;
-for (const [which, engine, B] of [['after', 'Android', L], ['before', 'Android', 'https://preqal.org'], ['after', 'Apple', L]] as const) test(`logo film ${which} ${engine}`, async () => {
+for (const [which, engine, B] of [['after', 'Apple', L], ['before', 'Android', 'https://preqal.org'], ['after', 'Android', L]] as const) test(`logo film ${which} ${engine}`, async () => {
   test.setTimeout(1_200_000);
   const dir = `zz-logo-${which}-${engine}`; fs.mkdirSync(dir, { recursive: true });
   const b = await (engine === 'Android' ? chromium.launch({ args: ['--force-device-scale-factor=3', '--window-size=428,757', '--hide-scrollbars'] }) : webkit.launch());
@@ -43,6 +43,8 @@ for (const [which, engine, B] of [['after', 'Android', L], ['before', 'Android',
     for (let i = 0; i < 40 && !(await page.evaluate(() => !!document.querySelector('#main .page-transition > *')).catch(() => false)); i++) await page.waitForTimeout(100);
     for (let i = 0; i < 6; i++) { await page.clock.runFor(700); await steer(1e7 + i * 700); await page.waitForTimeout(150); }
     await page.evaluate(() => document.getAnimations().forEach((a) => { delete (a as Animation & { z?: number }).z; if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); }));
+    // The deck lets the first touch of a page on a stopped clock go by.
+    if (path === '/') { await touch(kind, 'start', 260); await touch(kind, 'move', 300); await page.clock.runFor(200); await touch(kind, 'move', 262); await touch(kind, 'end', 262); await page.clock.runFor(2500); }
     say(`@@note@@${which}-${engine}-${id} starts ${f}`);
     await frame(6);
     for (const far of [105, 205]) {
