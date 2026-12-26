@@ -343,17 +343,16 @@ main:focus-visible { outline: none; box-shadow: none; }
 
 /* ── Pull down to refresh (components/PullToRefresh.tsx) ── */
 @keyframes pull-spin { to { transform: rotate(360deg); } }
-.pull-ring { animation: pull-spin 0.8s linear infinite; }
+.pull-turning, .pulled .pull-ring { animation: pull-spin 0.8s linear infinite; }
 /* The fresh page, before the app has loaded: held open, ring turning. If the
    app never comes, the page closes up by itself. */
 @keyframes pull-close { to { translate: 0 0; } }
 @keyframes pull-hide { to { visibility: hidden; } }
 .pulled #main { translate: 0 66px; animation: pull-close 0.4s ease-out 4s forwards; }
 .pulled [data-pull-drop] { visibility: visible !important; animation: pull-hide 0s 4s forwards; }
-/* Shortened, not removed: taking this off again must not replay the swipe. */
-.pulled .page-transition, .pull-arrived .page-transition { animation-duration: 0.01ms !important; }
+/* Already over, not removed: taking this off again must not replay the swipe. */
+.pulled .page-transition, .pull-arrived .page-transition { animation-delay: -1s !important; }
 .pulled .pull-mark, .pulled .pull-ring { opacity: 1 !important; }
-@media (prefers-reduced-motion: reduce) { .pull-ring { animation: none; } }
 
 /* ── Home slide deck — shrink slide content on tight viewports so nothing is
       ever cut off (each slide owns exactly one screen). Below lg the slides

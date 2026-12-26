@@ -149,8 +149,7 @@ for (const engine of ['Android', 'Apple'] as const) {
         await open(page, path);
         await mark(page);
         await drag(200, 270, 300);
-        await page.waitForTimeout(500);
-        expect(await page.evaluate(() => document.getElementById('main')!.style.translate), `${path} springs back`).toBe('');
+        await expect.poll(() => page.evaluate(() => document.getElementById('main')!.style.translate), { message: `${path} springs back` }).toBe('');
         await page.evaluate(() => window.scrollTo(0, 300));
         await page.waitForTimeout(150);
         await drag(200, 440, 400);
@@ -160,8 +159,7 @@ for (const engine of ['Android', 'Apple'] as const) {
         await drag(200, 440, 450);
         expect(await refreshed(page), `${path} from the top refreshes`).toBe(true);
         expect(new URL(page.url()).pathname).toBe(path);
-        await page.waitForTimeout(1500);
-        expect(await page.evaluate(() => document.getElementById('main')!.style.translate), `${path} closes up again`).toBe('');
+        await expect.poll(() => page.evaluate(() => document.getElementById('main')!.style.translate), { message: `${path} closes up again`, timeout: 2500 }).toBe('');
       }
     } finally {
       await browser.close();

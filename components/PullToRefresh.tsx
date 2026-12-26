@@ -186,6 +186,7 @@ const PullToRefresh: React.FC = () => {
       mark.current.setAttribute('transform', `translate(${CX} ${n(y)}) scale(${n((r / R) * mix(0.55, 1, shown))})`);
       mark.current.style.opacity = n(clamp(shown * 3));
       ring.current.style.opacity = n(clamp(l * 2));
+      ring.current.classList.toggle('pull-turning', on && l > 0); // an unseen ring must not keep the phone busy
       ring.current.setAttribute('stroke-dasharray', `${n(RING_LENGTH * 0.72 * clamp(l))} ${n(RING_LENGTH)}`);
       ring.current.parentElement!.setAttribute('transform', `translate(${CX} ${n(y)})`);
     };
