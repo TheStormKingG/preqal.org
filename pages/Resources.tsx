@@ -82,10 +82,19 @@ const TEMPLATES: TemplateDoc[] = [
 const Hero: React.FC = () => (
   <>
   {/* ── HERO ── */}
-  <section className="pt-20 pb-14 relative overflow-hidden">
+  {/* Not overflow-hidden: the section is narrower than the slide, so clipping
+      the glow to it cut the glow into a faint square. The slide clips at the
+      screen's edge instead, and the gradient fades out before its own box ends. */}
+  <section className="pt-20 pb-14 relative">
     <div
+      aria-hidden="true"
+      data-hero-glow
       className="absolute top-0 right-0 w-[500px] h-[500px] pointer-events-none"
-      style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.07) 0%, transparent 70%)', transform: 'translate(25%, -30%)' }}
+      style={{
+        background:
+          'radial-gradient(circle closest-side, rgba(245,158,11,0.07) 0%, rgba(245,158,11,0.045) 40%, rgba(245,158,11,0.015) 72%, transparent 98%)',
+        transform: 'translate(25%, -30%)',
+      }}
     />
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
       <motion.p

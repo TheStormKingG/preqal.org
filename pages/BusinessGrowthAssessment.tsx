@@ -455,7 +455,7 @@ const BusinessGrowthAssessment: React.FC = () => {
               Preqal Investment Assessment
             </p>
             <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-5 leading-tight">
-              Business Growth
+              Business Growth{' '}
               <br className="hidden sm:block" />
               <span className="text-amber-700">Investment Assessment</span>
             </h1>

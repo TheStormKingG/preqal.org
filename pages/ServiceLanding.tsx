@@ -902,7 +902,7 @@ const ServiceLanding: React.FC = () => {
                 </Link>
               </div>
               <div
-                className="rounded-3xl p-10 text-center"
+                className="rounded-3xl p-6 sm:p-10 text-center"
                 style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 60%, #b45309 100%)', boxShadow: '10px 10px 28px rgba(180,83,9,0.3)' }}
               >
                 <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">One message starts everything.</h2>
@@ -912,7 +912,7 @@ const ServiceLanding: React.FC = () => {
                   onClick={() => trackWhatsAppClick(page.waKey, 'service_cta_band')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-amber-700 text-base"
+                  className="inline-flex items-center gap-2 px-5 sm:px-8 py-4 rounded-xl font-bold text-amber-700 text-base"
                   style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '4px 4px 14px rgba(0,0,0,0.12)' }}
                 >
                   <WhatsAppIcon className="h-5 w-5 text-[#25D366]" /> {page.cta}
