@@ -299,7 +299,7 @@ const PullToRefresh: React.FC = () => {
       load.set(1);
       const since = performance.now();
       const settle = () => {
-        if (!document.querySelector('#main h1') && performance.now() - since < PAGE_WAIT_MS) {
+        if (!document.querySelector('#main .page-transition > *') && performance.now() - since < PAGE_WAIT_MS) {
           timer = window.setTimeout(settle, 60);
           return;
         }

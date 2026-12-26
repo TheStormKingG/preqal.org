@@ -389,6 +389,7 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
     };
 
     const onUp = () => {
+      if (pullingRef.current) consumedRef.current = false; // a pull is not a slide move: no rest needed after it
       endPull(true);
       onCancel();
     };
