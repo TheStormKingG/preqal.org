@@ -20,11 +20,5 @@ node "$SCRIPT_DIR/sync-registers-local.cjs" || echo "[run-sync.sh] Register sync
 node "$SCRIPT_DIR/pull-web-edits.cjs" --apply 2>&1 | tee /tmp/pull-web-edits.log \
   || echo "[run-sync.sh] Web edits sync failed at $(date)" >&2
 
-# If any DOCX files were patched, commit and push them
-if grep -q "PATCHED" /tmp/pull-web-edits.log 2>/dev/null; then
-  cd "$REPO_ROOT"
-  git add public/ims/
-  git commit -m "sync: apply browser edits to IMS DOCX files [auto]" \
-    && git push origin master --no-verify \
-    || echo "[run-sync.sh] Git push failed at $(date)" >&2
-fi
+# This script used to commit and push public/ims/ to master, which published the
+# files. The QMS came off the site 2026-12-26, so nothing is pushed any more.

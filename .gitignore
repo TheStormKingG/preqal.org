@@ -36,6 +36,13 @@ public/e-courses/
 # Internal business documents — never commit
 Preqal Website/
 
+# The QMS came off the site 2026-12-26. Anything in these folders would be
+# published, with no sign-in. Scripts on the Mac still write to public/ims, so
+# these guards stop a generated or synced copy from ever being committed again.
+public/ims/
+public/qms/
+public/qms.html
+
 # Local secrets — never commit
 .env.secrets
 ~$*

@@ -22,7 +22,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin-dashboard.html
-Disallow: /qms/
 Disallow: /client-onboarding.html
 Disallow: /employee-onboarding.html
 Disallow: /funnel-2fc78e702e2e.html
