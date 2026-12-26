@@ -374,6 +374,7 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
       }
       if (direction < 0 && canPullRef.current) {
         pullingRef.current = true;
+        pull.stop(); // still springing back from the last one, perhaps
         pull.set(travel / PULL_DISTANCE);
         return;
       }
@@ -381,6 +382,10 @@ const SlideDeck: React.FC<{ slides: DeckSlide[]; overlay?: React.ReactNode; unde
     };
 
     const onCancel = () => {
+      /* A reader swiping back up the slides keeps swiping for a beat after the
+         first one arrives. The rest period starts over with every such swipe,
+         so only a pause, then a pull, refreshes. */
+      if (consumedRef.current && !pullingRef.current) restedAtRef.current = performance.now();
       endPull();
       touchYRef.current = null;
       scrollerRef.current = null;
