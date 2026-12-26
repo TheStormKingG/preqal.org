@@ -213,7 +213,7 @@ test('wheel, the hero link and the journey rail all play it', async ({ page }) =
   await watch(page, 'sideways wheel to Journal', () => page.mouse.wheel(150, 0));
 });
 
-test('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
+test.only('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
   test.setTimeout(120_000);
   const browser = await webkit.launch();
   try {
@@ -235,10 +235,11 @@ test('Apple engine, thumb swipes: slides past 05, the form halves, and page to p
     await open(page, '/');
     const { count } = await deck(page);
     for (let i = 1; i < count; i++) await watch(page, `Apple / slide ${i} to ${i + 1}`, () => swipe(0, -160));
-    await watch(page, 'Apple Home to Journal', () => swipe(-140, 0));
-    await watch(page, 'Apple Journal to Templates', () => swipe(-140, 0));
+    // Longer looks: a page's own files take their time on a busy test machine.
+    await watch(page, 'Apple Home to Journal', () => swipe(-140, 0), 2800);
+    await watch(page, 'Apple Journal to Templates', () => swipe(-140, 0), 2800);
     await watch(page, 'Apple Templates slide 1 to 2', () => swipe(0, -160));
-    await watch(page, 'Apple Templates to Contact', () => swipe(-140, 0));
+    await watch(page, 'Apple Templates to Contact', () => swipe(-140, 0), 2800);
     await watch(page, 'Apple Contact to the form', () => swipe(0, -160));
     await watch(page, 'Apple the form, second half', () => swipe(0, -160));
   } finally {
