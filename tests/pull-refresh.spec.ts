@@ -237,9 +237,9 @@ test('the pull: the drop lets go exactly where letting go refreshes, and the gre
   }
 });
 
-for (const engine of ['Apple'] as const) { for (const rep of [1, 2, 3, 4, 5])
+for (const engine of ['Android', 'Apple'] as const) {
   for (const [speed, ms] of [['at once', 0], ['after 3 seconds', 3000]] as const) {
-    (ms === 0 || rep < 3 ? test.only : test.skip)(`${rep} ${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
+    test(`${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -259,7 +259,6 @@ for (const engine of ['Apple'] as const) { for (const rep of [1, 2, 3, 4, 5])
           const first = shots.findIndex((f) => f.line > 0);
           const last = shots.length - 1 - [...shots].reverse().findIndex((f) => f.line > 0);
           const run = shots.slice(first, last + 1);
-          console.log(`@@tail@@${rep} ${path} ${JSON.stringify(shots.slice(Math.max(0, last - 5), last + 8).map((f) => [Math.round(f.t), f.grey, +f.line.toFixed(3), Math.round(f.gap)]))}`);
           expect(run.every((f, i) => i === 0 || f.line >= run[i - 1].line - 0.001), `${path} the line only ever goes down`).toBe(true);
           expect(run.every((f) => f.grey === 1), `${path} fully grey below it all the way`).toBe(true);
           expect(shots.slice(last + 1).every((f) => f.grey === 0), `${path} and no grey after it`).toBe(true);

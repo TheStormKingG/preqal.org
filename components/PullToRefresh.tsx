@@ -274,8 +274,12 @@ const PullToRefresh: React.FC = () => {
       halt();
       if (still) gap.set(0);
       else running = [animate(gap, 0, { duration: 0.42, ease: [0.22, 1, 0.36, 1] })];
-      await Promise.all([sweep.current?.[how](), pause(still ? 0 : 430)]);
+      // A slow phone can still be closing the gap when the line has landed.
+      const closed = still ? undefined : Promise.race([running[0], pause(1500)]);
+      await Promise.all([sweep.current?.[how](), closed]);
       if (!alive || callOff.current) return;
+      halt();
+      gap.set(0); // before `refreshing` ends: from there on the gap makes the grey
       refreshing = false;
       free.set(0);
       load.set(0);
