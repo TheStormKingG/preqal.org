@@ -912,7 +912,7 @@ const ServiceLanding: React.FC = () => {
                   onClick={() => trackWhatsAppClick(page.waKey, 'service_cta_band')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-amber-700 text-base"
+                  className="inline-flex items-center gap-2 px-5 sm:px-8 py-4 rounded-xl font-bold text-amber-700 text-base"
                   style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '4px 4px 14px rgba(0,0,0,0.12)' }}
                 >
                   <WhatsAppIcon className="h-5 w-5 text-[#25D366]" /> {page.cta}

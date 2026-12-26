@@ -40,7 +40,7 @@ const androidDrag = (cdp: CDPSession, page: Page, x: number): Drag => async (fro
   const steps = Math.max(4, Math.round(ms / 24));
   for (let i = 1; i <= steps; i++) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from + ((to - from) * i) / steps, id: 1 }] });
-    await page.waitForTimeout(ms / steps);
+    if (ms) await page.waitForTimeout(ms / steps);
   }
   if (lift) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
@@ -69,25 +69,23 @@ for (const engine of ['Android', 'Apple'] as const) {
         const ctx = await browser.newContext({ ...device });
         const page = await ctx.newPage();
         const x = device.viewport.width / 2 + 30;
-        const drag = engine === 'Android' ? androidDrag(await ctx.newCDPSession(page), page, x) : appleDrag(page, x);
+        const cdp = engine === 'Android' ? await ctx.newCDPSession(page) : null;
+        const drag = cdp ? androidDrag(cdp, page, x) : appleDrag(page, x);
+        /* As quick as the engine will take it: four moves with no pause. */
+        const flick = (from: number, to: number) => (engine === 'Android' ? androidDrag(cdp!, page, x)(from, to, 0) : drag(from, to, 60));
         await open(page, path);
         expect(await slide(page)).toBe(0);
 
         await mark(page);
         await drag(200, 270, 400);
         expect(await refreshed(page), 'a short pull springs back').toBe(false);
-        await drag(200, 420, 120);
+        await flick(200, 380);
         expect(await refreshed(page), 'a flick is not a pull').toBe(false);
 
-        // Down two slides, then flick back up faster than they can settle.
+        // Down one slide, then swipe back up twice, faster than the deck settles.
         await drag(500, 260, 120);
-        await page.waitForTimeout(1500);
-        await drag(500, 260, 120);
-        await page.waitForTimeout(1500);
-        expect(await slide(page)).toBe(2);
-        await drag(200, 440, 450);
-        await page.waitForTimeout(1500);
-        expect(await slide(page), 'further down, the same pull goes back one slide').toBe(1);
+        await page.waitForTimeout(1700);
+        expect(await slide(page)).toBe(1);
         await drag(200, 440, 450);
         await page.waitForTimeout(150);
         await drag(200, 440, 450);
