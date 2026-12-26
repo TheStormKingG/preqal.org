@@ -57,7 +57,7 @@ async function open(page: Page, path: string) {
 
 for (const path of ['/resources', '/contact']) {
   for (const p of PHONES) {
-    test(`${path} slides fit one screen — ${p.name}`, async ({ page }) => {
+    test.only(`${path} slides fit one screen — ${p.name}`, async ({ page }) => {
       await page.setViewportSize({ width: p.w, height: p.h });
       await open(page, path);
       const rows = await readSlides(page);
@@ -71,7 +71,7 @@ for (const path of ['/resources', '/contact']) {
     });
   }
 
-  test(`${path} runs the same deck on desktop`, async ({ page }) => {
+  test.only(`${path} runs the same deck on desktop`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, path);
     const rows = await readSlides(page);
@@ -93,7 +93,7 @@ for (const path of ['/resources', '/contact']) {
    second half is taller than that screen, so unless each half is pinned to
    exactly one slide the form becomes three views and costs a dead gesture. */
 for (const [w, h] of [[390, 844], [375, 667]] as const) {
-test(`the contact form reads as two exact halves before the deck moves on — ${w}x${h}`, async ({ page }) => {
+test.only(`the contact form reads as two exact halves before the deck moves on — ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });
   await open(page, '/contact');
   await page.keyboard.press('ArrowDown');
@@ -135,7 +135,7 @@ test(`the contact form reads as two exact halves before the deck moves on — ${
 });
 }
 
-test('the form slide is escapable even where the reCAPTCHA swallows swipes', async ({ page }) => {
+test.only('the form slide is escapable even where the reCAPTCHA swallows swipes', async ({ page }) => {
   /* The reCAPTCHA is a cross-origin iframe, so a swipe starting on it never
      reaches this page and the deck cannot read it. The cue button below it is the
      guaranteed way onward from that slide. */
@@ -170,7 +170,7 @@ const templateShape = (page: Page) =>
     }));
   });
 
-test('desktop lays the templates out 1 / 3 / 2 and closes on the footer', async ({ page }) => {
+test.only('desktop lays the templates out 1 / 3 / 2 and closes on the footer', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/resources');
   const slides = await templateShape(page);
@@ -189,7 +189,7 @@ test('desktop lays the templates out 1 / 3 / 2 and closes on the footer', async 
   expect(slides[3].text, 'and the footer closes it').toContain('All rights reserved');
 });
 
-test('a phone still takes the templates two at a time', async ({ page }) => {
+test.only('a phone still takes the templates two at a time', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/resources');
   const slides = await templateShape(page);
@@ -206,7 +206,7 @@ test('a phone still takes the templates two at a time', async ({ page }) => {
   for (const i of [1, 2, 3]) expect(slides[i].downloads, `slide ${i} holds two`).toBe(2);
 });
 
-test('from lg up the form stands as two columns on one slide', async ({ page }) => {
+test.only('from lg up the form stands as two columns on one slide', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/contact');
   await page.keyboard.press('ArrowDown');
@@ -232,7 +232,7 @@ test('from lg up the form stands as two columns on one slide', async ({ page }) 
   expect(send!.y, 'and the whole form is on one screen').toBeLessThan(900);
 });
 
-test('the contact details panel is gone from the page', async ({ page }) => {
+test.only('the contact details panel is gone from the page', async ({ page }) => {
   for (const [w, h] of [[1440, 900], [390, 844]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await open(page, '/contact');

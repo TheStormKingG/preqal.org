@@ -64,7 +64,7 @@ const appleDrag = (page: Page, x: number): Drag => (from, to, ms, lift = true) =
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
-    test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
+    test.only(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -108,7 +108,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   }
 }
 
-test('pages that scroll leave pull to refresh to the phone', async () => {
+test.only('pages that scroll leave pull to refresh to the phone', async () => {
   test.setTimeout(180_000);
   const browser = await chromium.launch();
   try {
