@@ -15,13 +15,15 @@ const dot = (page: Page, y: number | null) => page.evaluate((v) => {
 test.only('film', async ({ browser }) => {
   test.setTimeout(420_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  await ctx.addInitScript(() => { try { localStorage.setItem('preqal-analytics-consent', 'denied'); } catch { /* none */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('preqal-analytics-consent', 'denied'); delete (Element.prototype as unknown as { animate?: unknown }).animate; } catch { /* none */ } });
   const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
   fs.mkdirSync('zz-frames', { recursive: true });
   let f = 0;
+  /* Everything CSS runs by itself is stepped by hand too, on the film's clock. */
+  const steer = (t: number) => page.evaluate((now) => document.getAnimations().forEach((a) => { const b = a as Animation & { z?: number }; if (b.z === undefined) { b.z = now; b.pause(); } b.currentTime = now - b.z; }), t).catch(() => {});
   const frame = async (n = 1) => { for (let i = 0; i < n; i++) {
     await page.clock.runFor(1000 / FPS);
-    await page.evaluate((t) => document.getAnimations().forEach((a) => { if ((a as CSSAnimation).animationName === 'pull-spin') { a.pause(); a.currentTime = t; } }), (f * 1000) / FPS).catch(() => {});
+await steer((f * 1000) / FPS);
     const path = `zz-frames/${String(f).padStart(5, '0')}.jpg`; for (let k = 0; ; k++) try { await page.screenshot({ path, type: 'jpeg', quality: 95 }); break; } catch (e) { if (k > 3) throw e; await page.waitForTimeout(100); }
     f++;
   } };
@@ -33,7 +35,8 @@ test.only('film', async ({ browser }) => {
     const id = path === '/' ? 'home' : 'journal';
     await page.goto(B + path, { waitUntil: 'networkidle' });
     const ready = async () => { for (let i = 0; i < 40 && !(await page.evaluate(() => !!document.querySelector('#main .page-transition > *')).catch(() => false)); i++) await page.waitForTimeout(100); };
-    await ready(); for (let i = 0; i < 6; i++) { await page.clock.runFor(700); await page.waitForTimeout(200); }
+    await ready(); for (let i = 0; i < 6; i++) { await page.clock.runFor(700); await steer(1e7 + i * 700); await page.waitForTimeout(150); }
+    await page.evaluate(() => document.getAnimations().forEach((a) => { delete (a as Animation & { z?: number }).z; if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); }));
     await frame(14);
     if (path === '/') {
       await touch(cdp, 'touchStart', 260); await dot(page, 260); await move(260, 385, 0.9); still('home-1-short.jpg'); await frame(4); await touch(cdp, 'touchEnd', 0); await dot(page, null); await frame(24);
@@ -48,11 +51,11 @@ test.only('film', async ({ browser }) => {
     say(`@@note@@${id} reloaded=${reloaded} at frame ${f}`);
     await frame(6); still(`${id}-8-fresh.jpg`); await frame(26); still(`${id}-9-closed.jpg`); await frame(14);
   }
-  const ff = execSync('ls -d ~/.cache/ms-playwright/ffmpeg-*/ffmpeg-linux', { shell: '/bin/bash' }).toString().trim().split('\n')[0];
-  execSync(`cat zz-frames/*.jpg | ${ff} -loglevel error -f image2pipe -c:v mjpeg -r ${FPS} -i pipe:0 -c:v vp8 -qmin 0 -qmax 24 -crf 6 -b:v 6M -threads 2 -y zz.webm`, { shell: '/bin/bash' });
-  out('film.webm', fs.readFileSync('zz.webm'));
+  execSync('sudo apt-get install -y -qq ffmpeg', { stdio: 'pipe' });
+  execSync(`ffmpeg -loglevel error -framerate ${FPS} -i zz-frames/%05d.jpg -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart -y zz.mp4`, { stdio: 'pipe' });
+  out('film.mp4', fs.readFileSync('zz.mp4'));
 });
-test.only('the built site opens held and closes', async ({ browser }) => {
+test('the built site opens held and closes', async ({ browser }) => {
   test.setTimeout(400_000);
   execSync('npm run build', { stdio: 'pipe', env: { ...process.env, VITE_SUPABASE_URL: 'https://placeholder.supabase.co', VITE_SUPABASE_ANON_KEY: 'placeholder', PUPPETEER_EXECUTABLE_PATH: chromium.executablePath() } });
   const srv = spawn('npx', ['vite', 'preview', '--port', '4600', '--strictPort'], { stdio: 'ignore' });

@@ -71,7 +71,7 @@ const appleDrag = (page: Page, x: number): Drag => (from, to, ms, lift = true) =
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
-    test.only(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
+    test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -136,7 +136,7 @@ const appleTouch = (page: Page, x: number): Drag => (from, to, ms) =>
   });
 
 for (const engine of ['Android', 'Apple'] as const) {
-  test.only(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
+  test(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
     test.setTimeout(240_000);
     const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
@@ -169,7 +169,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   });
 }
 
-test.only('the pull: the drop lets go exactly where letting go refreshes, and the page opens held, then closes', async () => {
+test('the pull: the drop lets go exactly where letting go refreshes, and the page opens held, then closes', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
@@ -214,7 +214,7 @@ test.only('the pull: the drop lets go exactly where letting go refreshes, and th
   }
 });
 
-test.only('with reduced motion the page stays put, and a pull still refreshes', async () => {
+test('with reduced motion the page stays put, and a pull still refreshes', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'], reducedMotion: 'reduce' });
