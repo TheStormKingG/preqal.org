@@ -57,15 +57,16 @@ async function watch(page: Page, what: string, move: () => Promise<unknown>, spa
   await move();
   await page.waitForTimeout(span + 100);
   const log = await page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames);
+  process.stdout.write(`@@fps@@${BASE.slice(-4)} ${what} ${(log.length / (log[log.length - 1].t / 1000)).toFixed(1)}\n`);
   const full = log.findIndex((f) => f.shown && f.amount === 1 && !f.hole);
   const hole = log.findIndex((f, i) => i > full && /transparent/.test(f.hole));
   const back = log.findIndex((f, i) => i > hole && !f.shown);
-  expect(full, `${what}: goes fully grey`).toBeGreaterThan(-1);
-  expect(hole, `${what}: then colour opens`).toBeGreaterThan(full);
-  expect(back, `${what}: and is back everywhere`).toBeGreaterThan(hole);
+  expect.soft(full, `${what}: goes fully grey`).toBeGreaterThan(-1);
+  expect.soft(hole, `${what}: then colour opens`).toBeGreaterThan(full);
+  expect.soft(back, `${what}: and is back everywhere`).toBeGreaterThan(hole);
   expect(log[log.length - 1].shown, `${what}: ends in full colour`).toBe(false);
-  expect(log.slice(back).some((f) => f.shown), `${what}: plays once`).toBe(false);
-  process.stdout.write(`[recolour] ${what}: full grey ${Math.round(log[full].t)}ms, opens ${Math.round(log[hole].t)}ms, colour back ${Math.round(log[back].t)}ms\n`);
+  expect.soft(log.slice(back).some((f) => f.shown), `${what}: plays once`).toBe(false);
+  process.stdout.write(`[recolour] ${what}: full grey ${Math.round(log[full]?.t ?? -1)}ms, opens ${Math.round(log[hole]?.t ?? -1)}ms, colour back ${Math.round(log[back]?.t ?? -1)}ms\n`);
 }
 
 const deck = (page: Page) =>
@@ -215,13 +216,13 @@ test('wheel, the hero link and the journey rail all play it', async ({ page }) =
 
 test.beforeAll(async () => {
   const { execSync, spawn } = await import('node:child_process');
-  execSync('git fetch --depth 1 origin master && git worktree add -f /tmp/live FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/live/node_modules', { stdio: 'inherit' });
+  execSync('test -e /tmp/live/package.json || (git fetch --depth 1 origin master && git worktree add -f /tmp/live FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/live/node_modules)', { stdio: 'inherit' });
   live = spawn('npx', ['vite', '--port', '3100', '--strictPort'], { cwd: '/tmp/live', stdio: 'ignore', env: { ...process.env } });
   await new Promise((r) => setTimeout(r, 8000));
 });
 test.afterAll(() => { live?.kill(); });
 let live: { kill: () => void } | undefined;
-for (const rep of ['live 1', 'new 1', 'live 2', 'new 2', 'live 3', 'new 3']) test.only(`${rep} Apple engine, thumb swipes: slides past 05, the form halves, and page to page`, async () => {
+for (const rep of ['live 1', 'new 1', 'live 2', 'new 2', 'live 3', 'new 3', 'live 4', 'new 4']) test.only(`${rep} Apple engine, thumb swipes: slides past 05, the form halves, and page to page`, async () => {
   BASE = rep.startsWith('live') ? 'http://localhost:3100' : 'http://localhost:3000';
   test.setTimeout(120_000);
   const browser = await webkit.launch();
