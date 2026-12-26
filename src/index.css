@@ -358,7 +358,7 @@ main:focus-visible { outline: none; box-shadow: none; }
   inset: 0;
   z-index: 200;
   pointer-events: none;
-  border-top: 3px solid #F67702;
+  border-top: 0.78px solid #F67702;
   -webkit-backdrop-filter: grayscale(1);
   backdrop-filter: grayscale(1);
   animation: pull-fill 14s cubic-bezier(0.1, 0.5, 0.3, 1) both, pull-hide 0s 8s forwards;

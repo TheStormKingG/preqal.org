@@ -460,7 +460,7 @@ const PullToRefresh: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-[200]"
       style={{ display: 'none', willChange: 'transform' }}
     >
-      <div className="absolute inset-x-0 -top-[59px] h-[60px] border-b-[3px] border-[#F67702] bg-gradient-to-t from-[#F67702]/25 to-transparent" style={{ opacity: 0 }} />
+      <div className="absolute inset-x-0 bottom-full h-[15px] border-b-[0.78px] border-[#F67702] bg-gradient-to-t from-[#F67702]/25 to-transparent" style={{ opacity: 0 }} />
     </div>
     <p
       role="status"

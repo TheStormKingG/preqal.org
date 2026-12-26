@@ -30,6 +30,19 @@ export const waitFor = (at: number) => {
   return lo;
 };
 
+/** The same path, but only ever resting on whole screen dots. The line can be a
+    single dot thick, and between two dots it would be drawn as two half-strength
+    ones: crawling along, it would pulse. */
+export const wholeDots = (path: { offset: number; y: number }[], perPixel: number) => {
+  const dots = path.map((p) => ({ offset: p.offset, dot: Math.round(p.y * perPixel) }));
+  const kept = dots.filter((p, i) => i === 0 || i === dots.length - 1 || p.dot !== dots[i - 1].dot);
+  return kept.map((p, i) => ({
+    offset: p.offset,
+    y: p.dot / perPixel,
+    easing: `steps(${Math.max(1, (kept[i + 1]?.dot ?? p.dot) - p.dot)})`,
+  }));
+};
+
 export interface Sweep {
   /** Grey the screen by this much, 0 to 1, with no line. */
   tint: (amount: number) => void;
@@ -81,8 +94,12 @@ export function createSweep(panel: HTMLElement): Sweep {
       const begin = waitFor(from);
       // Closer together early on, where the line changes speed the most.
       const steps = Array.from({ length: 41 }, (_, i) => (i / 40) ** 2.4);
+      const stops = wholeDots(
+        steps.map((s) => ({ offset: s, y: linePosition(begin + s * LONGEST_MS) * (panel.offsetHeight || window.innerHeight) })),
+        window.devicePixelRatio || 1,
+      );
       moving = panel.animate(
-        steps.map((s) => ({ offset: s, transform: `translateY(${(linePosition(begin + s * LONGEST_MS) * 100).toFixed(3)}%)` })),
+        stops.map((s) => ({ offset: s.offset, transform: `translateY(${s.y.toFixed(4)}px)`, easing: s.easing })),
         { duration: LONGEST_MS, fill: 'forwards' },
       );
     },

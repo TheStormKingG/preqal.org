@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linePosition, waitFor } from '../../lib/refreshSweep';
+import { linePosition, waitFor, wholeDots } from '../../lib/refreshSweep';
 
 describe('the colour line of a pull to refresh', () => {
   it('is part way down a quick refresh, and near the foot of a slow one', () => {
@@ -13,5 +13,25 @@ describe('the colour line of a pull to refresh', () => {
   });
   it('carries on from wherever a reload interrupted it', () => {
     for (const at of [0, 0.2, 0.5, 0.85]) expect(linePosition(waitFor(at))).toBeCloseTo(at, 3);
+  });
+});
+
+describe('wholeDots', () => {
+  it('rests on whole screen dots only, one dot at a time, and never goes back', () => {
+    for (const perPixel of [1, 2, 2.625, 3]) {
+      const path = Array.from({ length: 41 }, (_, i) => ({ offset: i / 40, y: linePosition(i * 500) * 664 }));
+      const stops = wholeDots(path, perPixel);
+      expect(stops[0].offset).toBe(0);
+      expect(stops.at(-1)!.offset).toBe(1);
+      stops.forEach((s, i) => {
+        const dot = s.y * perPixel;
+        expect(Math.abs(dot - Math.round(dot))).toBeLessThan(1e-6);
+        if (i + 1 < stops.length) {
+          const ahead = Math.round(stops[i + 1].y * perPixel) - Math.round(dot);
+          expect(ahead).toBeGreaterThanOrEqual(0);
+          expect(s.easing).toBe(`steps(${Math.max(1, ahead)})`);
+        }
+      });
+    }
   });
 });
