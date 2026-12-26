@@ -213,7 +213,7 @@ test('wheel, the hero link and the journey rail all play it', async ({ page }) =
   await watch(page, 'sideways wheel to Journal', () => page.mouse.wheel(150, 0));
 });
 
-test.only('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
+test('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
   test.setTimeout(120_000);
   const browser = await webkit.launch();
   try {
