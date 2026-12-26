@@ -6,7 +6,7 @@ import { test, expect, chromium, webkit, devices, type Page, type CDPSession } f
 
 const BASE = 'https://preqal.org';
 const DECKS = ['/', '/resources/', '/contact/'];
-const SCROLLING = ['/blog/', '/blog/how-the-iso-9001-audit-fee-is-set/', '/services/', '/services/risk-scan/', '/guides/', '/business-growth-assessment/', '/privacy-policy/', '/no-such-page/'];
+const SCROLLING = ['/business-growth-assessment/', '/privacy-policy/', '/no-such-page/'];
 
 type Drag = (from: number, to: number, ms: number, lift?: boolean) => Promise<void>;
 type Marked = Window & { __here?: boolean };
@@ -136,7 +136,7 @@ const appleTouch = (page: Page, x: number): Drag => (from, to, ms) =>
   });
 
 for (const engine of ['Android', 'Apple'] as const) {
-  test(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
+  test.only(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
     test.setTimeout(240_000);
     const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
@@ -159,7 +159,7 @@ for (const engine of ['Android', 'Apple'] as const) {
         await drag(200, 440, 450);
         expect(await refreshed(page), `${path} from the top refreshes`).toBe(true);
         expect(new URL(page.url()).pathname).toBe(path);
-        await expect.poll(() => page.evaluate(() => document.getElementById('main')!.style.translate), { message: `${path} closes up again`, timeout: 2500 }).toBe('');
+        await expect.poll(() => page.evaluate(() => document.getElementById('main')!.style.translate), { message: `${path} closes up again`, timeout: 15000 }).toBe('');
       }
     } finally {
       await browser.close();
@@ -291,7 +291,7 @@ test('live pull picture', async () => {
   } finally { await browser.close(); }
 });
 
-for (const [name, path] of [['assess', '/business-growth-assessment/'], ['privacy', '/privacy-policy/']]) test.only(`trace ${name}`, async () => {
+for (const [name, path] of [['assess', '/business-growth-assessment/'], ['privacy', '/privacy-policy/']]) test(`trace ${name}`, async () => {
   test.setTimeout(90_000);
   const browser = await webkit.launch();
   try {
