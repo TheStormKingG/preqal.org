@@ -12,7 +12,7 @@ const dot = (page: Page, y: number | null) => page.evaluate((v) => {
   if (!d) { d = document.createElement('div'); d.id = 'zz-dot'; d.style.cssText = 'position:fixed;left:226px;top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(15,23,42,.28);border:2px solid rgba(255,255,255,.85);z-index:9999;pointer-events:none'; document.body.appendChild(d); }
   d.style.opacity = v === null ? '0' : '1'; d.style.transform = `translateY(${v ?? 0}px)`;
 }, y).catch(() => {});
-test.only('film', async ({ browser }) => {
+test('film', async ({ browser }) => {
   test.setTimeout(420_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   /* Framer finds no animate() on Element and falls back to the film's clock; the colour line's own stays, and is stepped below. */
@@ -74,7 +74,7 @@ test.only('film', async ({ browser }) => {
 });
 
 /* A newer release is out: the browser really reloads, on the built site. */
-test.only('built site, newer release', async () => {
+test('built site, newer release', async () => {
   test.setTimeout(400_000);
   execSync('npm run build', { stdio: 'pipe', env: { ...process.env, VITE_SUPABASE_URL: 'https://placeholder.supabase.co', VITE_SUPABASE_ANON_KEY: 'placeholder', PUPPETEER_EXECUTABLE_PATH: chromium.executablePath() } });
   const srv = spawn('npx', ['vite', 'preview', '--port', '4600', '--strictPort'], { stdio: 'ignore' });
@@ -126,7 +126,7 @@ test.only('built site, newer release', async () => {
   } finally { srv.kill(); }
 });
 
-test.only('Apple stills', async () => {
+test('Apple stills', async () => {
   test.setTimeout(120_000);
   const b = await webkit.launch();
   try {

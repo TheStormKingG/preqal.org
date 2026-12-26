@@ -88,6 +88,7 @@ export function createSweep(panel: HTMLElement): Sweep {
     },
     finish: () => {
       const from = at();
+      panel.style.transform = `translateY(${(from * 100).toFixed(3)}%)`;
       moving?.cancel();
       const run = panel.animate(
         [{ transform: `translateY(${(from * 100).toFixed(3)}%)` }, { transform: 'translateY(100%)' }],
@@ -139,7 +140,7 @@ export async function fetchFreshCopy(signal: AbortSignal): Promise<'same' | 'new
    A real reload shows the new page in pieces: its text in the wrong font, its
    pictures missing, its content not there until its own file has run. So a
    still copy of the page being left goes across with the line, and covers the
-   new one until that is whole (the two scripts in index.html put it up). */
+   new one until that is whole (the script in index.html puts it up before anything is drawn). */
 
 /** Kept in sessionStorage for the page about to load. */
 export const LEFT_KEY = 'preqal-pulled';

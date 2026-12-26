@@ -106,7 +106,7 @@ const appleDrag = (page: Page, x: number): Drag => (from, to, ms, lift = true) =
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
-    test.only(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
+    test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -119,7 +119,7 @@ for (const engine of ['Android', 'Apple'] as const) {
         /* As quick as the engine will take it: four moves with no pause. */
         const flick = (from: number, to: number) => (engine === 'Android' ? androidDrag(cdp!, page, x)(from, to, 0) : drag(from, to, 60));
         await open(page, path);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
 
         await mark(page);
         await drag(200, 270, 400);
@@ -134,14 +134,14 @@ for (const engine of ['Android', 'Apple'] as const) {
         await drag(200, 440, 450);
         await page.waitForTimeout(150);
         await drag(200, 440, 450);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
         expect(await refreshed(page), 'swiping back up to the first slide never refreshes it').toBe(false);
 
         await drag(200, 440, 500);
         expect(await refreshed(page), 'a pull at rest on the first slide does').toBe(true);
         await page.waitForTimeout(1800);
         expect(new URL(page.url()).pathname, 'on the same page').toBe(path);
-        expect(await slide(page)).toBe(0);
+        await expect.poll(() => slide(page)).toBe(0);
         expect(await greyLeft(page), 'in full colour').toBe(false);
       } finally {
         await browser.close();
@@ -171,7 +171,7 @@ const appleTouch = (page: Page, x: number): Drag => (from, to, ms) =>
   });
 
 for (const engine of ['Android', 'Apple'] as const) {
-  test.only(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
+  test(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
     test.setTimeout(240_000);
     const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
@@ -202,7 +202,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   });
 }
 
-test.only('the pull: the drop lets go exactly where letting go refreshes, and the grey follows the finger', async () => {
+test('the pull: the drop lets go exactly where letting go refreshes, and the grey follows the finger', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'] });
@@ -239,7 +239,7 @@ test.only('the pull: the drop lets go exactly where letting go refreshes, and th
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const [speed, ms] of [['at once', 0], ['after 3 seconds', 3000]] as const) {
-    test.only(`${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
+    test(`${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -283,7 +283,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   }
 }
 
-test.only('a refresh that fails, or is walked away from, gives the colour back', async () => {
+test('a refresh that fails, or is walked away from, gives the colour back', async () => {
   test.setTimeout(90_000);
   const browser = await chromium.launch();
   try {
@@ -315,7 +315,7 @@ test.only('a refresh that fails, or is walked away from, gives the colour back',
   }
 });
 
-test.only('with reduced motion the page stays put, and a pull still refreshes', async () => {
+test('with reduced motion the page stays put, and a pull still refreshes', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ ...devices['Galaxy S9+'], reducedMotion: 'reduce' });
