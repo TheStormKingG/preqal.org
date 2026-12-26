@@ -348,7 +348,7 @@ main:focus-visible { outline: none; box-shadow: none; }
    below the line, which carries on from where the last page left it. If the
    app never comes, the page closes up in full colour by itself. */
 @keyframes pull-close { to { translate: 0 0; } }
-@keyframes pull-hide { to { visibility: hidden; } }
+@keyframes pull-hide { to { visibility: hidden; opacity: 0; } }
 @keyframes pull-fill { from { transform: translateY(var(--pull-line, 0%)); } to { transform: translateY(96%); } }
 .pulled #main { translate: 0 66px; animation: pull-close 0.4s ease-out 8s forwards; }
 .pulled [data-pull-drop] { visibility: visible !important; animation: pull-hide 0s 8s forwards; }
@@ -363,6 +363,10 @@ main:focus-visible { outline: none; box-shadow: none; }
   backdrop-filter: grayscale(1);
   animation: pull-fill 14s cubic-bezier(0.1, 0.5, 0.3, 1) both, pull-hide 0s 8s forwards;
 }
+/* Its own copy of the type, ready at once (index.html). */
+[data-left-page], [data-left-page] * { font-family: 'Rubik Left', Rubik, system-ui, sans-serif !important; }
+/* One star at a time. */
+body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
 [data-left-page] {
   position: fixed;
   inset: 0;

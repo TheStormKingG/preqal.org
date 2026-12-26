@@ -113,11 +113,11 @@ test.only('built site, newer release', async () => {
       await page.evaluate(() => { (window as unknown as { __here: boolean }).__here = true; const look = () => { const p = document.querySelector<HTMLElement>('[data-pull-grey]'); if (p && p.style.display !== 'none') sessionStorage.setItem('zz-last', String(Math.round(parseFloat(getComputedStyle(p).transform.split(',')[5] ?? '0') || 0))); requestAnimationFrame(look); }; look(); });
       say(`@@built@@${id} pull at ${Date.now() - t0}`);
       const fire = path === '/blog/' ? 'touch' : 'pointer';
-      await page.evaluate(async (kind) => {
-        const el = document.elementFromPoint(200, 200) || document.body;
+      for (let go = 1; go <= 4; go++) { const moved = await page.evaluate(async (kind) => {
+        let far = 0; const el = document.elementFromPoint(200, 200) || document.body;
         const go = (t: string, y: number) => { let e: Event; if (kind === 'touch') { e = new Event(`touch${t}`, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'touches', { value: t === 'end' ? [] : [{ clientX: 200, clientY: y }] }); } else e = new PointerEvent(`pointer${{ start: 'down', move: 'move', end: 'up' }[t]}`, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 200, clientY: y }); el.dispatchEvent(e); };
-        go('start', 200); for (let i = 1; i <= 16; i++) { await new Promise((r) => setTimeout(r, 30)); go('move', 200 + i * 15); } go('end', 440);
-      }, fire).catch(() => {});
+        go('start', 200); for (let i = 1; i <= 16; i++) { await new Promise((r) => setTimeout(r, 30)); go('move', 200 + i * 15); far = Math.max(far, parseFloat(getComputedStyle(document.getElementById('main')!).translate.split(' ')[1] ?? '0') || 0); } go('end', 440); return far;
+      }, fire).catch(() => 1); say(`@@built@@${id} go ${go} moved ${moved}`); if (moved) break; await page.waitForTimeout(700); }
       await page.waitForTimeout(5000);
       say(`@@built@@${id} reloaded=${await page.evaluate(() => !(window as unknown as { __here?: boolean }).__here)} ${JSON.stringify(await page.evaluate(() => (window as unknown as { __g?: unknown[] }).__g ?? null))}`);
       await ctx.close(); await b.close();

@@ -150,7 +150,17 @@ const inView = (el: Element) => {
   return box.width > 0 && box.top < window.innerHeight && box.bottom > 0;
 };
 
-interface Packed { fonts: string; pictures: Map<HTMLImageElement, string> }
+interface Packed { fonts: [weight: string, file: string][]; star: string; pictures: Map<HTMLImageElement, string> }
+
+const DROP = '[data-pull-drop]';
+const turning = (ring: Element | null | undefined) => ring?.getAnimations?.()[0];
+
+async function asText(url: string) {
+  const bytes = new Uint8Array(await (await fetch(url, { cache: 'force-cache' })).arrayBuffer());
+  let text = '';
+  bytes.forEach((b) => { text += String.fromCharCode(b); });
+  return btoa(text);
+}
 
 /** The type and the pictures on screen, as text, so the copy needs nothing from the network. */
 export async function packPage(): Promise<Packed> {
@@ -169,14 +179,10 @@ export async function packPage(): Promise<Packed> {
     } catch { /* its own file will have to do */ }
   });
   const faces = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\/assets\/rubik-latin-\d+[^/]*\.woff2$/.test(u));
-  const fonts = await Promise.all(faces.map(async (url) => {
-    const bytes = new Uint8Array(await (await fetch(url, { cache: 'force-cache' })).arrayBuffer());
-    let text = '';
-    bytes.forEach((b) => { text += String.fromCharCode(b); });
-    const weight = /latin-(\d+)/.exec(url)![1];
-    return `@font-face{font-family:Rubik;font-weight:${weight};src:url(data:font/woff2;base64,${btoa(text)}) format("woff2")}`;
-  })).catch(() => []);
-  return { fonts: fonts.join(''), pictures };
+  const fonts = await Promise.all(faces.map(async (url): Promise<[string, string]> => [/latin-(\d+)/.exec(url)![1], await asText(url)])).catch(() => []);
+  const mark = document.querySelector(`${DROP} image`)?.getAttribute('href');
+  const star = mark ? await asText(mark).then((t) => `data:image/png;base64,${t}`, () => '') : '';
+  return { fonts, star, pictures };
 }
 
 export function leavePage(at: number, packed: Packed) {
@@ -193,6 +199,16 @@ export function leavePage(at: number, packed: Packed) {
     img.removeAttribute('srcset');
     img.src = picture;
   });
+  // The star in its ring stays above the grey, so it travels on its own.
+  const drop = copy.querySelector<HTMLElement>(DROP);
+  if (drop) {
+    drop.style.visibility = 'visible';
+    if (packed.star) drop.querySelector('image')?.setAttribute('href', packed.star);
+    const ring = drop.querySelector<SVGElement>('.pull-ring');
+    ring?.classList.add('pull-turning');
+    if (ring) ring.style.animationDelay = `-${Math.round(Number(turning(root.querySelector(`${DROP} .pull-ring`))?.currentTime ?? 0) % 800)}ms`;
+  }
+  const mark = drop?.outerHTML ?? '';
   copy.querySelectorAll('[data-pull-drop], [data-pull-grey], [data-left-page], script, noscript').forEach((el) => el.remove());
   const main = copy.querySelector('main');
   main?.removeAttribute('id'); // the new page's own is the one to find
@@ -200,9 +216,9 @@ export function leavePage(at: number, packed: Packed) {
   copy.querySelector('.page-transition')?.removeAttribute('class');
   const page = copy.innerHTML;
   try {
-    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts: packed.fonts, page: page.length < COPY_LIMIT ? page : '' }));
+    sessionStorage.setItem(LEFT_KEY, JSON.stringify(page.length < COPY_LIMIT ? { at, fonts: packed.fonts, mark, page } : { at }));
   } catch {
-    try { sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, page: '' })); } catch { /* private mode: the page just opens closed */ }
+    try { sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at })); } catch { /* private mode: the page just opens closed */ }
   }
 }
 
@@ -213,10 +229,18 @@ export async function uncoverPage() {
   // The parts that show themselves as they come into view have to have done so.
   const hidden = () => Array.from(document.querySelectorAll<HTMLElement>('#main [style*="opacity"]')).some((el) => el.style.opacity === '0' && inView(el) && el.getBoundingClientRect().top < window.innerHeight - 60);
   for (let i = 0; i < 20 && hidden(); i += 1) await new Promise((ok) => { window.setTimeout(ok, 50); });
+  const star = new Image();
+  star.src = document.querySelector(`#root ${DROP} image`)?.getAttribute('href') ?? '';
   const seen = Array.from(document.querySelectorAll<HTMLImageElement>('#main img')).filter(inView);
   await Promise.race([
-    Promise.all([document.fonts.ready, ...seen.map((img) => img.decode().catch(() => {}))]),
+    Promise.all([document.fonts.ready, ...[star, ...seen].map((img) => img.decode().catch(() => {}))]),
     new Promise((ok) => { window.setTimeout(ok, 1500); }),
   ]);
+  // The new ring takes over where the old one had turned to.
+  const old = document.querySelector('[data-left-mark]');
+  const from = turning(old?.querySelector('.pull-ring'));
+  const to = turning(document.querySelector(`#root ${DROP} .pull-ring`));
+  if (from && to) to.currentTime = Number(from.currentTime) % 800;
   copy.remove();
+  old?.remove();
 }

@@ -398,7 +398,7 @@ const PullToRefresh: React.FC = () => {
     if (arriving && performance.now() > TOO_LATE_MS) {
       arriving = false;
       root.classList.remove('pulled');
-      document.querySelector('[data-left-page]')?.remove();
+      document.querySelectorAll('[data-left-page], [data-left-mark]').forEach((el) => el.remove());
       MotionGlobalConfig.skipAnimations = false;
     }
     if (arriving) {
