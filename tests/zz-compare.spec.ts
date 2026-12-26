@@ -214,48 +214,43 @@ test('wheel, the hero link and the journey rail all play it', async ({ page }) =
   await watch(page, 'sideways wheel to Journal', () => page.mouse.wheel(150, 0));
 });
 
+let kids: { kill: () => void }[] = [];
 test.beforeAll(async () => {
-  const { execSync, spawn } = await import('node:child_process');
-  execSync('test -e /tmp/live/package.json || (git fetch --depth 1 origin master && git worktree add -f /tmp/live FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/live/node_modules)', { stdio: 'inherit' });
-  live = spawn('npx', ['vite', '--port', '3100', '--strictPort'], { cwd: '/tmp/live', stdio: 'ignore', env: { ...process.env } });
-  await new Promise((r) => setTimeout(r, 8000));
-});
-test.afterAll(() => { live?.kill(); });
-let live: { kill: () => void } | undefined;
-for (const rep of ['live 1', 'new 1', 'live 2', 'new 2', 'live 3', 'new 3', 'live 4', 'new 4']) test.only(`${rep} Apple engine, thumb swipes: slides past 05, the form halves, and page to page`, async () => {
-  BASE = rep.startsWith('live') ? 'http://localhost:3100' : 'http://localhost:3000';
   test.setTimeout(120_000);
+  const { execSync, spawn } = await import('node:child_process');
+  execSync('test -e /tmp/live/package.json || (git fetch --depth 1 origin master && git worktree add -f /tmp/live FETCH_HEAD && git worktree add -f /tmp/new HEAD && for d in live new; do mkdir /tmp/$d/node_modules; ln -s "$PWD"/node_modules/* "$PWD"/node_modules/.bin /tmp/$d/node_modules/; done)', { stdio: 'inherit', shell: '/bin/bash' });
+  kids = [['live', '3100'], ['new', '3200']].map(([d, port]) => spawn('npx', ['vite', '--port', port, '--strictPort'], { cwd: `/tmp/${d}`, stdio: 'ignore' }));
+  await new Promise((r) => setTimeout(r, 9000));
+});
+test.afterAll(() => { kids.forEach((k) => k.kill()); });
+test.only('contact arrival', async () => {
+  test.setTimeout(400_000);
   const browser = await webkit.launch();
-  try {
+  for (let rep = 0; rep < 7; rep++) for (const port of ['3100', '3200']) {
+    BASE = `http://localhost:${port}`;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
+    page.on('pageerror', (e) => process.stdout.write(`@@c@@${port} error ${e.message.slice(0, 160)}\n`));
     const swipe = (dx: number, dy: number) =>
       page.evaluate(([mx, my]) => {
         const x = 195, y = 420;
         const el = document.elementFromPoint(x, y) || document.body;
-        const fire = (type: string, k: number) =>
-          el.dispatchEvent(new PointerEvent(type, {
-            bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true,
-            clientX: x + mx * k, clientY: y + my * k,
-          }));
-        fire('pointerdown', 0);
-        for (let i = 1; i <= 6; i++) fire('pointermove', i / 6);
-        fire('pointerup', 1);
+        const fire = (type: string, k: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: x + mx * k, clientY: y + my * k }));
+        fire('pointerdown', 0); for (let i = 1; i <= 6; i++) fire('pointermove', i / 6); fire('pointerup', 1);
       }, [dx, dy]);
-    await open(page, '/');
-    const { count } = await deck(page);
-    for (let i = 1; i < count; i++) await watch(page, `Apple / slide ${i} to ${i + 1}`, () => swipe(0, -160));
-    await watch(page, 'Apple Home to Journal', () => swipe(-140, 0));
-    await watch(page, 'Apple Journal to Templates', () => swipe(-140, 0));
-    await watch(page, 'Apple Templates slide 1 to 2', () => swipe(0, -160));
-    await watch(page, 'Apple Templates to Contact', () => swipe(-140, 0));
-    await watch(page, 'Apple Contact to the form', () => swipe(0, -160));
-    await watch(page, 'Apple the form, second half', () => swipe(0, -160));
-  } finally {
-    await browser.close();
+    await open(page, '/resources');
+    let t0 = Date.now(); const got: string[] = [];
+    page.on('requestfinished', (r) => got.push(`${r.url().split('/').pop()!.slice(0, 24)}:${Date.now() - t0}`));
+    await swipe(0, -160); await page.waitForTimeout(1500);
+    await record(page, 2600); t0 = Date.now(); got.length = 0;
+    await swipe(-140, 0); await page.waitForTimeout(2700);
+    const log = await page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames);
+    const hole = log.find((f) => /transparent/.test(f.hole)); const last = [...log].reverse().find((f) => f.shown);
+    process.stdout.write(`@@c@@${port} rep ${rep} opens ${Math.round(hole?.t ?? -1)} clear ${Math.round(last?.t ?? -1)} path ${new URL(page.url()).pathname} files ${got.length} last ${got.slice(-3).join(' ')} longest gap ${Math.round(Math.max(...log.map((f, i) => (i ? f.t - log[i - 1].t : 0))))}\n`);
+    await ctx.close();
   }
+  await browser.close();
 });
-
 test('reduced motion: no page or slide ever goes grey', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
