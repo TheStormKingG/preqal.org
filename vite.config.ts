@@ -11,6 +11,7 @@ const vitePrerender = require('vite-plugin-prerender');
 const { PuppeteerRenderer } = require('vite-plugin-prerender');
 
 const { blogPaths } = require('./scripts/blog-posts.mjs');
+const { withoutRobotCheck } = require('./scripts/prerender-clean.mjs');
 
 const PRERENDER_ROUTES = [
   ...blogPaths,
@@ -48,6 +49,7 @@ export default defineConfig(({ mode }) => {
         vitePrerender({
           staticDir: path.join(__dirname, 'dist'),
           routes: PRERENDER_ROUTES,
+          postProcess: (page: { html: string }) => ({ ...page, html: withoutRobotCheck(page.html) }),
           renderer: new PuppeteerRenderer({
             headless: true,
             // Snapshot when <SEO> says the head is complete — a timer raced
