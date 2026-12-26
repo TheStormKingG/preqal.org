@@ -53,7 +53,7 @@ async function expectJourney(page: Page, swipe: (fromFrac: number, toFrac: numbe
     'the page itself must not scroll').toBe(false);
 }
 
-test.only('Samsung (Android Chrome engine) swipes the deck slide by slide', async () => {
+test('Samsung (Android Chrome engine) swipes the deck slide by slide', async () => {
   test.setTimeout(90_000);
   const browser = await chromium.launch();
   try {
@@ -84,7 +84,7 @@ test.only('Samsung (Android Chrome engine) swipes the deck slide by slide', asyn
   }
 });
 
-test.only('the deck answers a short swipe, and answers it before the finger lifts', async () => {
+test('the deck answers a short swipe, and answers it before the finger lifts', async () => {
   test.setTimeout(90_000);
   const browser = await chromium.launch();
   try {
@@ -113,7 +113,7 @@ test.only('the deck answers a short swipe, and answers it before the finger lift
   }
 });
 
-test.only('Apple (WebKit engine) swipes the deck slide by slide', async () => {
+test('Apple (WebKit engine) swipes the deck slide by slide', async () => {
   test.setTimeout(90_000);
   const browser = await webkit.launch();
   try {
@@ -144,7 +144,7 @@ test.only('Apple (WebKit engine) swipes the deck slide by slide', async () => {
 /* The same gesture handling has to work on the pages that are decks only on
    phones, including the one with a slide that scrolls inside itself. */
 for (const path of ['/resources', '/contact']) {
-  test.only(`Android touch drives the ${path} deck`, async () => {
+  test(`Android touch drives the ${path} deck`, async () => {
     test.setTimeout(90_000);
     const browser = await chromium.launch();
     try {
