@@ -134,3 +134,45 @@ export async function fetchFreshCopy(signal: AbortSignal): Promise<'same' | 'new
   await Promise.all(files.map(async (f) => { await (await fetch(f, { signal })).arrayBuffer(); }));
   return 'newer';
 }
+
+/* ─── The page as it was ───
+   A real reload shows the new page in pieces: its text in the wrong font, its
+   pictures missing, its content not there until its own file has run. So a
+   still copy of the page being left goes across with the line, and covers the
+   new one until that is whole (the two scripts in index.html put it up). */
+
+/** Kept in sessionStorage for the page about to load. */
+export const LEFT_KEY = 'preqal-pulled';
+const COPY_LIMIT = 1_500_000; // characters; more than any page here, well inside what a browser keeps
+
+export function leavePage(at: number) {
+  const fonts = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\/assets\/rubik-latin-\d+[^/]*\.woff2$/.test(u));
+  const copy = document.getElementById('root')!.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[data-pull-drop], [data-pull-grey], [data-left-page], script, noscript').forEach((el) => el.remove());
+  const main = copy.querySelector('main');
+  main?.removeAttribute('id'); // the new page's own is the one to find
+  // Its swipe in from the side would play again.
+  copy.querySelector('.page-transition')?.removeAttribute('class');
+  copy.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decoding = 'sync'; });
+  const page = copy.innerHTML;
+  try {
+    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts, page: page.length < COPY_LIMIT ? page : '' }));
+  } catch {
+    try { sessionStorage.setItem(LEFT_KEY, JSON.stringify({ at, fonts, page: '' })); } catch { /* private mode: the page just opens closed */ }
+  }
+}
+
+/** The new page is whole: take the copy down. */
+export async function uncoverPage() {
+  const copy = document.querySelector('[data-left-page]');
+  if (!copy) return;
+  const seen = Array.from(document.querySelectorAll<HTMLImageElement>('#main img')).filter((img) => {
+    const box = img.getBoundingClientRect();
+    return box.width > 0 && box.top < window.innerHeight && box.bottom > 0;
+  });
+  await Promise.race([
+    Promise.all([document.fonts.ready, ...seen.map((img) => img.decode().catch(() => {}))]),
+    new Promise((ok) => { window.setTimeout(ok, 1500); }),
+  ]);
+  copy.remove();
+}

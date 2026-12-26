@@ -363,6 +363,15 @@ main:focus-visible { outline: none; box-shadow: none; }
   backdrop-filter: grayscale(1);
   animation: pull-fill 14s cubic-bezier(0.1, 0.5, 0.3, 1) both, pull-hide 0s 8s forwards;
 }
+[data-left-page] {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow: hidden;
+  pointer-events: none;
+  background: #e0e5ec;
+  animation: pull-hide 0s 8s forwards;
+}
 .pulled .pull-mark, .pulled .pull-ring { opacity: 1 !important; }
 /* A refreshed page is the same page, so nothing on it makes an entrance.
    Already over, not removed: taking this off again must not replay them. */

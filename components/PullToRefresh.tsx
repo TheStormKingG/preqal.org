@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, MotionGlobalConfig, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { normalizePath } from '../lib/paths';
-import { createSweep, fetchFreshCopy, type Sweep } from '../lib/refreshSweep';
+import { createSweep, fetchFreshCopy, leavePage, uncoverPage, type Sweep } from '../lib/refreshSweep';
 
 /* ─── Pull down to refresh ───
    At the very top of a page, pulling down refreshes it. The page follows at
@@ -49,9 +49,6 @@ const H = 130;
 const CX = W / 2;
 const RING_LENGTH = 2 * Math.PI * RING_R;
 const ORANGE = '#F67702';
-/* Where the line was, set just before a real reload; index.html reads it, holds
-   the gap open and carries the line on. */
-const FLAG = 'preqal-pulled';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -311,14 +308,14 @@ const PullToRefresh: React.FC = () => {
         return;
       }
       if (copy === 'newer' && stillAtTop()) {
-        if (!still) {
-          try { sessionStorage.setItem(FLAG, String(sweep.current?.at() ?? 0)); } catch { /* private mode: the page just opens closed */ }
-        }
+        // The line runs on until the very moment this page goes, so its place is noted then.
+        const leave = () => leavePage(sweep.current?.at() ?? 0);
+        if (!still) window.addEventListener('pagehide', leave);
         window.location.reload();
         // Still here? The reload was stopped, so this page carries on.
         await pause(TOO_LATE_MS);
+        window.removeEventListener('pagehide', leave);
         if (off || !alive) return;
-        try { sessionStorage.removeItem(FLAG); } catch { /* nothing was kept */ }
         void settle('clear');
         return;
       }
@@ -399,6 +396,7 @@ const PullToRefresh: React.FC = () => {
     if (arriving && performance.now() > TOO_LATE_MS) {
       arriving = false;
       root.classList.remove('pulled');
+      document.querySelector('[data-left-page]')?.remove();
       MotionGlobalConfig.skipAnimations = false;
     }
     if (arriving) {
@@ -414,7 +412,9 @@ const PullToRefresh: React.FC = () => {
           timer = window.setTimeout(ready, 60);
           return;
         }
-        timer = window.setTimeout(() => {
+        timer = window.setTimeout(async () => {
+          await uncoverPage();
+          if (!alive) return;
           MotionGlobalConfig.skipAnimations = false;
           refreshing = true;
           arriving = false;
