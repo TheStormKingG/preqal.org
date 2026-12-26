@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, useLocation, useNavigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Navbar from './components/Navbar';
@@ -10,7 +10,7 @@ import AnimatedRoutes from './components/AnimatedRoutes';
 import { WhatsAppProvider } from './components/WhatsAppContact';
 import CookieConsent from './components/CookieConsent';
 import ColourRipple from './components/ColourRipple';
-import PullToRefresh from './components/PullToRefresh';
+import PullToRefresh, { onRefresh } from './components/PullToRefresh';
 import ParticleField, { warp } from './components/ParticleField';
 import { initGA, trackPageView, trackLandingView } from './src/analytics/ga';
 import { normalizePath } from './lib/paths';
@@ -114,6 +114,15 @@ const SiteParticles: React.FC = () => {
   return <ParticleField />;
 };
 
+/* The page on show. A pull to refresh redraws it from the start: its form
+   fields are emptied, its slides go back to the first, its data is asked for
+   again. The bars around it stay as they are. */
+const PageOnShow: React.FC = () => {
+  const [turn, setTurn] = useState(0);
+  useEffect(() => onRefresh(() => setTurn((t) => t + 1)), []);
+  return <AnimatedRoutes key={turn} />;
+};
+
 const GitHubPagesRedirect: React.FC = () => {
   const navigate = useNavigate();
   useEffect(() => {
@@ -186,7 +195,7 @@ const App: React.FC = () => {
           </a>
           <ConditionalNavbar />
           <main id="main" tabIndex={-1} className="flex-grow pt-[var(--chrome-top)] overflow-hidden">
-            <AnimatedRoutes />
+            <PageOnShow />
           </main>
           <ConditionalFooter />
         </div>
