@@ -10,7 +10,8 @@ import { createSweep, fetchFreshCopy, leavePage, packPage, uncoverPage, type Swe
    out from under the top bar, stretches on a thinning neck and lets go at the
    exact point where letting go refreshes. Free of the bar it is the Preqal
    mark. On release the page springs up to a short gap, a ring turns round the
-   mark while the page loads, and the refreshed page closes the gap.
+   mark while the page loads, and the refreshed page closes the gap: the mark
+   slips up under the bar, never cut by the page.
    (26 Dec 2026: Stefan asked for this motion, from a video he sent.)
 
    The screen turns grey as the finger pulls, all but the drop. On release the
@@ -44,6 +45,7 @@ const SPRING = [0.34, 1.56, 0.64, 1] as const; // goes a little past, then settl
 const R = 17; // the drop
 const MARK_R = 16; // the mark, inside its ring
 const RING_R = 23;
+const UNDER = RING_R + 3; // px above the bar's edge at which all of it is hidden
 const W = 120;
 const H = 130;
 const CX = W / 2;
@@ -59,6 +61,10 @@ const gapFor = (travel: number) => {
   if (free <= FREE_GAP) return free;
   return FREE_GAP + EXTRA_GAP * (1 - Math.exp(-(free - FREE_GAP) / EXTRA_GAP));
 };
+
+/** Where the mark sits in its ring: the middle of the gap, until the gap closes.
+    Then it goes up under the bar, whole, a little ahead of the page below it. */
+const restY = (gap: number) => (gap >= HOLD_GAP ? gap / 2 : mix(-UNDER, HOLD_GAP / 2, gap / HOLD_GAP));
 
 /** A round blob with a point drawn out of it, up (-1) or down (1). */
 const blob = (cy: number, r: number, tip: number, side: 1 | -1) => {
@@ -197,13 +203,11 @@ const PullToRefresh: React.FC = () => {
         // The page pushed down must not add a scrollbar at the bottom.
         if (main.parentElement) main.parentElement.style.overflow = on ? 'clip' : '';
       }
-      // The page slides back up over the mark, so the layer ends where it starts.
-      if (layer.current) layer.current.style.height = `${n(g)}px`;
       const p = g / FREE_GAP;
       if (!refreshing && !arriving) sweep.current?.tint(clamp(p / GREY_BY));
       const over = Math.max(0, p - 1);
       const hang = R * (-1 + 3.45 * clamp((p - 0.12) / 0.88)) + over * 30;
-      const y = mix(hang, g / 2, l);
+      const y = mix(hang, restY(g), l);
       const capY = Math.min(0, hang) - 5 * f;
       const capR = R * 0.86 * (1 - 0.35 * f) * (1 - l);
       const r = mix(R, MARK_R, l);
@@ -470,7 +474,8 @@ const PullToRefresh: React.FC = () => {
     >
       {failed ? 'Could not refresh. Check your connection and pull again.' : ''}
     </p>
-    {/* Above the grey, so the drop is the one thing that keeps its colour. */}
+    {/* Above the grey, so the drop is the one thing that keeps its colour. Its
+        top edge is the bar's, and is the only edge that ever cuts the drop. */}
     <div
       ref={layer}
       aria-hidden="true"
