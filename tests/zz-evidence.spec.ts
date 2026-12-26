@@ -12,7 +12,7 @@ const dot = (page: Page, y: number | null) => page.evaluate((v) => {
   if (!d) { d = document.createElement('div'); d.id = 'zz-dot'; d.style.cssText = 'position:fixed;left:226px;top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(15,23,42,.28);border:2px solid rgba(255,255,255,.85);z-index:9999;pointer-events:none'; document.body.appendChild(d); }
   d.style.opacity = v === null ? '0' : '1'; d.style.transform = `translateY(${v ?? 0}px)`;
 }, y).catch(() => {});
-test.only('film', async ({ browser }) => {
+test('film', async ({ browser }) => {
   test.setTimeout(420_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await ctx.addInitScript(() => { try { localStorage.setItem('preqal-analytics-consent', 'denied'); delete (Element.prototype as unknown as { animate?: unknown }).animate; } catch { /* none */ } });
