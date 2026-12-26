@@ -902,7 +902,7 @@ const ServiceLanding: React.FC = () => {
                 </Link>
               </div>
               <div
-                className="rounded-3xl p-10 text-center"
+                className="rounded-3xl p-6 sm:p-10 text-center"
                 style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 60%, #b45309 100%)', boxShadow: '10px 10px 28px rgba(180,83,9,0.3)' }}
               >
                 <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">One message starts everything.</h2>

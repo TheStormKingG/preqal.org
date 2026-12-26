@@ -57,11 +57,14 @@ const appleDrag = (page: Page, x: number): Drag => (from, to, ms, lift = true) =
       fire('pointermove', a.from + ((a.to - a.from) * i) / steps);
     }
     if (a.lift) fire('pointerup', a.to);
-  }, { x, from, to, ms, lift });
+  }, { x, from, to, ms, lift }).catch((e: Error) => {
+    // Letting go can refresh the page, which takes this call's answer with it.
+    if (!/context was destroyed|navigation/i.test(e.message)) throw e;
+  });
 
 for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
-    test.only(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
+    test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
       const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
@@ -105,7 +108,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   }
 }
 
-test.only('pages that scroll leave pull to refresh to the phone', async () => {
+test('pages that scroll leave pull to refresh to the phone', async () => {
   test.setTimeout(180_000);
   const browser = await chromium.launch();
   try {
