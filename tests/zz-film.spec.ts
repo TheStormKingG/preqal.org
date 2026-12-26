@@ -12,7 +12,7 @@ const dot = (page: Page, y: number | null) => page.evaluate((v) => {
   if (!d) { d = document.createElement('div'); d.id = 'zz-dot'; d.style.cssText = 'position:fixed;left:226px;top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(15,23,42,.28);border:2px solid rgba(255,255,255,.85);z-index:9999;pointer-events:none'; document.body.appendChild(d); }
   d.style.opacity = v === null ? '0' : '1'; d.style.transform = `translateY(${v ?? 0}px)`;
 }, y).catch(() => {});
-for (const which of ['new'] as const) test(`film ${which}`, async () => {
+for (const which of ['old', 'new'] as const) test(`film ${which}`, async () => {
   test.setTimeout(900_000);
   const dir = `zz-frames-${which}`;
   const browser = await chromium.launch({ args: ['--force-device-scale-factor=3', '--window-size=390,844', '--hide-scrollbars'] });
@@ -51,7 +51,7 @@ for (const which of ['new'] as const) test(`film ${which}`, async () => {
     const id = path === '/' ? 'home' : 'journal';
     slow = path !== '/';
     await page.goto(B + path, { waitUntil: 'networkidle' });
-    if ((which as string) === 'old') await page.addStyleTag({ content: '[data-pull-grey]>*{bottom:auto!important;top:-29.5px!important;height:30px!important;border-bottom-width:1.5px!important}' });
+    if (which === 'old') await page.addStyleTag({ content: '[data-pull-grey]>*{bottom:auto!important;top:-29.5px!important;height:30px!important;border-bottom-width:1.5px!important}' });
     const ready = async () => { for (let i = 0; i < 40 && !(await page.evaluate(() => !!document.querySelector('#main .page-transition > *')).catch(() => false)); i++) await page.waitForTimeout(100); };
     await ready(); for (let i = 0; i < 6; i++) { await page.clock.runFor(700); await steer(1e7 + i * 700); await page.waitForTimeout(150); }
     await page.evaluate(() => document.getAnimations().forEach((a) => { delete (a as Animation & { z?: number }).z; if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); }));
@@ -72,7 +72,7 @@ for (const which of ['new'] as const) test(`film ${which}`, async () => {
     await frame(12);
   }
   for (let k = 0; k < 20; k++) try { execSync('which ffmpeg || sudo apt-get install -y -qq ffmpeg', { stdio: 'pipe' }); break; } catch { await new Promise((r) => setTimeout(r, 5000)); }
-  execSync(`ffmpeg -loglevel error -framerate ${FPS} -i ${dir}/%05d.jpg -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -movflags +faststart -y zz-${which}.mp4`, { stdio: 'pipe' });
+  execSync(`ffmpeg -loglevel error -framerate ${FPS} -i ${dir}/%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv444p -movflags +faststart -y zz-${which}.mp4`, { stdio: 'pipe' });
   say(`@@note@@film ${which} frames ${f} dpr ${await page.evaluate(() => devicePixelRatio)}`); await browser.close();
   out(`film-${which}.mp4`, fs.readFileSync(`zz-${which}.mp4`));
 });

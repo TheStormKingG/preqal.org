@@ -5,7 +5,7 @@ export default defineConfig({
   testIgnore: ['**/unit/**'],
   timeout: 30_000,
   retries: 1,
-  workers: 3,
+  workers: 1,
 
   use: {
     baseURL: 'https://preqal.org',
