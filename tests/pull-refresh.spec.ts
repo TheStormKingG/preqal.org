@@ -283,6 +283,61 @@ for (const engine of ['Android', 'Apple'] as const) {
   }
 }
 
+/* Stefan, 26 Dec 2026: the logo goes up under the top bar whole. It used to be
+   cut off flat at the bottom too, by a holder that shrank with the gap. */
+for (const engine of ['Android', 'Apple'] as const) {
+  test(`${engine}: only the top bar ever hides the logo, on the way down and on the way up`, async () => {
+    test.setTimeout(120_000);
+    type Seen = { low: number; edge: number; top: number; gap: number };
+    type Looking = Window & { __logo: Seen[]; __watch: boolean };
+    const browser = await (engine === 'Android' ? chromium : webkit).launch();
+    try {
+      const ctx = await browser.newContext({ ...devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'] });
+      const page = await ctx.newPage();
+      const cdp = engine === 'Android' ? await ctx.newCDPSession(page) : null;
+      for (const path of ['/', '/blog/']) {
+        const drag = cdp ? androidDrag(cdp, page, 200) : path === '/' ? appleDrag(page, 200) : appleTouch(page, 200);
+        await open(page, path);
+        for (const to of [300, 440]) {
+          await mark(page);
+          await page.evaluate(() => {
+            const w = window as unknown as Looking;
+            w.__logo = [];
+            w.__watch = true;
+            const layer = document.querySelector<HTMLElement>('[data-pull-drop]')!;
+            const look = () => {
+              if (getComputedStyle(layer).visibility === 'visible') {
+                const box = layer.getBoundingClientRect();
+                const ring = layer.querySelector<SVGElement>('.pull-ring')!;
+                const parts = [layer.querySelector('path')!, ...(Number(ring.style.opacity) > 0 ? [ring] : [])];
+                const low = Math.max(box.top, ...parts.map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.bottom));
+                w.__logo.push({ low, edge: box.bottom, top: box.top, gap: parseFloat(document.getElementById('main')!.style.translate.split(' ')[1] ?? '0') });
+              }
+              if (w.__watch) requestAnimationFrame(look);
+            };
+            requestAnimationFrame(look);
+          });
+          await drag(200, to, 450);
+          await page.waitForTimeout(to === 440 ? 2600 : 900);
+          const seen = await page.evaluate(() => {
+            const w = window as unknown as Looking;
+            w.__watch = false;
+            return w.__logo;
+          });
+          expect(seen.length, `${path} it was there`).toBeGreaterThan(3);
+          for (const s of seen) {
+            expect(s.low, `${path} nothing cuts it from below`).toBeLessThanOrEqual(s.edge);
+            expect(s.low - s.top, `${path} and the page never reaches it`).toBeLessThanOrEqual(s.gap + 2.5);
+          }
+          expect(await isFresh(page), `${path} pulled to ${to}`).toBe(to === 440);
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}
+
 test('a refresh that fails, or is walked away from, gives the colour back', async () => {
   test.setTimeout(90_000);
   const browser = await chromium.launch();

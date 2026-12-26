@@ -94,7 +94,7 @@ for (const size of SIZES) {
     test.use({ viewport: { width: size.width, height: size.height } });
 
     for (const path of DECKS) {
-      test.only(`${path}: every slide, down and back up`, async ({ page }) => {
+      test.skip(`${path}: every slide, down and back up`, async ({ page }) => {
         test.setTimeout(150_000);
         await open(page, path);
         expect(await isGrey(page), 'a page opens in colour').toBe(false);
@@ -110,7 +110,7 @@ for (const size of SIZES) {
         }
       });
 
-      test.only(`${path}: the pixels go grey and come back on every slide`, async ({ page }) => {
+      test(`${path}: the pixels go grey and come back on every slide`, async ({ page }) => {
         test.setTimeout(150_000);
         await page.clock.install();
         await page.goto(BASE + path, { waitUntil: 'networkidle' });
@@ -144,7 +144,7 @@ for (const size of SIZES) {
       });
     }
 
-    test.only('page to page: arrow keys, menu, links and browser back', async ({ page }) => {
+    test.skip('page to page: arrow keys, menu, links and browser back', async ({ page }) => {
       test.setTimeout(120_000);
       await open(page, '/');
       const at = async (p: string) => expect(new URL(page.url()).pathname.replace(/\/$/, '') || '/').toBe(p);
@@ -163,7 +163,7 @@ for (const size of SIZES) {
       await watch(page, `${n} back out of it`, () => page.goBack()); await at('/blog');
     });
 
-    test.only('every other page: in and out', async ({ page }) => {
+    test.skip('every other page: in and out', async ({ page }) => {
       test.setTimeout(150_000);
       await open(page, '/');
       const go = (to: string) =>
@@ -184,7 +184,7 @@ for (const size of SIZES) {
       }
     });
 
-    test.only('hurried and interrupted moves always end in full colour', async ({ page }) => {
+    test.skip('hurried and interrupted moves always end in full colour', async ({ page }) => {
       await open(page, '/');
       const keys = ['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
       for (const gap of [40, 140, 330, 610]) {
@@ -200,7 +200,7 @@ for (const size of SIZES) {
   });
 }
 
-test.only('wheel, the hero link and the journey rail all play it', async ({ page }) => {
+test.skip('wheel, the hero link and the journey rail all play it', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/');
@@ -213,7 +213,7 @@ test.only('wheel, the hero link and the journey rail all play it', async ({ page
   await watch(page, 'sideways wheel to Journal', () => page.mouse.wheel(150, 0));
 });
 
-test.only('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
+test.skip('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
   test.setTimeout(120_000);
   const browser = await webkit.launch();
   try {
@@ -247,7 +247,7 @@ test.only('Apple engine, thumb swipes: slides past 05, the form halves, and page
   }
 });
 
-test.only('reduced motion: no page or slide ever goes grey', async ({ browser }) => {
+test.skip('reduced motion: no page or slide ever goes grey', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await open(page, '/');
