@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import SEO from '../components/SEO';
 import Footer from '../components/Footer';
+import TiltCard from '../components/TiltCard';
 import SlideDeck, { useBelowWidth, useDeck, DeckAssemble, type DeckSlide } from '../components/SlideDeck';
 import { getFounderPersonSchema, getAboutPageSchema } from '../seo/pageSchemas';
 import FounderSocials from '../components/FounderSocials';
@@ -25,7 +26,10 @@ const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 const Hero: React.FC = () => (
   <>
   {/* ── HERO ── */}
-  <section className="pt-20 pb-14 relative overflow-hidden">
+  {/* Not overflow-hidden: the photograph's shadow grows as it lifts, and this
+      section ends close enough beside it to cut the shadow off. The slide
+      clips at the screen's edge instead. */}
+  <section className="pt-20 pb-14 relative">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
       <div className="flex flex-col lg:flex-row lg:items-center lg:gap-14">
 
@@ -59,12 +63,8 @@ const Hero: React.FC = () => (
           initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div
-            className="contact-hero-media overflow-hidden rounded-3xl relative"
-            style={{
-              boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)',
-            }}
-          >
+          {/* The same lean under the pointer as the home page photographs. */}
+          <TiltCard className="contact-hero-media">
             {/* Sized to the frame it fills: 400px wide on the desktop, the full
                 column on a phone. The old source was a 7.3 MB, 2624px PNG,
                 which drew in slowly from the top on a first visit. It is the
@@ -96,7 +96,7 @@ const Hero: React.FC = () => (
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(160deg, rgba(245,158,11,0.15) 0%, transparent 45%, rgba(15,23,42,0.28) 100%)' }}
             />
-          </div>
+          </TiltCard>
         </motion.div>
 
       </div>
@@ -131,9 +131,12 @@ const AboutFounder: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
       <div className="md:col-span-5">
         {/* The heading introduces the man, so it sits with his portrait rather
             than centred over the pair of columns. */}
-        <DeckAssemble seed={11} spread={540}>
+        {/* The portrait below lifts and leans toward the heading under a
+            pointer: the wider gap from md up keeps it off the words, and z-10
+            keeps its white glow behind them. */}
+        <DeckAssemble seed={11} spread={540} className="relative z-10">
         <ScrollReveal yFrom={14}>
-          <div className={`text-center ${compact ? 'mb-3' : 'mb-5'}`}>
+          <div className={`text-center md:mb-9 ${compact ? 'mb-3' : 'mb-5'}`}>
             <p className={`text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ${compact ? 'hidden lg:block' : ''}`}>About Preqal</p>
             {/* The deck slide carries the socials under the bio as well, so its
                 heading gives up a step to make room. */}
@@ -146,13 +149,10 @@ const AboutFounder: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
         </DeckAssemble>
         <DeckAssemble seed={5} spread={540}>
         <ScrollReveal yFrom={20}>
-          <div
-            className={`founder-portrait relative overflow-hidden rounded-3xl mx-auto max-w-[380px] md:max-w-none ${
+          <TiltCard
+            className={`founder-portrait mx-auto max-w-[380px] md:max-w-none ${
               compact ? 'founder-portrait-compact' : ''
             }`}
-            style={{
-              boxShadow: '12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,255,255,0.9)',
-            }}
           >
             <picture>
               <source
@@ -179,7 +179,7 @@ const AboutFounder: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(160deg, rgba(245,158,11,0.06) 0%, transparent 55%, rgba(15,23,42,0.10) 100%)' }}
             />
-          </div>
+          </TiltCard>
         </ScrollReveal>
         </DeckAssemble>
       </div>

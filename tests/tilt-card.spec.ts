@@ -114,3 +114,64 @@ for (const width of [390, 700, 900]) {
     }
   });
 }
+
+/* The Contact page's two photographs use the same card, so they must lean and
+   lift by the same amounts as the home page's hero. */
+test('contact: both photographs lean and lift exactly like the home page hero', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const lean = async (index: number) => {
+    const card = page.locator('[data-tilt-card]').nth(index);
+    const box = (await page.locator('[data-tilt-frame]').nth(index).boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.25, { steps: 6 });
+    await page.waitForTimeout(1500);
+    const t = await card.evaluate((el) => (el as HTMLElement).style.transform);
+    await page.mouse.move(2, 450, { steps: 4 });
+    await page.waitForTimeout(1500);
+    const rest = await card.evaluate((el) => (el as HTMLElement).style.transform);
+    const read = (s: string) => ['rotateX', 'rotateY', 'translateY', 'scale'].map((k) => Number(s.match(new RegExp(`${k}\\((-?[\\d.]+)`))?.[1] ?? 0));
+    return { on: read(t), off: read(rest) };
+  };
+  await page.goto(URL, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  const home = await lean(0);
+  expect(home.on[2], 'the home hero lifts').toBeLessThan(-7);
+
+  await page.goto(`${URL}contact`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  expect(await page.locator('[data-tilt-card]').count()).toBe(2);
+  const handshake = await lean(0);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(2200);
+  const founder = await lean(1);
+  for (const got of [handshake, founder]) {
+    got.on.forEach((v, i) => expect(Math.abs(v - home.on[i]), `${got.on} against ${home.on}`).toBeLessThan(0.3));
+    expect(Math.abs(got.off[0]) + Math.abs(got.off[1]) + Math.abs(got.off[2]), 'and settle flat').toBeLessThan(0.5);
+  }
+});
+
+/* The founder's portrait sits right under its heading, and a card that lifts
+   toward the words must not cover them. */
+test('contact: the lifted portrait stays off its heading', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${URL}contact`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(2000);
+  }
+  const box = (await page.locator('[data-tilt-frame]').nth(1).boundingBox())!;
+  for (const [u, v] of [[0.03, 0.97], [0.97, 0.97], [0.5, 0.97]]) {
+    await page.mouse.move(box.x + box.width * u, box.y + box.height * v, { steps: 6 });
+    await page.waitForTimeout(1200);
+    const gap = await page.evaluate(() => {
+      const card = document.querySelectorAll('[data-tilt-card]')[1].getBoundingClientRect();
+      const h = Array.from(document.querySelectorAll('h2')).find((x) => /Who you.ll be/.test(x.textContent ?? ''))!;
+      const words = document.createRange();
+      words.selectNodeContents(h);
+      return card.top - words.getBoundingClientRect().bottom;
+    });
+    expect(gap, `pointer at ${u}, ${v}`).toBeGreaterThanOrEqual(-4); // the line box ends a little below the letters
+  }
+});
