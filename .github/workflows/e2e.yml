@@ -69,9 +69,29 @@ jobs:
       - name: Run the specs that drive localhost
         shell: bash
         env:
-          E2E_LOCAL: ''
+          E2E_LOCAL: '1'
         run: |
-          npx playwright test tests/zz-live.spec.ts --workers=1 --retries=0 --reporter=line
+          set -euo pipefail
+          # Derived, never listed: a hardcoded set silently stops covering any
+          # spec added after it was written, and reports the same green while
+          # doing it. smoke is excluded because it reads the live site.
+          specs=$(ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$')
+          if [ -z "$specs" ]; then
+            echo "::error::no specs matched — the glob or the tests directory moved"
+            exit 1
+          fi
+          if echo "$specs" | grep -q 'smoke\.spec\.ts'; then
+            echo "::error::smoke.spec.ts leaked into the local run; it would read the live site"
+            exit 1
+          fi
+          echo "Running $(echo "$specs" | wc -l | tr -d ' ') spec files:"
+          echo "$specs" | sed 's/^/  /'
+          # Piped into xargs rather than expanded as $specs: whether an unquoted
+          # variable splits on newlines is a shell dialect difference (bash does,
+          # zsh does not), and a gate that passes its whole file list as ONE
+          # argument matches nothing and says "No tests found" — which reads like
+          # a glob mistake, not like the suite never ran.
+          echo "$specs" | xargs npx playwright test
 
       - name: Upload test report on failure
         if: failure()
