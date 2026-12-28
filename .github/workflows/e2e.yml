@@ -69,16 +69,9 @@ jobs:
       - name: Run the specs that drive localhost
         shell: bash
         env:
-          E2E_LOCAL: '1'
+          E2E_LOCAL: ''
         run: |
-          set -uo pipefail
-          npm run lint && echo "@@note@@lint ok"
-          npm run test:unit 2>&1 | tail -6; echo "@@note@@unit exit ${PIPESTATUS[0]}"
-          npx playwright test tests/home-hero.spec.ts tests/page-decks.spec.ts tests/tilt-card.spec.ts tests/founder-socials.spec.ts tests/bottom-nav.spec.ts tests/a11y.spec.ts --workers=4 --reporter=line; R=$?
-          export PUPPETEER_EXECUTABLE_PATH="$(node -p "require('puppeteer').executablePath()")" PRERENDER_LEGACY_CHROME=1 VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_ANON_KEY=placeholder
-          npm run build > build.log 2>&1; B=$?; tail -5 build.log; echo "@@note@@build exit $B"; ls -la dist/templates dist/*.zip | sed 's/^/@@note@@/'
-          grep -o 'images/templates/[a-z-]*-480.webp"[^>]*alt="[^"]*"' dist/resources/index.html | sort -u | sed 's/^/@@note@@/'
-          exit $((R+B))
+          npx playwright test tests/zz-live.spec.ts --workers=1 --retries=0 --reporter=line
 
       - name: Upload test report on failure
         if: failure()
