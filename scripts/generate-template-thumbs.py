@@ -31,7 +31,7 @@ DPI = 240
 DOCS = {
     'business-plan-workbook': ('Business-Plan-Workbook.docx', None, 53, 6, 506),
     'qhse-policy': ('YOUR-POL-01-IMS QHSE Policy.docx', None, 53, 36, 506),
-    # Starts under the logo: the file still carries a client's mark there.
+    # Starts under the logo, at the title.
     'document-control-procedure': ('YOUR-PRO-01-IMS Document Control Procedure.docx', None, 49, 246, 518),
     'document-master-register': ('YOUR-RGS-01-IMS Document Master Register.xlsx', 'A1:M60', 34.7, 29.5, 580.6),
     # Starts past the staff list, on the topics each person is trained in.
