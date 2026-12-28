@@ -150,3 +150,28 @@ test('contact: both photographs lean and lift exactly like the home page hero', 
     expect(Math.abs(got.off[0]) + Math.abs(got.off[1]) + Math.abs(got.off[2]), 'and settle flat').toBeLessThan(0.5);
   }
 });
+
+/* The founder's portrait sits right under its heading, and a card that lifts
+   toward the words must not cover them. */
+test('contact: the lifted portrait stays off its heading', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${URL}contact`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(2000);
+  }
+  const box = (await page.locator('[data-tilt-frame]').nth(1).boundingBox())!;
+  for (const [u, v] of [[0.03, 0.97], [0.97, 0.97], [0.5, 0.97]]) {
+    await page.mouse.move(box.x + box.width * u, box.y + box.height * v, { steps: 6 });
+    await page.waitForTimeout(1200);
+    const gap = await page.evaluate(() => {
+      const card = document.querySelectorAll('[data-tilt-card]')[1].getBoundingClientRect();
+      const h = Array.from(document.querySelectorAll('h2')).find((x) => /Who you.ll be/.test(x.textContent ?? ''))!;
+      const words = document.createRange();
+      words.selectNodeContents(h);
+      return card.top - words.getBoundingClientRect().bottom;
+    });
+    expect(gap, `pointer at ${u}, ${v}`).toBeGreaterThanOrEqual(-4); // the line box ends a little below the letters
+  }
+});

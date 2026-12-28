@@ -131,9 +131,12 @@ const AboutFounder: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
       <div className="md:col-span-5">
         {/* The heading introduces the man, so it sits with his portrait rather
             than centred over the pair of columns. */}
-        <DeckAssemble seed={11} spread={540}>
+        {/* The portrait below lifts and leans toward the heading under a
+            pointer: the wider gap from md up keeps it off the words, and z-10
+            keeps its white glow behind them. */}
+        <DeckAssemble seed={11} spread={540} className="relative z-10">
         <ScrollReveal yFrom={14}>
-          <div className={`text-center ${compact ? 'mb-3' : 'mb-5'}`}>
+          <div className={`text-center md:mb-9 ${compact ? 'mb-3' : 'mb-5'}`}>
             <p className={`text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ${compact ? 'hidden lg:block' : ''}`}>About Preqal</p>
             {/* The deck slide carries the socials under the bio as well, so its
                 heading gives up a step to make room. */}

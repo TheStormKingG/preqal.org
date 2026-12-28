@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: zz-playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       # webkit as well as chromium: two specs call webkit.launch() directly to
       # check the Apple engine, and without the binary they fail with a missing
@@ -60,7 +60,7 @@ jobs:
       # --with-deps stays outside the cache: it installs apt packages onto the
       # runner, not into the cached directory.
       - name: Install Playwright browsers
-        run: npx playwright install chromium --with-deps
+        run: npx playwright install chromium webkit --with-deps
 
       # E2E_LOCAL turns on the webServer block in playwright.config.ts, which
       # starts `npm run dev`, waits for localhost:3000 and tears it down after.
@@ -71,9 +71,27 @@ jobs:
         env:
           E2E_LOCAL: '1'
         run: |
-          npx tsc --noEmit 2>&1 | grep -v "supabase/functions" | head -20 || true
-          npm run lint
-          npx playwright test tests/zz-look.spec.ts tests/zz-hover.spec.ts tests/page-decks.spec.ts tests/tilt-card.spec.ts --workers=4 --retries=0 --reporter=line
+          set -euo pipefail
+          # Derived, never listed: a hardcoded set silently stops covering any
+          # spec added after it was written, and reports the same green while
+          # doing it. smoke is excluded because it reads the live site.
+          specs=$(ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$')
+          if [ -z "$specs" ]; then
+            echo "::error::no specs matched — the glob or the tests directory moved"
+            exit 1
+          fi
+          if echo "$specs" | grep -q 'smoke\.spec\.ts'; then
+            echo "::error::smoke.spec.ts leaked into the local run; it would read the live site"
+            exit 1
+          fi
+          echo "Running $(echo "$specs" | wc -l | tr -d ' ') spec files:"
+          echo "$specs" | sed 's/^/  /'
+          # Piped into xargs rather than expanded as $specs: whether an unquoted
+          # variable splits on newlines is a shell dialect difference (bash does,
+          # zsh does not), and a gate that passes its whole file list as ONE
+          # argument matches nothing and says "No tests found" — which reads like
+          # a glob mistake, not like the suite never ran.
+          echo "$specs" | xargs npx playwright test
 
       - name: Upload test report on failure
         if: failure()

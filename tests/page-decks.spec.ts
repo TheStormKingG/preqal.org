@@ -220,6 +220,8 @@ test('a tablet takes the templates two at a time', async ({ page }) => {
 for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [430, 740], [390, 844], [375, 667], [375, 620], [320, 568]]) {
   test(`every template card shows its picture and fits its slide at ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
+    // Reduced motion holds every card in its resting place, seen or not.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/resources');
     await page.evaluate(() => Promise.all(['400', '500', '700', '800'].map((x) => document.fonts.load(`${x} 16px Rubik`))));
     await page.locator('[data-template-card] img').evaluateAll((els) => els.forEach((e) => ((e as HTMLImageElement).loading = 'eager')));

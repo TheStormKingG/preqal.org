@@ -86,9 +86,9 @@ const TEMPLATES: TemplateDoc[] = [
 ];
 
 
-/* The picture is the card's full width on a phone and 232px beside the words
+/* The picture is the card's full width on a phone, and sits beside the words
    from sm up. */
-const THUMB_SIZES = '(min-width: 640px) 232px, calc(100vw - 68px)';
+const THUMB_SIZES = '(min-width: 1024px) 232px, (min-width: 768px) 300px, (min-width: 640px) 232px, calc(100vw - 68px)';
 
 /* ─── Page blocks, shared by the scrolling layout and the mobile deck ─── */
 
@@ -193,7 +193,7 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
             {/* The file itself, so a reader sees what they will get. The box
                 holds the pictures' own 4:3, so nothing is cropped off. */}
             <picture
-              className="block w-full sm:w-[232px] aspect-[4/3] flex-shrink-0 rounded-xl overflow-hidden bg-white"
+              className="block w-full sm:w-[232px] md:w-[300px] lg:w-[232px] aspect-[4/3] flex-shrink-0 rounded-xl overflow-hidden bg-white"
               style={{ boxShadow: '0 0 0 1px rgba(148,163,184,0.35), 4px 5px 14px rgba(163,177,198,0.6)' }}
             >
               <source type="image/avif" srcSet={`${base}images/templates/${t.thumb}-480.avif 480w, ${base}images/templates/${t.thumb}-960.avif 960w`} sizes={THUMB_SIZES} />
@@ -217,10 +217,10 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
                   <span className="text-[11px] lg:text-[13px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 px-3 py-0.5 rounded-full">
                     {t.docId}
                   </span>
-                  <h2 className="text-lg lg:text-2xl font-bold text-slate-900 leading-snug mb-0!">{t.title}</h2>
+                  <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-slate-900 leading-snug mb-0!">{t.title}</h2>
                 </div>
-                <p className="text-sm lg:text-lg text-slate-500 leading-relaxed lg:leading-normal mb-0!">{t.desc}</p>
-                <p className="text-xs lg:text-base text-slate-400 mt-1.5 mb-0!">{t.type} · {t.size}</p>
+                <p className="text-sm md:text-base lg:text-lg text-slate-500 leading-relaxed lg:leading-normal mb-0!">{t.desc}</p>
+                <p className="text-xs md:text-sm lg:text-base text-slate-400 mt-1.5 mb-0!">{t.type} · {t.size}</p>
               </div>
               <motion.a
                 whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
