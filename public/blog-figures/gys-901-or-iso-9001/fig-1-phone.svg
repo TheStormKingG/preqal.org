@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="418" viewBox="0 0 360 418" role="img" aria-labelledby="t1p">
+  <title id="t1p">A side by side comparison of GYS 901 and ISO 9001, showing who each is written for, who issues the certificate, how long it lasts and what it covers.</title>
+  <rect x="0" y="0" width="360" height="418" fill="#e0e5ec"/>
+  <path d="M12 58 V26 a12 12 0 0 1 12 -12 H162 a12 12 0 0 1 12 12 V58 Z" fill="#f59e0b"/>
+  <path d="M186 58 V26 a12 12 0 0 1 12 -12 H336 a12 12 0 0 1 12 12 V58 Z" fill="#0f172a"/>
+  <rect x="12" y="90" width="162" height="58" rx="8" fill="#ffffff"/>
+  <rect x="186" y="90" width="162" height="58" rx="8" fill="#ffffff"/>
+  <rect x="12" y="180" width="162" height="58" rx="8" fill="#ffffff"/>
+  <rect x="186" y="180" width="162" height="58" rx="8" fill="#ffffff"/>
+  <rect x="12" y="270" width="162" height="44" rx="8" fill="#ffffff"/>
+  <rect x="186" y="270" width="162" height="44" rx="8" fill="#ffffff"/>
+  <rect x="12" y="346" width="162" height="58" rx="8" fill="#ffffff"/>
+  <rect x="186" y="346" width="162" height="58" rx="8" fill="#ffffff"/>
+  <g font-family="Rubik, sans-serif">
+    <text x="93" y="43" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">GYS 901</text>
+    <text x="267" y="43" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff">ISO 9001</text>
+    <text x="14" y="80" font-size="14" font-weight="700" fill="#0f172a">Written for</text>
+    <text x="24" y="114" font-size="14" fill="#475569">Small businesses</text>
+    <text x="24" y="134" font-size="14" fill="#475569">in Guyana</text>
+    <text x="198" y="114" font-size="14" fill="#475569">Organisations of any</text>
+    <text x="198" y="134" font-size="14" fill="#475569">size, in any country</text>
+    <text x="14" y="170" font-size="14" font-weight="700" fill="#0f172a">Issued by</text>
+    <text x="24" y="204" font-size="14" fill="#475569">The Guyana National</text>
+    <text x="24" y="224" font-size="14" fill="#475569">Bureau of Standards</text>
+    <text x="198" y="204" font-size="14" fill="#475569">An independent</text>
+    <text x="198" y="224" font-size="14" fill="#475569">certification body</text>
+    <text x="14" y="260" font-size="14" font-weight="700" fill="#0f172a">Lasts</text>
+    <text x="24" y="299" font-size="19" font-weight="700" fill="#b45309">Two years</text>
+    <text x="198" y="299" font-size="19" font-weight="700" fill="#b45309">Three years</text>
+    <text x="14" y="336" font-size="14" font-weight="700" fill="#0f172a">Covers</text>
+    <text x="24" y="370" font-size="14" fill="#475569">Quality, and safety</text>
+    <text x="24" y="390" font-size="14" fill="#475569">at work</text>
+    <text x="198" y="380" font-size="14" fill="#475569">Quality</text>
+  </g>
+</svg>
