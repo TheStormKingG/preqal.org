@@ -73,7 +73,7 @@ jobs:
         run: |
           npx tsc --noEmit 2>&1 | grep -v "supabase/functions" | head -20 || true
           npm run lint
-          npx playwright test tests/zz-look.spec.ts --workers=4 --retries=0 --reporter=line
+          npx playwright test tests/zz-look.spec.ts tests/zz-hover.spec.ts tests/page-decks.spec.ts tests/tilt-card.spec.ts --workers=4 --retries=0 --reporter=line
 
       - name: Upload test report on failure
         if: failure()

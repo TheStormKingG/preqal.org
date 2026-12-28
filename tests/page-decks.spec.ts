@@ -158,7 +158,7 @@ test('the form slide is escapable even where the reCAPTCHA swallows swipes', asy
 
 /* A desktop slide holds more than a phone one, so Templates falls 1 / 3 / 2
    there — the hero carrying the workbook, the ZIP closing the last run — while
-   a phone still takes them two at a time. */
+   a tablet takes them two at a time and a phone one at a time. */
 const templateShape = (page: Page) =>
   page.evaluate(() => {
     const wrap = document.querySelector('main .relative.w-full.overflow-hidden')!;
@@ -189,22 +189,79 @@ test('desktop lays the templates out 1 / 3 / 2 and closes on the footer', async 
   expect(slides[3].text, 'and the footer closes it').toContain('All rights reserved');
 });
 
-test('a phone still takes the templates two at a time', async ({ page }) => {
+test('a phone gives each template a slide of its own', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/resources');
   const slides = await templateShape(page);
 
   expect(slides.map((s) => s.label)).toEqual([
     'Free templates',
-    'Templates 1 and 2',
-    'Templates 3 and 4',
-    'Templates 5 and 6',
+    'Template 1',
+    'Template 2',
+    'Template 3',
+    'Template 4',
+    'Template 5',
+    'Template 6',
     'Take it further',
     'Contact & info',
   ]);
   expect(slides[0].downloads, 'the phone hero carries no card').toBe(0);
+  for (const i of [1, 2, 3, 4, 5, 6]) expect(slides[i].downloads, `slide ${i} holds one`).toBe(1);
+});
+
+test('a tablet takes the templates two at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await open(page, '/resources');
+  const slides = await templateShape(page);
   for (const i of [1, 2, 3]) expect(slides[i].downloads, `slide ${i} holds two`).toBe(2);
 });
+
+/* Each card shows the file it downloads, whole, and stays inside its slide. */
+for (const [w, h] of [[1440, 900], [1024, 768], [768, 1024], [430, 740], [390, 844], [375, 667], [375, 620], [320, 568]]) {
+  test(`every template card shows its picture and fits its slide at ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, '/resources');
+    await page.evaluate(() => Promise.all(['400', '500', '700', '800'].map((x) => document.fonts.load(`${x} 16px Rubik`))));
+    await page.locator('[data-template-card] img').evaluateAll((els) => els.forEach((e) => ((e as HTMLImageElement).loading = 'eager')));
+    await expect
+      .poll(() => page.locator('[data-template-card] img').evaluateAll((els) => els.filter((e) => (e as HTMLImageElement).naturalWidth > 0).length))
+      .toBe(6);
+    const cards = await page.locator('[data-template-card]').evaluateAll((els) =>
+      els.map((el) => {
+        const img = el.querySelector('img')!;
+        const fit = el.closest('.deck-fit')!.getBoundingClientRect();
+        const slide = el.closest('.deck-slide') as HTMLElement;
+        const box = slide.getBoundingClientRect();
+        const pad = getComputedStyle(slide);
+        const card = el.getBoundingClientRect();
+        return {
+          file: decodeURIComponent(el.querySelector('a[download]')!.getAttribute('href')!),
+          picture: img.currentSrc.split('/').pop()!,
+          alt: img.alt,
+          shape: img.offsetWidth / img.offsetHeight,
+          over: Math.max(box.top + parseFloat(pad.paddingTop) - fit.top, fit.bottom - (box.bottom - parseFloat(pad.paddingBottom))),
+          sides: Math.min(card.left, window.innerWidth - card.right),
+        };
+      }),
+    );
+    const pairs = [
+      ['Business-Plan-Workbook', 'business-plan-workbook'],
+      ['QHSE Policy', 'qhse-policy'],
+      ['Document Control Procedure', 'document-control-procedure'],
+      ['Document Master Register', 'document-master-register'],
+      ['Competency Register', 'competency-register'],
+      ['Risk Assessment Register', 'risk-assessment-register'],
+    ];
+    cards.forEach((c, i) => {
+      expect(c.file).toContain(pairs[i][0]);
+      expect(c.picture, 'the picture is of the file on the same card').toContain(pairs[i][1]);
+      expect(c.alt.length).toBeGreaterThan(10);
+      expect(Math.abs(c.shape - 4 / 3), 'shown whole, at its own shape').toBeLessThan(0.02);
+      expect(c.over, `${c.file} runs past its slide`).toBeLessThanOrEqual(1);
+      expect(c.sides, 'inside the screen on both sides').toBeGreaterThanOrEqual(8);
+    });
+  });
+}
 
 test('from lg up the form stands as two columns on one slide', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

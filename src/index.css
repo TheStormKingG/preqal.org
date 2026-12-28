@@ -473,6 +473,23 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
 }
 
 
+/* A SINGLE CARD — a phone's Templates slide holds one card, about 515px tall
+   at 375 to 430 wide, so it has room the shared ladder does not know about and
+   can stay at full size on all but the shortest screens. Widths under 640px
+   only, where that slide exists. */
+@media (max-width: 639px) {
+  .deck-fit.deck-single { transform: none; }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .deck-fit.deck-single { transform: scale(0.94); }
+}
+@media (max-width: 639px) and (max-height: 640px) {
+  .deck-fit.deck-single { transform: scale(0.86); }
+}
+@media (max-width: 639px) and (max-height: 580px) {
+  .deck-fit.deck-single { transform: scale(0.78); }
+}
+
 /* ── Home deck — phase media is a shallow banner on phones, 4:3 from lg up ── */
 .phase-media { aspect-ratio: 2 / 1; }
 @media (min-width: 640px) { .phase-media { aspect-ratio: 16 / 9; } }

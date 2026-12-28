@@ -208,16 +208,19 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
                 decoding="async"
               />
             </picture>
+            {/* mb-0! below: the phone text rhythm in index.css puts a margin
+                under every heading and paragraph, which pushed the title off
+                its badge's line. */}
             <div className="flex-grow min-w-0 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
               <div className="flex-grow min-w-0">
                 <div className="flex items-center gap-x-3 gap-y-1.5 mb-1.5 lg:mb-2 flex-wrap">
                   <span className="text-[11px] lg:text-[13px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 px-3 py-0.5 rounded-full">
                     {t.docId}
                   </span>
-                  <h2 className="text-lg lg:text-2xl font-bold text-slate-900 leading-snug">{t.title}</h2>
+                  <h2 className="text-lg lg:text-2xl font-bold text-slate-900 leading-snug mb-0!">{t.title}</h2>
                 </div>
-                <p className="text-sm lg:text-lg text-slate-500 leading-relaxed lg:leading-normal line-clamp-3 sm:line-clamp-none">{t.desc}</p>
-                <p className="text-xs lg:text-base text-slate-400 mt-1 lg:mt-1.5">{t.type} · {t.size}</p>
+                <p className="text-sm lg:text-lg text-slate-500 leading-relaxed lg:leading-normal mb-0!">{t.desc}</p>
+                <p className="text-xs lg:text-base text-slate-400 mt-1.5 mb-0!">{t.type} · {t.size}</p>
               </div>
               <motion.a
                 whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
@@ -294,11 +297,11 @@ const NextStep: React.FC<{ openWhatsApp: (source?: unknown) => void }> = ({ open
 );
 
 /** A slide holding a run of cards, and whatever the page wants under them. */
-const cardSlide = (label: string, body: React.ReactNode): DeckSlide => ({
+const cardSlide = (label: string, body: React.ReactNode, fit = ''): DeckSlide => ({
   label,
   node: (
     <div className="h-full flex items-center px-4 sm:px-6">
-      <div className="w-full max-w-6xl mx-auto deck-fit">{body}</div>
+      <div className={`w-full max-w-6xl mx-auto deck-fit ${fit}`}>{body}</div>
     </div>
   ),
 });
@@ -336,6 +339,7 @@ const Resources: React.FC = () => {
           cardSlide(
             perSlide === 1 ? `Template ${from + 1}` : `Templates ${from + 1} and ${from + 2}`,
             <TemplateCards items={TEMPLATES.slice(from, from + perSlide)} base={base} />,
+            perSlide === 1 ? 'deck-single' : '',
           ),
         ),
         cardSlide(
