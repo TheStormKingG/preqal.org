@@ -51,7 +51,7 @@ const TEMPLATES: TemplateDoc[] = [
     desc: 'How documents get created, approved, updated, and retired — the backbone procedure auditors always check first.',
     file: 'YOUR-PRO-01-IMS Document Control Procedure.docx',
     type: 'Word',
-    size: '2 MB',
+    size: '255 KB',
   },
   {
     thumb: 'document-master-register',
@@ -257,7 +257,7 @@ const DownloadAll: React.FC<{ base: string }> = ({ base }) => (
       </div>
       <div className="flex-grow">
         <p className="text-base font-bold text-slate-900">Want everything at once?</p>
-        <p className="text-sm text-slate-500">All six templates in one ZIP — 2.5 MB.</p>
+        <p className="text-sm text-slate-500">All six templates in one ZIP — 819 KB.</p>
       </div>
       <motion.a
         whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}

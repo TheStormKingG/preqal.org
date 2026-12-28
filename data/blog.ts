@@ -24,6 +24,10 @@ export type BlogBlock =
          generated weekly, have to be diffable in review, and the volume this
          repo lives on has repeatedly reached 100%. */
       src: string;
+      /* The same drawing laid out for a phone, shown below 512px. A 640px
+         drawing shrinks to about half there and its 16px words land under
+         9px. Same words, bigger type. */
+      phoneSrc?: string;
       alt: string;
       caption: string;
       /* Declared placement. The layout gate checks the rendered box against

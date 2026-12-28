@@ -65,14 +65,22 @@ const Block: React.FC<{ block: BlogBlock }> = ({ block }) => {
          the reading column, so sizing is arithmetic rather than a judgement. */
       return (
         <figure className={`mb-7 ${block.placement === 'wide' ? 'sm:-mx-8 lg:-mx-16' : ''}`}>
-          <img
-            src={`${import.meta.env.BASE_URL}${block.src.replace(/^\//, '')}`}
-            alt={block.alt}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-auto rounded-2xl"
-            style={{ boxShadow: '7px 8px 20px rgba(163,177,198,0.45), -4px -4px 14px rgba(255,255,255,0.9)' }}
-          />
+          <picture>
+            {block.phoneSrc && (
+              <source
+                media="(max-width: 511px)"
+                srcSet={`${import.meta.env.BASE_URL}${block.phoneSrc.replace(/^\//, '')}`}
+              />
+            )}
+            <img
+              src={`${import.meta.env.BASE_URL}${block.src.replace(/^\//, '')}`}
+              alt={block.alt}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto rounded-2xl"
+              style={{ boxShadow: '7px 8px 20px rgba(163,177,198,0.45), -4px -4px 14px rgba(255,255,255,0.9)' }}
+            />
+          </picture>
           <figcaption className="mt-2 text-sm text-slate-400 leading-relaxed">{block.caption}</figcaption>
         </figure>
       );
