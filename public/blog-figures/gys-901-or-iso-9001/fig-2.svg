@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" role="img" aria-labelledby="t2">
+  <title id="t2">A decision path with one question, whether a buyer has named ISO 9001, leading to ISO 9001 if yes and to GYS 901 as a first step if no.</title>
+  <rect x="0" y="0" width="640" height="380" fill="#e0e5ec"/>
+  <g fill="none" stroke="#a3b1c6" stroke-width="3">
+    <path d="M320 116 V150 H165 V206"/>
+    <path d="M320 150 H475 V206"/>
+  </g>
+  <path d="M157 200 L165 214 L173 200 Z M467 200 L475 214 L483 200 Z" fill="#a3b1c6"/>
+  <rect x="100" y="28" width="440" height="88" rx="14" fill="#0f172a"/>
+  <rect x="135" y="160" width="60" height="30" rx="15" fill="#b45309"/>
+  <rect x="445" y="160" width="60" height="30" rx="15" fill="#b45309"/>
+  <rect x="30" y="216" width="270" height="136" rx="14" fill="#ffffff"/>
+  <rect x="340" y="216" width="270" height="136" rx="14" fill="#ffffff"/>
+  <g font-family="Rubik, sans-serif" text-anchor="middle">
+    <text x="320" y="66" font-size="20" font-weight="700" fill="#ffffff">Has a buyer or a bid document</text>
+    <text x="320" y="94" font-size="20" font-weight="700" fill="#ffffff">asked you for ISO 9001?</text>
+    <text x="165" y="181" font-size="16" font-weight="700" fill="#ffffff">Yes</text>
+    <text x="475" y="181" font-size="16" font-weight="700" fill="#ffffff">No</text>
+    <text x="165" y="258" font-size="22" font-weight="700" fill="#b45309">ISO 9001</text>
+    <text x="165" y="292" font-size="16" fill="#475569">Hold the standard</text>
+    <text x="165" y="316" font-size="16" fill="#475569">the buyer has named.</text>
+    <text x="475" y="258" font-size="22" font-weight="700" fill="#b45309">GYS 901 first</text>
+    <text x="475" y="292" font-size="16" fill="#475569">Put the work in order now.</text>
+    <text x="475" y="316" font-size="16" fill="#475569">Move up when a buyer asks.</text>
+  </g>
+</svg>

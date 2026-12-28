@@ -1,0 +1,428 @@
+{
+  "slug": "gys-901-or-iso-9001",
+  "hero": {
+    "kicker": "QUALITY MANAGEMENT",
+    "h1": "GYS 901 or ISO 9001: which does a small firm in Guyana need?",
+    "standfirst": "Guyana has a quality certificate of its own, written for small businesses. It is not ISO 9001, and it doesn't replace it. Which one you need comes down to who is asking."
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "GYS 901 is a Guyanese certificate written for small businesses",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s1p1",
+          "text": "GYS 901 is a national standard for running a small business in an orderly way. The Guyana National Bureau of Standards wrote it for micro, small and medium-sized businesses, because many of them struggle with what ISO 9001 certification costs. The certificate is real. The Bureau audits your business and issues the paper in its own name."
+        },
+        {
+          "kind": "photo",
+          "id": "s1ph1",
+          "src": "blog-photos/gys-901-or-iso-9001/shopfront.800aaf08",
+          "alt": "A shop owner leaning on her counter, with the packed shelves of her small shop behind her.",
+          "caption": "GYS 901 was written with businesses this size in mind.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "Mkumbwa Jr",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/a-woman-sitting-at-a-counter-in-a-store-EOkN2pRjFsg",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s1p2",
+          "text": "It is also new. The first six companies earned it in 2025, and by April 2026 the Bureau was naming nine, among them a medical centre, a maker of sweets and snacks and a business consultancy. That is still a short list, so a buyer may not know the name when you show it."
+        },
+        {
+          "kind": "p",
+          "id": "s1p3",
+          "text": "The Bureau says the 2015 edition of ISO 9001 inspired GYS 901, but that it does not mirror what large international corporations have to do. It also brings in safety at work, which ISO 9001 leaves to other standards. That part is easy to miss. For a small workshop it may be the part that matters most."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "The two certificates come from different places and run on different clocks",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s2p1",
+          "text": "The first difference is who stands behind the paper. A GYS 901 certificate comes from the Guyana National Bureau of Standards. An ISO 9001 certificate comes from an independent certification body, because ISO writes the standard and does not certify anyone. That difference decides a lot."
+        },
+        {
+          "kind": "p",
+          "id": "s2p2",
+          "text": "Metro Office and Computer Supplies shows how that works in practice. During 2021 the Bureau gave the Guyanese company technical help with its system. The ISO 9001 certificate came in July 2022 from the National Certification Body of Jamaica. One helped and the other certified."
+        },
+        {
+          "kind": "figure",
+          "id": "s2f1",
+          "src": "blog-figures/gys-901-or-iso-9001/fig-1.svg",
+          "alt": "A side by side comparison of GYS 901 and ISO 9001, showing who each is written for, who issues the certificate, how long it lasts and what it covers.",
+          "caption": "The same idea, two certificates. The issuer and the clock are where they part.",
+          "placement": "inline",
+          "claimIds": [
+            "c1",
+            "c2",
+            "c7",
+            "c21",
+            "c26",
+            "c27"
+          ]
+        },
+        {
+          "kind": "p",
+          "id": "s2p3",
+          "text": "With ISO 9001 those two jobs stay apart. A consultant cannot sell you the certificate, and a certification body cannot build your system. GYS 901 is simpler on that point, because the Bureau offers the training, the technical help, the audit and the certificate, which gives a small firm one place to go."
+        },
+        {
+          "kind": "p",
+          "id": "s2p4",
+          "text": "The clocks differ too. GYS 901 is valid for two years and is monitored along the way. ISO 9001 normally runs for three, with a visit from the certification body in the years between. Neither one is for life."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "When a bid names ISO 9001, that is the one to hold",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s3p1",
+          "text": "Some buyers make the choice for you. Morris Archer, chief operating officer of CEVONS Waste Management, said in 2022 that because of the oil and gas sector almost every tender asked which certification the company held. His company went for ISO 9001. When a bid document names a standard, read it literally."
+        },
+        {
+          "kind": "p",
+          "id": "s3p2",
+          "text": "GYS 901 is not an ISO certificate and should never be described as one. A tender committee that finds the word ISO where it does not belong will wonder what else in the bid is wrong. Say exactly what you hold. An honest line about GYS 901 is worth more than a borrowed name, and it gives nobody a reason to doubt the rest."
+        },
+        {
+          "kind": "p",
+          "id": "s3p3",
+          "text": "Certificate mills live in the gap between the two. They offer an ISO 9001 certificate with no real audit behind it, to small firms that need one quickly for a bid. It looks like a shortcut. It is a dead end, because a serious buyer checks who issued the paper and who accredited them."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "When nobody has named a standard, GYS 901 is a fair first step",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s4p1",
+          "text": "If no customer has asked for ISO 9001, start with what the business needs. The Bureau calls GYS 901 a realistic starting point for small businesses that want to put their work in order, and a stepping stone for owners who want ISO 9001 later. That is sound advice."
+        },
+        {
+          "kind": "figure",
+          "id": "s4f1",
+          "src": "blog-figures/gys-901-or-iso-9001/fig-2.svg",
+          "alt": "A decision path with one question, whether a buyer has named ISO 9001, leading to ISO 9001 if yes and to GYS 901 as a first step if no.",
+          "caption": "One question settles most cases.",
+          "placement": "inline",
+          "claimIds": [
+            "c8",
+            "c12",
+            "c25"
+          ]
+        },
+        {
+          "kind": "p",
+          "id": "s4p2",
+          "text": "J&W Training and Consultancy trains heavy equipment operators in Georgetown, Linden, Berbice and Essequibo, and before GYS 901 it relied largely on experience and informal processes. Then it tightened its documents and records, and set up a steadier way to track whether customers were satisfied. None of that is wasted later. An ISO 9001 auditor would ask to see the same things."
+        },
+        {
+          "kind": "photo",
+          "id": "s4ph1",
+          "src": "blog-photos/gys-901-or-iso-9001/check-sheet.b43bf330",
+          "alt": "A technician in a black jacket and knitted cap filling in a printed check sheet beside a piece of industrial equipment.",
+          "caption": "A record filled in on the job counts under either standard.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "TECNIC Bioprocess Solutions",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/a-man-is-writing-by-a-car-NbEVXgI5C6U",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s4p3",
+          "text": "You could do this without a consultant, and some firms do. The Bureau has its own technical help for GYS 901, and says such programmes typically take six to twelve months. A consultant mainly buys you speed. The two standards are rungs on one ladder, and there is no sense in paying to stand on a rung you do not need."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "Four things to do before you fill in the form",
+      "blocks": [
+        {
+          "kind": "p",
+          "id": "s5p1",
+          "text": "The GYS 901 application form is public, and it shows you what the Bureau wants to know. It asks which manuals you use, how many people you employ and how long your system has been running, and that last question is the hard one. A new system has nothing to show."
+        },
+        {
+          "kind": "list",
+          "id": "s5l1",
+          "ordered": true,
+          "items": [
+            "Ask your three biggest customers which certificate, if any, they would want to see.",
+            "Write down how your main jobs are done, and keep the records for a full quarter.",
+            "Ask the Bureau for its fee in writing, because neither its web page nor its form states one.",
+            "Ask whether GYS 901 will be revised, because a 2026 edition has replaced the ISO 9001 edition that inspired it."
+          ]
+        },
+        {
+          "kind": "photo",
+          "id": "s5ph1",
+          "src": "blog-photos/gys-901-or-iso-9001/the-call.1c61c688",
+          "alt": "A business owner in a shirt and tie on the phone, writing notes in a notebook beside an open laptop and a cup of coffee.",
+          "caption": "One call to a customer can tell you which certificate you need.",
+          "placement": "wide",
+          "width": 2400,
+          "height": 1600,
+          "credit": {
+            "photographer": "Vitaly Gariev",
+            "source": "Unsplash",
+            "sourceUrl": "https://unsplash.com/photos/man-on-phone-taking-notes-at-desk-P08ADyMEr18",
+            "license": "Unsplash License"
+          }
+        },
+        {
+          "kind": "p",
+          "id": "s5p2",
+          "text": "The first answer settles most of it. If a customer says ISO 9001, put your money there. If nobody names a standard, GYS 901 gives a small business a reason to get organised and a national certificate to show for it. The form can wait a week."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "f1",
+      "q": "What is GYS 901?",
+      "a": "It is the national quality management standard for micro, small and medium-sized businesses in Guyana. The Guyana National Bureau of Standards wrote it, audits against it and issues the certificate, which is valid for two years."
+    },
+    {
+      "id": "f2",
+      "q": "Is GYS 901 the same as ISO 9001?",
+      "a": "No. ISO 9001 inspired it, but GYS 901 was written for smaller Guyanese businesses and is certified by the Guyana National Bureau of Standards. An ISO 9001 certificate comes from an independent certification body."
+    },
+    {
+      "id": "f3",
+      "q": "Can I use a GYS 901 certificate in a tender that asks for ISO 9001?",
+      "a": "Do not count on it. A bid that names ISO 9001 is asking for ISO 9001. Put the question to the buyer in writing before the closing date."
+    },
+    {
+      "id": "f4",
+      "q": "How much does GYS 901 certification cost?",
+      "a": "The Bureau does not state a fee on its web page or its application form. Applicants agree to pay the fee it sets, so ask for the figure in writing before you apply."
+    }
+  ],
+  "closing": {
+    "text": "If ISO 9001 is where you need to be, Systems Builder™ builds the system with your team and ends with a mock audit. If you are not sure yet, the Risk Scan™ shows what your business already has and what is missing. Dr. Gravesande can read your last bid document with you and tell you which certificate it is asking for.",
+    "ctaLabel": "Ask Dr. Gravesande which certificate your bids need",
+    "ctaHref": "/contact"
+  },
+  "sources": [
+    {
+      "claimId": "c1",
+      "url": "https://gnbsgy.com/certification/gnbs-901-quality-certification/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "designed specifically for MSMEs in Guyana",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c2",
+      "url": "https://gnbsgy.com/certification/gnbs-901-quality-certification/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "Certification is valid for 2 year and is monitored.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c3",
+      "url": "https://gnbsgy.com/certification/gnbs-901-quality-certification/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "However, these enterprises often struggle with the high certification costs",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c4",
+      "url": "https://gnbsgy.com/gys-901-guyanas-local-qms-standard-for-msmes/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "GYS 901 was inspired by the ISO 9001:2015 Quality Management Systems",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c5",
+      "url": "https://gnbsgy.com/gys-901-guyanas-local-qms-standard-for-msmes/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "it was not designed to mirror the requirements of large international corporations",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c6",
+      "url": "https://gnbsgy.com/gys-901-guyanas-local-qms-standard-for-msmes/",
+      "publisher": "Guyana National Bureau of Standards",
+      "quote": "GNBS offers technical assistance, training, audit, and certification services for the implementation of GYS 901.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c7",
+      "url": "https://kaieteurnewsonline.com/2025/07/27/gys-901-guyanas-local-qms-standard-for-msmes/",
+      "publisher": "Kaieteur News, GNBS in Focus",
+      "quote": "GYS 901 plays an important role in ensuring businesses meet requirements for quality and occupational safety and health.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c8",
+      "url": "https://kaieteurnewsonline.com/2025/07/27/gys-901-guyanas-local-qms-standard-for-msmes/",
+      "publisher": "Kaieteur News, GNBS in Focus",
+      "quote": "It serves as a realistic starting point for small businesses looking to formalise their operations",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c9",
+      "url": "https://gnbsgy.com/wp-content/uploads/2024/07/GYS-901-Application-form-1.pdf",
+      "publisher": "Guyana National Bureau of Standards, GYS 901 application form",
+      "quote": "Please identify the Manuals used in the organization",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c10",
+      "url": "https://gnbsgy.com/wp-content/uploads/2024/07/GYS-901-Application-form-1.pdf",
+      "publisher": "Guyana National Bureau of Standards, GYS 901 application form",
+      "quote": "How long was the management system implemented?",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c11",
+      "url": "https://gnbsgy.com/wp-content/uploads/2024/07/GYS-901-Application-form-1.pdf",
+      "publisher": "Guyana National Bureau of Standards, GYS 901 application form",
+      "quote": "I/We agree to pay the fee as prescribed by the GNBS",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c12",
+      "url": "https://guyanachronicle.com/2025/01/27/more-than-50-companies-certified-under-gnbs/",
+      "publisher": "Guyana Chronicle",
+      "quote": "It provides a steppingstone to businesses whose owners would like to later pursue",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c13",
+      "url": "https://guyanatimesgy.com/gnbs-records-major-achievements-in-2025-unveils-expanded-vision-for-2026",
+      "publisher": "Guyana Times",
+      "quote": "in 2025, for the first time, six companies were awarded the new GYS 901 certification",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c14",
+      "url": "https://kaieteurnewsonline.com/2026/04/12/synergy-weight-loss-centre-medical-spa-among-several-businesses-gnbs-gys-901-certified/",
+      "publisher": "Kaieteur News",
+      "quote": "one of the nine (9) businesses that have achieved certification to the GYS 901",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c15",
+      "url": "https://kaieteurnewsonline.com/2026/04/12/synergy-weight-loss-centre-medical-spa-among-several-businesses-gnbs-gys-901-certified/",
+      "publisher": "Kaieteur News",
+      "quote": "Other businesses that have attained certification so far are Satro Medical Centre, Evolve Business Solutions Inc.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c16",
+      "url": "https://guyanachronicle.com/2025/11/30/maliyahs-kitchen-a-taste-of-tradition-meeting-excellent-standard-requirements/",
+      "publisher": "Guyana Chronicle",
+      "quote": "They then decided to start producing Mithai, Milk Powder Fudge, and Sal Sev",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c17",
+      "url": "https://kaieteurnewsonline.com/2026/01/18/gnbs-technical-assistance-programme-is-empowering-businesses-through-standards/",
+      "publisher": "Kaieteur News",
+      "quote": "the programme typically spans six to twelve months, depending on the scope and complexity",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c18",
+      "url": "https://guyanachronicle.com/2026/07/18/jw-training-and-consultancy-enhances-operations/",
+      "publisher": "Guyana Chronicle",
+      "quote": "Before implementing GYS 901, the organisation relied largely on experience and informal processes.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c19",
+      "url": "https://guyanachronicle.com/2026/07/18/jw-training-and-consultancy-enhances-operations/",
+      "publisher": "Guyana Chronicle",
+      "quote": "We improved document control, strengthened our record-keeping system and introduced more structured methods for monitoring",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c20",
+      "url": "https://guyanachronicle.com/2026/07/18/jw-training-and-consultancy-enhances-operations/",
+      "publisher": "Guyana Chronicle",
+      "quote": "having trained nearly 500 operators across Georgetown, Linden, Berbice and Essequibo",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c21",
+      "url": "https://www.iso.org/certification.html?lang=4",
+      "publisher": "International Organization for Standardization",
+      "quote": "ISO does not perform certification or issue certificates",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c22",
+      "url": "https://www.iso.org/quality-management/iso-9001-2026",
+      "publisher": "International Organization for Standardization",
+      "quote": "Organizations certified to ISO 9001:2015 will have three years to move to ISO 9001:2026.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c23",
+      "url": "https://www.stabroeknews.com/2022/07/15/news/guyana/metro-awarded-iso-certification-by-jamaica-body/",
+      "publisher": "Stabroek News",
+      "quote": "Metro Office and Computer Supplies (Metro) was on Tuesday evening presented with its ISO 9001:2015 Quality Management Systems",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c24",
+      "url": "https://www.stabroeknews.com/2022/07/15/news/guyana/metro-awarded-iso-certification-by-jamaica-body/",
+      "publisher": "Stabroek News",
+      "quote": "the Bureau during 2021 worked with the Metro Team providing Technical Assistance",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c25",
+      "url": "https://www.kaieteurnewsonline.com/2022/04/10/gnbs-technical-assistance-leads-cevons-to-iso-certification/",
+      "publisher": "Kaieteur News",
+      "quote": "almost every job for tender or invitation for bids, they will ask",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c27",
+      "url": "https://www.iso.org/quality-management/iso-9001-2026",
+      "publisher": "International Organization for Standardization",
+      "quote": "Any organization, regardless of its size, sector or activities",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "claimId": "c26",
+      "url": "https://website.crosq.org/slbs-aces-surveillance-audit-for-iso-90012015-certification/",
+      "publisher": "CARICOM Regional Organisation for Standards and Quality",
+      "quote": "first year surveillance audit for the three-year certification",
+      "retrieved": "2026-12-28"
+    }
+  ],
+  "relatedGuides": [
+    "iso-9001-cost-guyana"
+  ],
+  "relatedServices": [
+    "systems-builder",
+    "risk-scan"
+  ]
+}
