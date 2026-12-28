@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, FileText, ShieldCheck, ClipboardList, AlertTriangle, GraduationCap, FolderDown, ArrowRight, BookOpen } from 'lucide-react';
+import { Download, FolderDown, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import SEO from '../components/SEO';
@@ -10,7 +10,10 @@ import { trackEvent } from '../src/analytics/ga';
 
 /* ─── Free template library — direct downloads, no form ─── */
 interface TemplateDoc {
-  icon: React.ReactNode;
+  /** Picture of the file itself, in public/images/templates/ (see
+      scripts/generate-template-thumbs.py). */
+  thumb: string;
+  thumbAlt: string;
   docId: string;
   title: string;
   desc: string;
@@ -21,7 +24,8 @@ interface TemplateDoc {
 
 const TEMPLATES: TemplateDoc[] = [
   {
-    icon: <BookOpen className="h-5 w-5 text-amber-600" />,
+    thumb: 'business-plan-workbook',
+    thumbAlt: 'First page of the Business Plan Workbook',
     docId: 'BPW-01',
     title: 'Business Plan Workbook',
     desc: 'A fill-in workbook that walks you through a complete business plan — your offer, market, the money, and a built-in quality system. Built for our Sunday training sessions.',
@@ -30,7 +34,8 @@ const TEMPLATES: TemplateDoc[] = [
     size: '443 KB',
   },
   {
-    icon: <ShieldCheck className="h-5 w-5 text-amber-600" />,
+    thumb: 'qhse-policy',
+    thumbAlt: 'First page of the QHSE policy template',
     docId: 'POL-01',
     title: 'IMS QHSE Policy',
     desc: 'Your top-level quality, health, safety & environment policy — the document every management system starts with.',
@@ -39,7 +44,8 @@ const TEMPLATES: TemplateDoc[] = [
     size: '29 KB',
   },
   {
-    icon: <ClipboardList className="h-5 w-5 text-amber-600" />,
+    thumb: 'document-control-procedure',
+    thumbAlt: 'Cover page of the document control procedure template',
     docId: 'PRO-01',
     title: 'IMS Document Control Procedure',
     desc: 'How documents get created, approved, updated, and retired — the backbone procedure auditors always check first.',
@@ -48,7 +54,8 @@ const TEMPLATES: TemplateDoc[] = [
     size: '2 MB',
   },
   {
-    icon: <FileText className="h-5 w-5 text-amber-600" />,
+    thumb: 'document-master-register',
+    thumbAlt: 'Top of the document master register spreadsheet',
     docId: 'RGS-01',
     title: 'IMS Document Master Register',
     desc: 'One register that tracks every document in your system — number, version, owner, and review date.',
@@ -57,7 +64,8 @@ const TEMPLATES: TemplateDoc[] = [
     size: '77 KB',
   },
   {
-    icon: <GraduationCap className="h-5 w-5 text-amber-600" />,
+    thumb: 'competency-register',
+    thumbAlt: 'Training topics in the competency register spreadsheet',
     docId: 'RGS-05',
     title: 'IMS Competency Register',
     desc: 'Track who is trained on what, when they were assessed, and when refreshers are due.',
@@ -66,7 +74,8 @@ const TEMPLATES: TemplateDoc[] = [
     size: '36 KB',
   },
   {
-    icon: <AlertTriangle className="h-5 w-5 text-amber-600" />,
+    thumb: 'risk-assessment-register',
+    thumbAlt: 'Risk scoring grid in the risk assessment register spreadsheet',
     docId: 'RGS-08',
     title: 'IMS Risk Assessment Register',
     desc: 'Name your risks, score them, assign controls — the register that turns worry into a plan.',
@@ -76,6 +85,10 @@ const TEMPLATES: TemplateDoc[] = [
   },
 ];
 
+
+/* The picture is the card's full width on a phone and 232px beside the words
+   from sm up. */
+const THUMB_SIZES = '(min-width: 640px) 232px, calc(100vw - 68px)';
 
 /* ─── Page blocks, shared by the scrolling layout and the mobile deck ─── */
 
@@ -167,7 +180,8 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
           <motion.div
             whileHover={{ y: -3, boxShadow: '10px 12px 28px rgba(163,177,198,0.52), -5px -5px 18px rgba(255,255,255,0.95)' }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-            className="rounded-2xl p-5 sm:p-6 flex items-start sm:items-center gap-4 flex-col sm:flex-row"
+            data-template-card
+            className="rounded-2xl p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 lg:gap-7"
             style={{
               background: 'rgba(255,255,255,0.72)',
               backdropFilter: 'blur(16px)',
@@ -176,33 +190,47 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
               border: '1.5px solid rgba(255,255,255,0.92)',
             }}
           >
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: '#e0e5ec', boxShadow: 'inset 3px 3px 8px rgba(163,177,198,0.5), inset -3px -3px 8px rgba(255,255,255,0.85)' }}
+            {/* The file itself, so a reader sees what they will get. The box
+                holds the pictures' own 4:3, so nothing is cropped off. */}
+            <picture
+              className="block w-full sm:w-[232px] aspect-[4/3] flex-shrink-0 rounded-xl overflow-hidden bg-white"
+              style={{ boxShadow: '0 0 0 1px rgba(148,163,184,0.35), 4px 5px 14px rgba(163,177,198,0.6)' }}
             >
-              {t.icon}
-            </div>
-            <div className="flex-grow min-w-0">
-              <div className="flex items-center gap-2.5 mb-1 flex-wrap">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 px-2.5 py-0.5 rounded-full">
-                  {t.docId}
-                </span>
-                <h2 className="text-base font-bold text-slate-900">{t.title}</h2>
+              <source type="image/avif" srcSet={`${base}images/templates/${t.thumb}-480.avif 480w, ${base}images/templates/${t.thumb}-960.avif 960w`} sizes={THUMB_SIZES} />
+              <source type="image/webp" srcSet={`${base}images/templates/${t.thumb}-480.webp 480w, ${base}images/templates/${t.thumb}-960.webp 960w`} sizes={THUMB_SIZES} />
+              <img
+                src={`${base}images/templates/${t.thumb}-480.webp`}
+                alt={t.thumbAlt}
+                className="block w-full h-full object-cover"
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <div className="flex-grow min-w-0 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
+              <div className="flex-grow min-w-0">
+                <div className="flex items-center gap-x-3 gap-y-1.5 mb-1.5 lg:mb-2 flex-wrap">
+                  <span className="text-[11px] lg:text-[13px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 px-3 py-0.5 rounded-full">
+                    {t.docId}
+                  </span>
+                  <h2 className="text-lg lg:text-2xl font-bold text-slate-900 leading-snug">{t.title}</h2>
+                </div>
+                <p className="text-sm lg:text-lg text-slate-500 leading-relaxed lg:leading-normal line-clamp-3 sm:line-clamp-none">{t.desc}</p>
+                <p className="text-xs lg:text-base text-slate-400 mt-1 lg:mt-1.5">{t.type} · {t.size}</p>
               </div>
-              <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 sm:line-clamp-none">{t.desc}</p>
-              <p className="text-xs text-slate-400 mt-1">{t.type} · {t.size}</p>
+              <motion.a
+                whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                href={`${base}templates/${encodeURIComponent(t.file)}`}
+                onClick={() => trackEvent('template_download', { doc_id: t.docId, title: t.title, scope: 'single' })}
+                download
+                className="inline-flex items-center justify-center gap-2 lg:gap-2.5 w-full sm:w-auto sm:self-start lg:self-auto px-6 lg:px-7 py-3 lg:py-3.5 rounded-xl text-slate-900 font-bold text-base lg:text-lg flex-shrink-0"
+                style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
+              >
+                <Download className="h-5 w-5" /> Download
+              </motion.a>
             </div>
-            <motion.a
-              whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 22 }}
-              href={`${base}templates/${encodeURIComponent(t.file)}`}
-              onClick={() => trackEvent('template_download', { doc_id: t.docId, title: t.title, scope: 'single' })}
-              download
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm flex-shrink-0"
-              style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
-            >
-              <Download className="h-4 w-4" /> Download
-            </motion.a>
           </motion.div>
         </CardEntrance>
       ))}
@@ -270,7 +298,7 @@ const cardSlide = (label: string, body: React.ReactNode): DeckSlide => ({
   label,
   node: (
     <div className="h-full flex items-center px-4 sm:px-6">
-      <div className="w-full max-w-3xl mx-auto deck-fit">{body}</div>
+      <div className="w-full max-w-6xl mx-auto deck-fit">{body}</div>
     </div>
   ),
 });
@@ -279,9 +307,11 @@ const Resources: React.FC = () => {
   const base = import.meta.env.BASE_URL;
   const { openWhatsApp } = useWhatsApp();
   /* A desktop slide holds more, so the six templates fall 1 / 3 / 2 there with
-     the hero carrying the first and the ZIP closing the last. A phone takes
-     them two at a time and gives the closing note its own slide. */
+     the hero carrying the first and the ZIP closing the last. A tablet takes
+     them two at a time and gives the closing note its own slide. A phone gives
+     each one a slide of its own, so its picture can run the full width. */
   const phone = useBelowWidth();
+  const perSlide = useBelowWidth(640) ? 1 : 2;
 
   const footerSlide: DeckSlide = {
     label: 'Contact & info',
@@ -302,10 +332,10 @@ const Resources: React.FC = () => {
             </div>
           ),
         },
-        ...[0, 2, 4].map((from) =>
+        ...Array.from({ length: TEMPLATES.length / perSlide }, (_, k) => k * perSlide).map((from) =>
           cardSlide(
-            `Templates ${from + 1} and ${from + 2}`,
-            <TemplateCards items={TEMPLATES.slice(from, from + 2)} base={base} />,
+            perSlide === 1 ? `Template ${from + 1}` : `Templates ${from + 1} and ${from + 2}`,
+            <TemplateCards items={TEMPLATES.slice(from, from + perSlide)} base={base} />,
           ),
         ),
         cardSlide(
@@ -322,7 +352,7 @@ const Resources: React.FC = () => {
           label: 'Free templates',
           node: (
             <div className="h-full flex items-center px-4 sm:px-6">
-              <div className="w-full max-w-3xl mx-auto deck-fit">
+              <div className="w-full max-w-6xl mx-auto deck-fit">
                 <Hero />
                 <TemplateCards items={TEMPLATES.slice(0, 1)} base={base} />
               </div>
