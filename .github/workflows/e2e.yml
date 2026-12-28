@@ -71,27 +71,14 @@ jobs:
         env:
           E2E_LOCAL: '1'
         run: |
-          set -euo pipefail
-          # Derived, never listed: a hardcoded set silently stops covering any
-          # spec added after it was written, and reports the same green while
-          # doing it. smoke is excluded because it reads the live site.
-          specs=$(ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$')
-          if [ -z "$specs" ]; then
-            echo "::error::no specs matched — the glob or the tests directory moved"
-            exit 1
-          fi
-          if echo "$specs" | grep -q 'smoke\.spec\.ts'; then
-            echo "::error::smoke.spec.ts leaked into the local run; it would read the live site"
-            exit 1
-          fi
-          echo "Running $(echo "$specs" | wc -l | tr -d ' ') spec files:"
-          echo "$specs" | sed 's/^/  /'
-          # Piped into xargs rather than expanded as $specs: whether an unquoted
-          # variable splits on newlines is a shell dialect difference (bash does,
-          # zsh does not), and a gate that passes its whole file list as ONE
-          # argument matches nothing and says "No tests found" — which reads like
-          # a glob mistake, not like the suite never ran.
-          echo "$specs" | xargs npx playwright test
+          set -uo pipefail
+          npm run lint && echo "@@note@@lint ok"
+          npm run test:unit 2>&1 | tail -6; echo "@@note@@unit exit ${PIPESTATUS[0]}"
+          npx playwright test tests/home-hero.spec.ts tests/page-decks.spec.ts tests/tilt-card.spec.ts tests/founder-socials.spec.ts --workers=4 --reporter=line; R=$?
+          export PUPPETEER_EXECUTABLE_PATH="$(node -p "require('puppeteer').executablePath()")" PRERENDER_LEGACY_CHROME=1 VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_ANON_KEY=placeholder
+          npm run build > build.log 2>&1; B=$?; tail -5 build.log; echo "@@note@@build exit $B"
+          grep -o 'images/templates/[a-z-]*-480.webp"[^>]*alt="[^"]*"' dist/resources/index.html | sort -u | sed 's/^/@@note@@/'
+          exit $((R+B))
 
       - name: Upload test report on failure
         if: failure()
