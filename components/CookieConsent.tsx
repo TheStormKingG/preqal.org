@@ -35,7 +35,7 @@ const CookieConsent: React.FC = () => {
              short line and two small buttons. From sm up the same bar with the
              full sentence. It used to be a floating card on desktop, and on a
              first visit that card sat over the phase cards' buttons. */
-          className="fixed bottom-0 left-0 right-0 z-[150] px-3 py-2.5 sm:px-6 sm:py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.15)]"
+          className="fixed bottom-0 left-0 right-0 z-[150] px-3 py-2 sm:px-6 sm:py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.15)]"
           style={{ background: '#e0e5ec' }}
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -51,7 +51,9 @@ const CookieConsent: React.FC = () => {
                 Privacy Policy
               </Link>.
             </p>
-            <p className="sm:hidden flex-1 min-w-0 text-xs text-slate-600 leading-snug">
+            {/* The site's phone rule for <p> (index.css) adds a 1rem bottom gap
+                and looser lines, and it outranks plain utilities. Hence the "!". */}
+            <p className="sm:hidden flex-1 min-w-0 text-xs text-slate-600 leading-snug! mb-0!">
               We count visits. Google Analytics only if you say yes.{' '}
               <Link to={href('/privacy-policy')} className="text-amber-600 font-semibold underline">
                 Privacy
@@ -61,7 +63,7 @@ const CookieConsent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => choose('granted')}
-                className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-900 text-xs sm:text-sm font-bold"
+                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-900 text-xs sm:text-sm font-bold"
                 style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '3px 3px 10px rgba(217,119,6,0.35)' }}
               >
                 <span className="sm:hidden">Accept</span>
@@ -70,7 +72,7 @@ const CookieConsent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => choose('denied')}
-                className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 text-xs sm:text-sm font-semibold"
+                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 text-xs sm:text-sm font-semibold"
                 style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
               >
                 Decline

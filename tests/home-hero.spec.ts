@@ -98,6 +98,22 @@ test('the cookie notice is a thin bar on a phone', async ({ page }) => {
   expect(button!.y + button!.height, 'the hero button stays clear of it').toBeLessThan(box!.y);
 });
 
+/* Narrower phones wrap the sentence onto a third line, so the bar is measured
+   there too. The buttons keep a 44px tap height at every phone width. */
+for (const width of [360, 375, 390]) {
+  test(`the cookie notice stays thin and easy to tap at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+    const bar = page.getByRole('dialog', { name: 'Cookie consent' });
+    await expect(bar).toBeVisible({ timeout: 5000 });
+    expect((await bar.boundingBox())!.height, 'one thin bar, not a card').toBeLessThan(70);
+    for (const name of ['Accept', 'Decline']) {
+      const button = await bar.getByRole('button', { name }).boundingBox();
+      expect(button!.height, `${name} is easy to tap`).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
 test('the retired story heading is gone from both views', async ({ page }) => {
   for (const [w, h] of [[390, 844], [1440, 900]] as const) {
     await open(page, w, h);
