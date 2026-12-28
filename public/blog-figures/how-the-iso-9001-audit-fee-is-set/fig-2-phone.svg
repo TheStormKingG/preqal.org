@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="382" viewBox="0 0 360 382" role="img" aria-labelledby="p2">
+  <title id="p2">A bar chart of audit days across one certificate cycle for a firm of twenty-five people, with three days at certification, about one day in each surveillance year and about two at recertification.</title>
+  <rect x="0" y="0" width="360" height="382" fill="#e0e5ec"/>
+  <text x="16" y="34" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Audit days across one cycle,</text>
+  <text x="16" y="57" font-family="Rubik, sans-serif" font-size="18" font-weight="700" fill="#0f172a">25 people</text>
+  <text x="23" y="92" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#475569">Certification</text>
+  <rect x="16" y="100" width="234" height="32" rx="7" fill="#b45309"/>
+  <text x="260" y="123" font-family="Rubik, sans-serif" font-size="19" font-weight="700" fill="#0f172a">3</text>
+  <text x="23" y="158" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#475569">Surveillance 1</text>
+  <rect x="16" y="166" width="78" height="32" rx="7" fill="#f59e0b"/>
+  <text x="104" y="189" font-family="Rubik, sans-serif" font-size="19" font-weight="700" fill="#0f172a">about 1</text>
+  <text x="23" y="224" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#475569">Surveillance 2</text>
+  <rect x="16" y="232" width="78" height="32" rx="7" fill="#f59e0b"/>
+  <text x="104" y="255" font-family="Rubik, sans-serif" font-size="19" font-weight="700" fill="#0f172a">about 1</text>
+  <text x="23" y="290" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#475569">Recertification</text>
+  <rect x="16" y="298" width="156" height="32" rx="7" fill="#f59e0b"/>
+  <text x="182" y="321" font-family="Rubik, sans-serif" font-size="19" font-weight="700" fill="#0f172a">about 2</text>
+  <line x1="16" y1="94" x2="16" y2="338" stroke="#a3b1c6" stroke-width="2"/>
+  <text x="16" y="364" font-family="Rubik, sans-serif" font-size="14" fill="#55657a">Travel is billed outside these days.</text>
+</svg>

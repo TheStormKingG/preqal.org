@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="388" viewBox="0 0 360 388" role="img" aria-labelledby="p4">
+  <title id="p4">The four checks a tender evaluator runs on a quality certificate, in the order they are run, starting with the accreditation mark and ending with the audit dates.</title>
+  <rect x="0" y="0" width="360" height="388" fill="#e0e5ec"/>
+  <text x="16" y="30" font-family="Rubik, sans-serif" font-size="13" font-weight="600" fill="#55657a" letter-spacing="1.2">IN THIS ORDER</text>
+  <circle cx="34" cy="68" r="18" fill="#0f172a"/>
+  <text x="34" y="74" font-family="Rubik, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="64" y="66" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">The accreditation mark</text>
+  <text x="64" y="88" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Which accreditation body does</text>
+  <text x="64" y="108" font-family="Rubik, sans-serif" font-size="14" fill="#475569">the certificate name?</text>
+  <path d="M64 122 L348 122" stroke="#a3b1c6" stroke-width="1"/>
+  <circle cx="34" cy="154" r="18" fill="#b45309"/>
+  <text x="34" y="160" font-family="Rubik, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="64" y="152" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">The register of that body</text>
+  <text x="64" y="174" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Is the certification body actually</text>
+  <text x="64" y="194" font-family="Rubik, sans-serif" font-size="14" fill="#475569">listed as accredited?</text>
+  <path d="M64 208 L348 208" stroke="#a3b1c6" stroke-width="1"/>
+  <circle cx="34" cy="240" r="18" fill="#d97706"/>
+  <text x="34" y="246" font-family="Rubik, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="64" y="238" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">The scope line</text>
+  <text x="64" y="260" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Does it cover the work you are</text>
+  <text x="64" y="280" font-family="Rubik, sans-serif" font-size="14" fill="#475569">bidding to perform?</text>
+  <path d="M64 294 L348 294" stroke="#a3b1c6" stroke-width="1"/>
+  <circle cx="34" cy="326" r="18" fill="#f59e0b"/>
+  <text x="34" y="332" font-family="Rubik, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">4</text>
+  <text x="64" y="324" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">The dates</text>
+  <text x="64" y="346" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Still current, with its</text>
+  <text x="64" y="366" font-family="Rubik, sans-serif" font-size="14" fill="#475569">surveillance audits carried out?</text>
+</svg>

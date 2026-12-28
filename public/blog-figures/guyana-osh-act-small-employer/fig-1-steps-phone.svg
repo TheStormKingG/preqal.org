@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="482" viewBox="0 0 360 482" role="img" aria-labelledby="p5">
+  <title id="p5">A staircase of four steps showing what the safety law adds as a workplace grows, from a basic duty for every employer to a committee of at least four members at twenty workers.</title>
+  <rect x="0" y="0" width="360" height="482" fill="#e0e5ec"/>
+  <text x="12" y="32" font-family="Rubik, sans-serif" font-size="14" font-weight="700" fill="#55657a" letter-spacing="0.6">WHAT THE ACT ADDS AS YOU HIRE</text>
+  <rect x="15" y="49" width="206" height="82" rx="10" fill="#a3b1c6"/>
+  <rect x="12" y="46" width="206" height="82" rx="10" fill="#ffffff"/>
+  <text x="26" y="70" font-family="Rubik, sans-serif" font-size="13.5" font-weight="700" fill="#b45309" letter-spacing="0.8">FIRST HIRE</text>
+  <text x="26" y="92" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">Keep the workplace</text>
+  <text x="26" y="112" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">safe and healthy</text>
+  <rect x="15" y="143" width="248" height="82" rx="10" fill="#a3b1c6"/>
+  <rect x="12" y="140" width="248" height="82" rx="10" fill="#ffffff"/>
+  <text x="26" y="164" font-family="Rubik, sans-serif" font-size="13.5" font-weight="700" fill="#b45309" letter-spacing="0.8">FIRST HIRE</text>
+  <text x="26" y="186" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">Train every worker</text>
+  <text x="26" y="206" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">to work safely</text>
+  <rect x="15" y="237" width="290" height="82" rx="10" fill="#a3b1c6"/>
+  <rect x="12" y="234" width="290" height="82" rx="10" fill="#f59e0b"/>
+  <text x="26" y="258" font-family="Rubik, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a" letter-spacing="0.8">MORE THAN 5</text>
+  <text x="26" y="280" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">A written policy, and</text>
+  <text x="26" y="300" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#0f172a">a safety rep</text>
+  <rect x="15" y="331" width="332" height="82" rx="10" fill="#a3b1c6"/>
+  <rect x="12" y="328" width="332" height="82" rx="10" fill="#b45309"/>
+  <text x="26" y="352" font-family="Rubik, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff" letter-spacing="0.8">20 OR MORE</text>
+  <text x="26" y="374" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#ffffff">A joint committee of</text>
+  <text x="26" y="394" font-family="Rubik, sans-serif" font-size="15" font-weight="500" fill="#ffffff">at least 4 members</text>
+  <line x1="12" y1="424" x2="348" y2="424" stroke="#55657a" stroke-width="1.5"/>
+  <text x="12" y="446" font-family="Rubik, sans-serif" font-size="14" fill="#475569">The policy stays at every size.</text>
+  <text x="12" y="466" font-family="Rubik, sans-serif" font-size="14" fill="#475569">At 20 the committee replaces the rep.</text>
+</svg>

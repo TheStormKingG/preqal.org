@@ -19,6 +19,7 @@
           "kind": "figure",
           "id": "s1f1",
           "src": "blog-figures/how-long-iso-9001-certification-takes/fig-1.svg",
+          "phoneSrc": "blog-figures/how-long-iso-9001-certification-takes/fig-1-phone.svg",
           "alt": "A timeline showing six to twelve months of building before the certification audit, then a three-year certificate cycle with a two-day surveillance audit in the first year.",
           "caption": "The build is the long bar. The audit is the thin one.",
           "placement": "inline",

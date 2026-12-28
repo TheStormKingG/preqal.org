@@ -24,6 +24,7 @@
           "kind": "figure",
           "id": "s1f1",
           "src": "blog-figures/guyana-osh-act-small-employer/fig-1-steps.svg",
+          "phoneSrc": "blog-figures/guyana-osh-act-small-employer/fig-1-steps-phone.svg",
           "alt": "A staircase of four steps showing what the safety law adds as a workplace grows, from a basic duty for every employer to a committee of at least four members at twenty workers.",
           "caption": "Each new hire past five and past twenty changes what the law expects to find.",
           "placement": "inline",

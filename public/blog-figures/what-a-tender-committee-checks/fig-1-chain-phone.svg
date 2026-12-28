@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="470" viewBox="0 0 360 470" role="img" aria-labelledby="p3">
+  <title id="p3">Three separate organisations stand behind one certificate, with the standards body writing ISO 9001, an accreditation body vouching for a certification body, and the certification body auditing your business.</title>
+  <rect x="0" y="0" width="360" height="470" fill="#e0e5ec"/>
+  <rect x="12" y="14" width="336" height="106" rx="12" fill="#ffffff"/>
+  <rect x="12" y="14" width="5" height="106" rx="2.5" fill="#0f172a"/>
+  <text x="30" y="41" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">International Organization</text>
+  <text x="30" y="62" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">for Standardization</text>
+  <text x="30" y="84" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Writes the ISO 9001 standard.</text>
+  <text x="30" y="104" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Certifies nobody at all.</text>
+  <path d="M180 123 L180 138" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M173 135 L180 143 L187 135 Z" fill="#d97706"/>
+  <rect x="12" y="147" width="336" height="85" rx="12" fill="#ffffff"/>
+  <rect x="12" y="147" width="5" height="85" rx="2.5" fill="#b45309"/>
+  <text x="30" y="174" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">Accreditation body</text>
+  <text x="30" y="196" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Checks that the certification body is</text>
+  <text x="30" y="216" font-family="Rubik, sans-serif" font-size="14" fill="#475569">competent and independent.</text>
+  <path d="M180 235 L180 250" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M173 247 L180 255 L187 247 Z" fill="#d97706"/>
+  <rect x="12" y="259" width="336" height="85" rx="12" fill="#ffffff"/>
+  <rect x="12" y="259" width="5" height="85" rx="2.5" fill="#f59e0b"/>
+  <text x="30" y="286" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#0f172a">Certification body</text>
+  <text x="30" y="308" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Audits your business.</text>
+  <text x="30" y="328" font-family="Rubik, sans-serif" font-size="14" fill="#475569">Issues the certificate.</text>
+  <path d="M180 347 L180 362" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M173 359 L180 367 L187 359 Z" fill="#d97706"/>
+  <rect x="12" y="371" width="336" height="85" rx="12" fill="#0f172a"/>
+  <text x="30" y="398" font-family="Rubik, sans-serif" font-size="17" font-weight="600" fill="#ffffff">Your business</text>
+  <text x="30" y="420" font-family="Rubik, sans-serif" font-size="14" fill="#a3b1c6">Holds the certificate.</text>
+  <text x="30" y="440" font-family="Rubik, sans-serif" font-size="14" fill="#a3b1c6">Named on the tender.</text>
+</svg>
