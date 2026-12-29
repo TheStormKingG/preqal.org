@@ -11,7 +11,7 @@ on:
 # A newer commit makes an in-flight run moot; this suite is long enough that
 # letting superseded runs finish wastes real minutes.
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-zz-${{ github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, s2, s3, s4, build]
+        part: [look, services, build]
     # The suite takes about 7 minutes locally at 2 workers; this leaves room
     # for a slower runner without letting a hung server burn the whole hour.
     timeout-minutes: 30

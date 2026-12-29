@@ -865,11 +865,11 @@ const ServiceLanding: React.FC = () => {
                       <Link
                         key={g.slug}
                         to={href(`/guides/${g.slug}`)}
-                        className="pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
+                        className="inline-flex items-center gap-2 pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
                         style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
                       >
                         {g.title.replace(/\s*\|\s*Preqal$/, '')}
-                        <ArrowRight className="inline h-3.5 w-3.5 ml-1" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                       </Link>
                     ))}
                   </div>
@@ -882,10 +882,10 @@ const ServiceLanding: React.FC = () => {
                   <Link
                     key={o.slug}
                     to={href(`/services/${o.slug}`)}
-                    className="pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
+                    className="inline-flex items-center gap-2 pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
                     style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
                   >
-                    {o.name} <ArrowRight className="inline h-3.5 w-3.5 ml-1" />
+                    {o.name} <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 ))}
                 <Link
