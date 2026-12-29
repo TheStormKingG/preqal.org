@@ -95,6 +95,7 @@ test('a long page shows how far you are and takes you back up', async ({ page })
   const round = page.locator('button[title="Back to top"]');
   await expect(round, 'the footer has its own').toBeHidden();
   await page.evaluate(() => window.scrollTo(0, 3400));
+  await page.waitForTimeout(300);
   await page.evaluate(() => window.scrollBy(0, 200));
   await page.waitForTimeout(300);
   await expect(round, 'not over the words on the way down').toBeHidden();
@@ -191,8 +192,13 @@ test('the contact form says plainly when a message did not go, and when it did',
   await page.route('https://api.emailjs.com/**', (r) => r.fulfill({ status: answer, body: answer === 200 ? 'OK' : 'no' }));
   await open(page, '/contact/');
   await fill(page);
-  await page.locator('#contact-phone').fill('+592 600 0000');
+  const phone = page.locator('#contact-phone');
+  await phone.click();
+  await phone.press('End');
+  await phone.pressSequentially('6000000', { delay: 30 });
+  await expect(phone).toHaveValue(/600.?0000/);
   await page.getByRole('button', { name: /Send Message/ }).click();
+  await expect(page.locator('form p.text-red-700')).toHaveCount(0);
   const alert = page.getByRole('alert').last();
   await expect(alert).toContainText('did not send');
   await expect(alert.getByRole('link', { name: 'info@preqal.org' })).toBeVisible();

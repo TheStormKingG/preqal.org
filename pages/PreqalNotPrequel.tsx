@@ -160,9 +160,9 @@ const PreqalNotPrequel: React.FC = () => {
               <h2 className="text-xl font-bold text-slate-900 mb-4">Learn More About Preqal</h2>
               <div className="flex flex-wrap gap-3">
                 <Link to="/" className="inline-flex items-center px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-xl transition-colors neu-raised-sm">Home</Link>
-                <Link to={href('/contact')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:neu-raised">About Preqal</Link>
-                <Link to={href('/resources')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:neu-raised">Templates</Link>
-                <Link to={href('/contact')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:neu-raised">Contact Us</Link>
+                <Link to={href('/contact')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:text-amber-600 hover:-translate-y-0.5">About Preqal</Link>
+                <Link to={href('/resources')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:text-amber-600 hover:-translate-y-0.5">Templates</Link>
+                <Link to={href('/contact')} className="inline-flex items-center px-6 py-3 text-slate-700 font-semibold rounded-xl transition-all neu-card hover:text-amber-600 hover:-translate-y-0.5">Contact Us</Link>
               </div>
             </section>
           </article>

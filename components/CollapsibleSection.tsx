@@ -52,7 +52,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         aria-expanded={isOpen}
         className={`w-full flex items-center justify-between px-5 py-4 rounded-xl transition-all duration-300 cursor-pointer ${
           isOpen
-            ? 'bg-white/70 neu-raised-sm'
+            ? 'bg-white/70 neu-raised-sm hover:bg-white/90'
             : 'bg-white/40 neu-pressed-sm hover:bg-white/55'
         }`}
       >

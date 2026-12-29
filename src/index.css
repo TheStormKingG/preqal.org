@@ -613,7 +613,7 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
 
   h1, h2, h3 { break-after: avoid; }
   p, li { orphans: 3; widows: 3; }
-  figure, blockquote, aside, tr, .break-inside-avoid, #main .rounded-2xl { break-inside: avoid; }
+  figure, blockquote, aside, tr, .break-inside-avoid, #main .rounded-2xl, #main .rounded-3xl, .deck-slide { break-inside: avoid; }
   figure { margin-inline: 0 !important; }
   figure img { max-height: 110mm; width: auto !important; max-width: 100%; margin-inline: auto; }
 

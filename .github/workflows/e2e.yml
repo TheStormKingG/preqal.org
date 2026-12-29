@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [checks, features, pictures phone, pictures computer, hover audit 0, hover audit 1, hover audit 2, paper]
+        part: [checks, features, full 1, full 2, full 3, full 4, full 5, full 6, sweep phone 0, sweep phone 1, sweep computer 0, sweep computer 1, hover audit 2, build]
 
     steps:
       - name: Checkout
@@ -82,8 +82,15 @@ jobs:
               npm run lint && echo "@@note@@lint ok"
               npx tsc --noEmit 2>&1 | grep -v '^supabase/\|^ \|zz-' | head -40 | sed 's/^/@@note@@tsc /'
               npm run test:unit > unit.log 2>&1; U=$?; tail -40 unit.log; echo "@@note@@unit exit $U"; exit $U ;;
+            build)
+              export PUPPETEER_EXECUTABLE_PATH="$(node -p "require('puppeteer').executablePath()")" PRERENDER_LEGACY_CHROME=1 VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_ANON_KEY=placeholder
+              npm run build > build.log 2>&1; X=$?; tail -5 build.log; echo "@@note@@build exit $X"
+              grep -E 'assets/(index|SearchPanel|blog|guides)[^ ]*js' build.log | sed 's/^/@@note@@/'
+              echo "@@note@@answers saved in the page: $(grep -o 'faq-answer' dist/services/risk-scan/index.html | wc -l) guide $(grep -c 'Last updated' dist/guides/iso-9001-cost-guyana/index.html) recaptcha $(grep -c 'google.com/recaptcha' dist/contact/index.html) loading $(grep -l 'Opening the page' -r dist --include=index.html | wc -l)"
+              git fetch -q --depth=1 origin master && git checkout -q FETCH_HEAD -- . && rm -rf dist && npm run build > b2.log 2>&1; grep -E 'assets/index[^ ]*js' b2.log | sed 's/^/@@note@@master /'
+              exit $X ;;
             features) npx playwright test tests/site-features.spec.ts --workers=3 --reporter=line; exit $? ;;
-            full*) npx playwright test $(ls tests/*.spec.ts | grep -v 'smoke\|zz-') --shard=${P#full }/4 --workers=2 --reporter=line; exit $? ;;
+            full*) npx playwright test $(ls tests/*.spec.ts | grep -v 'smoke\|zz-') --shard=${P#full }/6 --workers=2 --reporter=line; exit $? ;;
             *) npx playwright test tests/zz-shots.spec.ts -g "$P" --retries=0 --reporter=line; exit $? ;;
           esac
 

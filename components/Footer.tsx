@@ -136,7 +136,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <img
                   src={`${import.meta.env.BASE_URL}Preqal%20Logo%20Sep25-9-400.webp`}
                   alt="Preqal logo"
-                  className="w-auto object-contain"
+                  className="w-auto object-contain transition-transform duration-300 hover:scale-105"
                   style={{ height: '2.5rem' }}
                   width="165"
                   height="40"

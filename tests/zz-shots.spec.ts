@@ -55,7 +55,7 @@ for (const g of [0, 1, 2]) test(`hover audit ${g}`, async ({ browser }) => {
         const look = () => el.evaluate((e) => { const all = [e, ...(e.parentElement ? [e.parentElement] : []), ...e.querySelectorAll('*')] as Element[]; return JSON.stringify(all.map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.transform, c.translate, c.scale, c.filter, c.borderColor, c.opacity, c.clipPath, c.textDecorationLine, c.backgroundImage]; })); });
         try {
           await el.scrollIntoViewIfNeeded({ timeout: 400 }); await page.mouse.move(2, 450); await page.waitForTimeout(170);
-          const a = await look(); await el.hover({ timeout: 400 }); await page.waitForTimeout(230); const b = await look();
+          const a = await look(); await el.hover({ timeout: 400 }); await page.waitForTimeout(p === '/ace/' ? 700 : 230); const b = await look();
           const cur = await el.evaluate((e) => getComputedStyle(e).cursor);
           if (a === b || cur !== 'pointer') none.push(`${await el.evaluate((e) => (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40))} [${a === b ? 'still' : ''} ${cur}]`);
         } catch { /* covered or gone */ }
@@ -68,4 +68,29 @@ test('paper', async ({ browser }) => {
   test.setTimeout(200000);
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   for (const [n, p] of [['guide', '/guides/guyana-development-bank-loan/'], ['post', '/blog/how-the-iso-9001-audit-fee-is-set/'], ['service', '/services/risk-scan/'], ['templates', '/resources/'], ['home', '/']] as const) { await go(page, p); out(`paper-${n}.pdf`, await page.pdf({ format: 'Letter', printBackground: false })); }
+});
+
+import { routeMeta } from '../scripts/route-meta.mjs';
+const ALL = [...Object.keys(routeMeta), '/nope', '/ace'].map((r) => (r.endsWith('/') ? r : `${r}/`)).filter((r, i, a) => a.indexOf(r) === i).sort();
+for (const [size, w, h] of [['phone', 390, 844], ['computer', 1440, 900]] as const) for (const g of [0, 1]) test(`sweep ${size} ${g}`, async ({ browser }) => {
+  test.setTimeout(600000);
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700 });
+  await ctx.addInitScript(() => localStorage.setItem('preqal-analytics-consent', 'denied'));
+  for (const p of ALL.filter((_, i) => i % 2 === g)) {
+    const page = await ctx.newPage(); const bad: string[] = [];
+    page.on('pageerror', (e) => bad.push(e.message)); page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(B)) bad.push(`${r.status()} ${r.url()}`); });
+    await go(page, p);
+    const n = await page.locator('.deck-slide').count(); const name = `sweep${p.replace(/\W+/g, '-')}${size}`;
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (n) for (let i = 0; i < n; i++) { if (i) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1900); } await shot(page, `${name}-${i}`, { quality: 60 }); }
+    else {
+      const all = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < all; y += h * 0.8) { await page.evaluate((k) => window.scrollTo(0, k), y); await page.waitForTimeout(160); }
+      await page.waitForTimeout(600); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500);
+      await shot(page, name, { fullPage: true, quality: 55 });
+    }
+    const lost = await page.evaluate(() => [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc).map((i) => i.currentSrc));
+    say(`@@note@@sweep ${size} ${p} slides=${n} wide=${await wide()} bad=${JSON.stringify(bad)} lost=${JSON.stringify(lost)}`);
+    await page.close();
+  }
 });
