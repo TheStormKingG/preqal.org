@@ -470,7 +470,7 @@ const BusinessGrowthAssessment: React.FC = () => {
               aria-haspopup="dialog"
               aria-controls="bga-modal"
               type="button"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-amber-500 text-slate-900 font-bold text-base hover:bg-amber-400 transition-all neu-raised-sm"
+              className="inline-flex items-center gap-2 pl-8 pr-6 py-4 rounded-full bg-amber-500 text-slate-900 font-bold text-base hover:bg-amber-400 transition-all neu-raised-sm"
             >
               Start Assessment
               <ChevronRight className="h-5 w-5" />
@@ -696,7 +696,7 @@ const BusinessGrowthAssessment: React.FC = () => {
                 aria-haspopup="dialog"
                 aria-controls="bga-modal"
                 type="button"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-amber-500 text-slate-900 font-bold text-base hover:bg-amber-400 transition-all neu-raised-sm"
+                className="inline-flex items-center gap-2 pl-8 pr-6 py-4 rounded-full bg-amber-500 text-slate-900 font-bold text-base hover:bg-amber-400 transition-all neu-raised-sm"
               >
                 Start Assessment
                 <ChevronRight className="h-5 w-5" />
@@ -732,9 +732,9 @@ const BusinessGrowthAssessment: React.FC = () => {
               onClick={closeModal}
               type="button"
               aria-label="Close assessment modal"
-              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-xl neu-raised-sm flex items-center justify-center text-slate-500 hover:text-slate-800 hover:neu-pressed-sm transition-all"
+              className="absolute top-4 right-4 z-10 w-11 h-11 rounded-xl neu-raised-sm flex items-center justify-center text-slate-500 hover:text-slate-800 hover:neu-pressed-sm transition-all"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
 
             <div className="p-8 pt-10">
@@ -940,7 +940,7 @@ const BusinessGrowthAssessment: React.FC = () => {
                               title={stepName}
                               onClick={() => setSelectedSteps(prev => prev === stepNum ? null : stepNum)}
                               className={[
-                                'w-9 h-9 rounded-lg font-bold text-sm transition-all',
+                                'w-11 h-11 rounded-lg font-bold text-sm transition-all',
                                 isDisabled
                                   ? 'neu-raised-sm text-slate-300 cursor-not-allowed'
                                   : isActive

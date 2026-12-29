@@ -144,7 +144,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
             className="absolute left-0 right-0 top-full hidden rounded-b-md p-3 shadow-2xl md:block"
             style={{ background: PANEL }}
           >
-            <div className="mb-2 flex gap-1.5">
+            <div className="mb-2 flex gap-3 [--tap:44px]">
               <motion.button
                 type="button"
                 whileHover={{ scale: 1.1 }}
@@ -152,7 +152,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
                 transition={spring}
                 onClick={() => onOpen(ep, true)}
                 aria-label={`Play ${ep.title}`}
-                className="grid h-8 w-8 place-items-center rounded-full bg-white text-black"
+                className="tap grid h-8 w-8 place-items-center rounded-full bg-white text-black"
               >
                 <Play className="h-4 w-4 fill-current" />
               </motion.button>
@@ -162,7 +162,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
                 whileHover={{ scale: 1.1 }}
                 transition={spring}
                 aria-label={`Like ${ep.title} on Facebook`}
-                className="grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
+                className="tap grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
               >
                 <ThumbsUp className="h-4 w-4" />
               </motion.a>
@@ -172,7 +172,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
                 whileHover={{ scale: 1.1 }}
                 transition={spring}
                 aria-label={`Comment on ${ep.title} on Facebook`}
-                className="grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
+                className="tap grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
               >
                 <MessageCircle className="h-4 w-4" />
               </motion.a>
@@ -182,7 +182,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
                 whileHover={{ scale: 1.1 }}
                 transition={spring}
                 aria-label={`Share ${ep.title} on Facebook`}
-                className="grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
+                className="tap grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
               >
                 <Share2 className="h-4 w-4" />
               </motion.a>
@@ -192,7 +192,7 @@ const EpisodeCard: React.FC<{ ep: AceEpisode; fresh: boolean; onOpen: (ep: AceEp
                 transition={spring}
                 onClick={() => onOpen(ep)}
                 aria-label={`More about ${ep.title}`}
-                className="ml-auto grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
+                className="tap ml-auto grid h-8 w-8 place-items-center rounded-full border border-white/40 text-white"
               >
                 <Info className="h-4 w-4" />
               </motion.button>
@@ -295,7 +295,7 @@ const EpisodeSheet: React.FC<{
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white"
+          className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white"
         >
           <X className="h-5 w-5" />
         </button>
@@ -515,7 +515,7 @@ const AcePodcast: React.FC = () => {
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
           transition={spring}
-          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-base font-bold text-black md:flex-none"
+          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-base font-bold text-black md:pl-4 md:flex-none"
         >
           <Play className="h-5 w-5 fill-current" />Play
         </motion.button>
@@ -525,7 +525,7 @@ const AcePodcast: React.FC = () => {
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
           transition={spring}
-          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white/20 px-6 py-3 text-base font-bold text-white backdrop-blur md:flex-none"
+          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-white/20 px-6 py-3 text-base font-bold text-white md:pl-4 backdrop-blur md:flex-none"
         >
           <Info className="h-5 w-5" />More info
         </motion.button>
@@ -551,18 +551,18 @@ const AcePodcast: React.FC = () => {
           <span className="text-base font-bold tracking-wide">ACE Podcast</span>
         </a>
         <nav className="ml-6 hidden gap-5 text-sm text-white/75 lg:flex" aria-label="ACE sections">
-          <a href="#new" className="hover:text-white">New episodes</a>
-          <a href="#start" className="hover:text-white">Watch in order</a>
-          <a href="#topics" className="hover:text-white">Topics</a>
+          <a href="#new" className="tap hover:text-white">New episodes</a>
+          <a href="#start" className="tap hover:text-white">Watch in order</a>
+          <a href="#topics" className="tap hover:text-white">Topics</a>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 [--tap:44px]">
           <motion.a
             href={ACE_FACEBOOK_PAGE}
             {...external}
             whileHover={{ scale: 1.04, y: -1 }}
             whileTap={{ scale: 0.97 }}
             transition={spring}
-            className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold"
+            className="tap flex items-center gap-2 rounded-md px-3 sm:pl-2.5 sm:pr-4 py-2 text-sm font-bold"
             style={{ background: ORANGE, color: '#0F172A' }}
           >
             <Facebook className="h-4 w-4" />
@@ -574,7 +574,7 @@ const AcePodcast: React.FC = () => {
             whileHover={{ scale: 1.06 }}
             transition={spring}
             aria-label="Message Preqal on WhatsApp"
-            className="grid h-9 w-9 place-items-center rounded-md bg-white/10"
+            className="tap grid h-9 w-9 place-items-center rounded-md bg-white/10"
           >
             <WhatsAppIcon className="h-5 w-5" />
           </motion.a>
@@ -703,7 +703,7 @@ const AcePodcast: React.FC = () => {
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.97 }}
               transition={spring}
-              className="flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-bold"
+              className="flex items-center justify-center gap-2 rounded-lg px-6 sm:pl-4 py-3 font-bold"
               style={{ background: ORANGE, color: '#0F172A' }}
             >
               <Facebook className="h-5 w-5" />Follow on Facebook
@@ -714,7 +714,7 @@ const AcePodcast: React.FC = () => {
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.97 }}
               transition={spring}
-              className="flex items-center justify-center gap-2 rounded-lg bg-white/10 px-6 py-3 font-bold text-white"
+              className="flex items-center justify-center gap-2 rounded-lg bg-white/10 px-6 sm:pl-4 py-3 font-bold text-white"
             >
               <WhatsAppIcon className="h-5 w-5" />Suggest a topic
             </motion.a>

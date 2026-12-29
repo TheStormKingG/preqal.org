@@ -192,10 +192,10 @@ export const WhatsAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                       type="button"
                       onClick={close}
                       aria-label="Close"
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors flex-shrink-0"
+                      className="tap w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors flex-shrink-0"
                       style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px rgba(163,177,198,0.5), -3px -3px 8px rgba(255,255,255,0.85)' }}
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-5 w-5" />
                     </button>
                   </div>
 

@@ -373,7 +373,7 @@ const PhaseSection: React.FC<{
               <h3 className="text-lg font-bold text-slate-900 mb-1">
                 <Link
                   to={href(`/services/${phase.waKey}`)}
-                  className="hover:text-amber-600 transition-colors"
+                  className="tap hover:text-amber-600 transition-colors"
                 >
                   Preqal {phase.serviceName}
                 </Link>
@@ -398,7 +398,7 @@ const PhaseSection: React.FC<{
                     onClick={() => trackWhatsAppClick(phase.waKey, 'home_phase_card')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm"
+                    className="tap inline-flex items-center gap-2 pl-3 pr-5 sm:pl-4 sm:pr-6 py-2.5 sm:py-3.5 rounded-xl text-slate-900 font-bold text-sm"
                     style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
                   >
                     <WhatsAppIcon className="h-4 w-4" /> {phase.ctaLabel}
@@ -407,7 +407,7 @@ const PhaseSection: React.FC<{
                 <Link
                   to={href(`/services/${phase.waKey}`)}
                   /* 44px tall so a thumb can hit it; the underline stays on the words. */
-                  className="group inline-flex items-center min-h-[44px] text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
+                  className="tap group inline-flex items-center min-h-[44px] text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
                 >
                   {/* Five "Learn more"s tell a crawler nothing; the rest of the
                       sentence is there for it and for screen readers alike. */}
@@ -1107,7 +1107,7 @@ const JourneyRail: React.FC = () => {
 
 /* ─── Hero ─── */
 const JOURNEY_CTA =
-  'inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-xl text-slate-900 font-bold text-sm whitespace-nowrap';
+  'tap inline-flex items-center justify-center gap-2 pl-3.5 pr-5 sm:pl-5 sm:pr-7 py-3 sm:py-3.5 rounded-xl text-slate-900 font-bold text-sm whitespace-nowrap';
 const JOURNEY_CTA_STYLE: React.CSSProperties = {
   background: 'linear-gradient(135deg, #f59e0b, #d97706)',
   boxShadow: '5px 5px 14px rgba(217,119,6,0.38), -2px -2px 8px rgba(255,255,255,0.6)',
@@ -1144,14 +1144,14 @@ const HeroSection: React.FC<{ deck?: boolean }> = ({ deck }) => {
         <button
           type="button"
           onClick={() => deckApi?.goTo(1)}
-          className="group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
+          className="tap group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
         >
           <span className="border-b-2 border-amber-300/50 group-hover:border-amber-500">See how it works</span>
         </button>
       ) : (
         <a
           href="#phase-1"
-          className="group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
+          className="tap group inline-flex items-center min-h-[44px] text-sm text-amber-600 font-semibold"
         >
           <span className="border-b-2 border-amber-300/50 group-hover:border-amber-500">See how it works</span>
         </a>
@@ -1358,7 +1358,7 @@ const CTASection: React.FC<{ deck?: boolean; openWhatsApp: (source?: unknown) =>
               <button
                 type="button"
                 onClick={() => openWhatsApp('home_cta_band')}
-                className="inline-flex items-center justify-center px-8 py-3 lg:py-4 rounded-xl font-bold text-amber-700 text-base w-full sm:w-auto"
+                className="inline-flex items-center justify-center pl-6 pr-8 py-3 lg:py-4 rounded-xl font-bold text-amber-700 text-base w-full sm:w-auto"
                 style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '4px 4px 14px rgba(0,0,0,0.12), -2px -2px 8px rgba(255,255,255,0.15)' }}
               >
                 <WhatsAppIcon className="mr-2 h-5 w-5 text-[#25D366]" /> Message Dr. Gravesande
@@ -1367,7 +1367,7 @@ const CTASection: React.FC<{ deck?: boolean; openWhatsApp: (source?: unknown) =>
             <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} transition={springBtn}>
               <Link
                 to={href('/resources')}
-                className="inline-flex items-center justify-center px-8 py-3 lg:py-4 rounded-xl font-semibold text-slate-900 text-base w-full sm:w-auto"
+                className="inline-flex items-center justify-center pl-[23px] pr-[31px] py-[11px] lg:py-[15px] rounded-xl font-semibold text-slate-900 text-base w-full sm:w-auto"
                 style={{ background: 'rgba(255,255,255,0.42)', border: '1px solid rgba(255,255,255,0.5)' }}
               >
                 <Download className="mr-2 h-5 w-5" />

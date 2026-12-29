@@ -82,7 +82,7 @@ const NotFound: React.FC = () => {
               {...liftButton}
               type="button"
               onClick={() => openWhatsApp('not_found')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm"
+              className="inline-flex items-center gap-2 pl-4 pr-6 py-3.5 rounded-xl text-slate-900 font-bold text-sm"
               style={{
                 background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)',

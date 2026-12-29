@@ -65,7 +65,7 @@ const CookieConsent: React.FC = () => {
                 {...liftButton}
                 type="button"
                 onClick={() => choose('granted')}
-                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-900 text-xs sm:text-sm font-bold"
+                className="tap min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-900 text-xs sm:text-sm font-bold"
                 style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '3px 3px 10px rgba(217,119,6,0.35)' }}
               >
                 <span className="sm:hidden">Accept</span>
@@ -75,7 +75,7 @@ const CookieConsent: React.FC = () => {
                 {...liftButton}
                 type="button"
                 onClick={() => choose('denied')}
-                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold"
+                className="tap min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold"
                 style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
               >
                 Decline
