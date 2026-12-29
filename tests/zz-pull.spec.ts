@@ -1,13 +1,13 @@
 import { test, chromium, webkit, devices } from '@playwright/test';
 const say = (s: string) => process.stdout.write(`${s}\n`);
-for (const engine of ['Apple', 'Android']) for (const path of ['/business-growth-assessment/', '/services/', '/privacy-policy/']) test(`diag ${engine} ${path}`, async () => {
-  test.setTimeout(120000);
+for (const engine of ['Apple']) for (const path of ['/business-growth-assessment/']) test(`diag ${engine} ${path}`, async () => {
+  test.setTimeout(200000);
   const b = await (engine === 'Android' ? chromium : webkit).launch({ args: [] });
   const page = await (await b.newContext({ ...devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'] })).newPage();
   let navs = 0; page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs++; }); page.on('pageerror', (e) => say(`@@note@@${engine} ${path} pageerror ${e.message.slice(0, 200)}`));
   await page.addInitScript(() => localStorage.setItem('preqal-analytics-consent', 'denied'));
-  for (let k = 0; k < 3; k++) {
-    await page.goto('https://preqal.org' + path, { waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  for (let k = 0; k < 6; k++) {
+    await page.goto('http://localhost:3000' + path, { waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
     const n0 = navs; const t0 = Date.now(); const log: string[] = [];
     await page.evaluate(() => {
       document.querySelector('.page-transition')!.setAttribute('data-before', '');
