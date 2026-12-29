@@ -6,7 +6,7 @@ import { test, expect, chromium, webkit, devices, type Page, type CDPSession } f
    the screen greys with the pull, and colour comes back from the top down
    behind a line that takes as long as the refresh does (lib/refreshSweep). */
 
-const BASE = 'http://localhost:3000';
+const BASE = 'https://preqal.org';
 const DECKS = ['/', '/resources/', '/contact/'];
 const SCROLLING = ['/blog/', '/blog/how-the-iso-9001-audit-fee-is-set/', '/services/', '/services/risk-scan/', '/guides/', '/business-growth-assessment/', '/privacy-policy/', '/no-such-page/'];
 

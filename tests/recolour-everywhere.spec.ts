@@ -12,7 +12,7 @@ import sharp from 'sharp';
    slides' own contents never finish flying in; the bars, the photographs that
    have, and the background are what that pass reads.) */
 
-const BASE = 'http://localhost:3000';
+const BASE = 'https://preqal.org';
 const SIZES = [
   { name: 'computer', width: 1440, height: 900 },
   { name: 'phone', width: 390, height: 844 },

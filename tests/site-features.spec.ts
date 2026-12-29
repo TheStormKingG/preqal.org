@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
    what happened. No test here sends anything: the mail service and the
    database are answered from this file. */
 
-const BASE = 'http://localhost:3000';
+const BASE = 'https://preqal.org';
 const PHONE = { width: 390, height: 844 };
 const COMPUTER = { width: 1440, height: 900 };
 
@@ -137,7 +137,7 @@ test('a guide says when its words last changed', async ({ page }) => {
 
 test('a page slow to arrive shows that it is on its way', async ({ page }) => {
   await open(page, '/');
-  await page.route(/pages\/PrivacyPolicy/, async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue(); });
+  await page.route(/PrivacyPolicy/, async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue(); });
   await page.keyboard.press('End');
   await page.waitForTimeout(1600);
   await page.locator('footer').getByRole('link', { name: 'Privacy Policy' }).click();
