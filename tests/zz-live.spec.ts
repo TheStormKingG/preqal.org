@@ -9,7 +9,7 @@ for (const engine of ['Chrome', 'Safari'] as const) test(`live ${engine}`, async
   test.setTimeout(900_000);
   const html = await (await request.get(`${site}/contact/`)).text();
   say(`@@note@@${engine} saved page: ${(html.match(/<script[^>]*recaptcha[^>]*>/g) ?? []).length} robot scripts, app ${html.match(/assets\/index-[\w-]+\.js/)?.[0]}`);
-  const b: Browser = await (engine === 'Chrome' ? chromium : webkit).launch();
+  const b: Browser = await (engine === 'Chrome' ? chromium : webkit).launch(engine === "Android" || (engine as string) === "Chrome" ? {} : { args: [] });
   const t = { direct: { loads: 0, missing: 0, errors: 0 }, menu: { loads: 0, missing: 0, errors: 0 }, reload: { loads: 0, missing: 0, errors: 0 } };
   await pool(Array.from({ length: 32 }, (_, i) => i), 4, async (i) => {
     const way = (['direct', 'direct', 'reload', 'menu'] as const)[i % 4]; const phone = i % 8 < 4;
