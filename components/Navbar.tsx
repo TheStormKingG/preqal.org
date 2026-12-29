@@ -20,7 +20,7 @@ const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-12 md:h-20">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center" onClick={intro.play} onPointerEnter={intro.warm} onFocus={intro.warm}>
+            <Link to="/" className="tap flex items-center" onClick={intro.play} onPointerEnter={intro.warm} onFocus={intro.warm}>
               {intro.playing ? (
                 <LogoIntroImage className="h-7 md:h-10 w-auto" />
               ) : (
@@ -68,7 +68,7 @@ const Navbar: React.FC = () => {
               aria-label="WhatsApp Us — message Preqal"
               className="flex h-12 items-center md:hidden print:hidden"
             >
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-500 text-slate-900 font-bold text-xs whitespace-nowrap neu-raised-sm">
+              <span className="inline-flex items-center gap-1.5 pl-3 pr-4 py-2 rounded-full bg-amber-500 text-slate-900 font-bold text-xs whitespace-nowrap neu-raised-sm">
                 <WhatsAppIcon className="h-4 w-4 shrink-0" />
                 WhatsApp Us
               </span>
@@ -77,7 +77,7 @@ const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => openWhatsApp('navbar_desktop')}
-              className="hidden md:inline-flex print:hidden whitespace-nowrap items-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 text-slate-900 text-sm font-bold hover:bg-amber-400 transition-all neu-raised-sm"
+              className="hidden md:inline-flex print:hidden whitespace-nowrap items-center gap-2 pl-4 pr-6 py-3 rounded-full bg-amber-500 text-slate-900 text-sm font-bold hover:bg-amber-400 transition-all neu-raised-sm"
             >
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp Us
             </button>

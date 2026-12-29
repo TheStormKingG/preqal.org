@@ -626,7 +626,7 @@ const ServiceLanding: React.FC = () => {
                     onClick={() => trackWhatsAppClick(page.waKey, 'service_hero')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-slate-900 font-bold text-sm"
+                    className="inline-flex items-center gap-2 pl-5 pr-7 py-3.5 rounded-xl text-slate-900 font-bold text-sm"
                     style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '5px 5px 14px rgba(217,119,6,0.38), -2px -2px 8px rgba(255,255,255,0.6)' }}
                   >
                     <WhatsAppIcon className="h-4 w-4" /> {page.cta}
@@ -634,7 +634,7 @@ const ServiceLanding: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openWhatsApp('service_hero_secondary')}
-                    className="text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
+                    className="tap text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
                   >
                     Ask a question first
                   </button>
@@ -807,7 +807,7 @@ const ServiceLanding: React.FC = () => {
                         href={page.onePagerHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="self-start text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors border-b border-amber-400/40 hover:border-amber-300 pb-0.5"
+                        className="tap self-start text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors border-b border-amber-400/40 hover:border-amber-300 pb-0.5"
                       >
                         Download this as a one-page PDF
                       </a>
@@ -842,12 +842,12 @@ const ServiceLanding: React.FC = () => {
                   <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
                     From the Journal
                   </p>
-                  <div className="flex flex-col gap-2 mb-10">
+                  <div className="flex flex-col -my-2.5 md:-my-1 mb-7.5 md:mb-9">
                     {relatedPosts.map((bp) => (
                       <Link
                         key={bp.slug}
                         to={href(`/blog/${bp.slug}`)}
-                        className="text-base font-semibold text-amber-700 hover:text-amber-900"
+                        className="py-2.5 md:py-1 text-base font-semibold text-amber-700 hover:text-amber-900"
                       >
                         {bp.title.split('|')[0].trim()}
                       </Link>
@@ -865,7 +865,7 @@ const ServiceLanding: React.FC = () => {
                       <Link
                         key={g.slug}
                         to={href(`/guides/${g.slug}`)}
-                        className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
+                        className="pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
                         style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
                       >
                         {g.title.replace(/\s*\|\s*Preqal$/, '')}
@@ -882,7 +882,7 @@ const ServiceLanding: React.FC = () => {
                   <Link
                     key={o.slug}
                     to={href(`/services/${o.slug}`)}
-                    className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
+                    className="pl-5 pr-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:text-amber-600 transition-colors"
                     style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
                   >
                     {o.name} <ArrowRight className="inline h-3.5 w-3.5 ml-1" />
@@ -890,7 +890,7 @@ const ServiceLanding: React.FC = () => {
                 ))}
                 <Link
                   to="/"
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
+                  className="px-[19px] py-[11px] rounded-xl text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
                   style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff', border: '1px solid rgba(245,158,11,0.3)' }}
                 >
                   See the full journey
@@ -908,7 +908,7 @@ const ServiceLanding: React.FC = () => {
                   onClick={() => trackWhatsAppClick(page.waKey, 'service_cta_band')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 sm:px-8 py-4 rounded-xl font-bold text-amber-700 text-base"
+                  className="inline-flex items-center gap-2 pl-4 pr-6 sm:pl-6 sm:pr-8 py-4 rounded-xl font-bold text-amber-700 text-base"
                   style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '4px 4px 14px rgba(0,0,0,0.12)' }}
                 >
                   <WhatsAppIcon className="h-5 w-5 text-[#25D366]" /> {page.cta}

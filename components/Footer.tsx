@@ -8,9 +8,13 @@ import { useDeck } from './SlideDeck';
 import CopyButton from './CopyButton';
 import { href } from '../lib/paths';
 
+/* On a phone each link is 44px tall, so a thumb hits the one it aimed at. From
+   md up a mouse does the aiming, and the lines sit closer. */
+const footerLink = 'block py-3 md:py-1 text-slate-500 hover:text-amber-600 transition-colors duration-200';
+
 const FOOTER_COMPLIANCE_PANEL_ID = 'footer-compliance-standards-panel';
 
-const FooterComplianceStandards: React.FC = () => {
+const FooterComplianceStandards: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const panelContentRef = useRef<HTMLDivElement>(null);
   const [panelMaxHeight, setPanelMaxHeight] = useState<string>('0px');
@@ -44,7 +48,7 @@ const FooterComplianceStandards: React.FC = () => {
 
   return (
     <div className="w-full min-w-0">
-      <div className="flex flex-wrap gap-2 text-xs font-mono text-slate-500">
+      <div className={`flex flex-wrap gap-x-2 text-xs font-mono text-slate-500 ${compact ? 'gap-y-5 lg:gap-y-4 [--tap:48px] lg:[--tap:44px]' : 'gap-y-4 [--tap:44px]'}`}>
         {GLOBAL_STANDARDS_DATA.map((item) => (
           <button
             key={item.id}
@@ -53,7 +57,7 @@ const FooterComplianceStandards: React.FC = () => {
             aria-expanded={expandedId === item.id}
             aria-controls={FOOTER_COMPLIANCE_PANEL_ID}
             onClick={() => toggle(item.id)}
-            className={`cursor-pointer px-3 py-1.5 rounded-lg font-mono text-xs transition-colors hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 ${
+            className={`tap cursor-pointer px-3 py-1.5 rounded-lg font-mono text-xs transition-colors hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 ${
               expandedId === item.id ? 'neu-raised-sm text-slate-600' : 'neu-pressed-sm text-slate-500'
             }`}
           >
@@ -97,6 +101,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
     window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
     document.getElementById('main')?.focus({ preventScroll: true });
   };
+  const social = compact ? 'w-12 h-12 lg:w-11 lg:h-11' : 'w-11 h-11';
   const journey = [
     { name: '01 · Business Plan', to: href('/services/business-plan') },
     { name: '02 · Risk Scan™', to: href('/services/risk-scan') },
@@ -121,7 +126,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
             <div className="mb-4">
               {/* Every mark on the site is a way home, and every one asks the
                   top bar to play the intro on arrival. */}
-              <Link to="/" aria-label="Preqal home" className="inline-block" onClick={playIntro} onPointerEnter={warmIntro} onFocus={warmIntro}>
+              <Link to="/" aria-label="Preqal home" className="tap inline-block" onClick={playIntro} onPointerEnter={warmIntro} onFocus={warmIntro}>
               <picture>
                 <source
                   type="image/avif"
@@ -163,20 +168,20 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <a href="tel:+5926335874" className="text-sm text-slate-500 hover:text-amber-600 transition-colors">
+                <a href="tel:+5926335874" className="tap mr-1 text-sm text-slate-500 hover:text-amber-600 transition-colors">
                   +592 633 5874
                 </a>
                 <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly />
               </div>
             </div>
             <div className="flex space-x-3 print:hidden">
-              <a href="https://linkedin.com/company/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on LinkedIn" className="w-10 h-10 rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors">
+              <a href="https://linkedin.com/company/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on LinkedIn" className={`${social} rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors`}>
                 <Linkedin className="h-5 w-5" />
               </a>
-              <a href="https://www.facebook.com/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on Facebook" className="w-10 h-10 rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors">
+              <a href="https://www.facebook.com/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on Facebook" className={`${social} rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors`}>
                 <Facebook className="h-5 w-5" />
               </a>
-              <a href="https://www.youtube.com/@Preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on YouTube" className="w-10 h-10 rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors">
+              <a href="https://www.youtube.com/@Preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on YouTube" className={`${social} rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors`}>
                 <Youtube className="h-5 w-5" />
               </a>
             </div>
@@ -184,13 +189,13 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
 
           <div className={`print:hidden ${compact ? 'hidden md:contents' : 'grid grid-cols-2 gap-6 md:contents'}`}>
           <div className="md:pt-7">
-            <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">THE JOURNEY</h3>
-            <ul className="space-y-2 text-sm">
+            <h3 className="text-slate-800 font-semibold mb-1 md:mb-3 tracking-wider uppercase text-sm">THE JOURNEY</h3>
+            <ul className="text-sm">
               {journey.map((phase) => (
                 <li key={phase.name}>
                   <Link
                     to={phase.to}
-                    className="text-slate-500 hover:text-amber-600 transition-colors duration-200 block"
+                    className={footerLink}
                   >
                     {phase.name}
                   </Link>
@@ -200,7 +205,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <button
                   type="button"
                   onClick={() => openWhatsApp('footer')}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-amber-600 font-semibold hover:text-amber-900 transition-colors duration-200"
+                  className="inline-flex items-center gap-1.5 py-3 md:py-1 whitespace-nowrap text-amber-600 font-semibold hover:text-amber-900 transition-colors duration-200"
                 >
                   <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" /> WhatsApp Dr. Gravesande
                 </button>
@@ -209,13 +214,13 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
           </div>
 
           <div className="md:pt-7">
-            <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">COMPANY</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link to={href('/blog')} className="text-slate-500 hover:text-amber-600 transition-colors duration-200">Journal</Link></li>
-              <li><Link to={href('/guides')} className="text-slate-500 hover:text-amber-600 transition-colors duration-200">Guides</Link></li>
-              <li><Link to={href('/resources')} className="text-slate-500 hover:text-amber-600 transition-colors duration-200">Templates</Link></li>
-              <li><Link to={href('/contact')} className="text-slate-500 hover:text-amber-600 transition-colors duration-200">Contact</Link></li>
-              <li><Link to={href('/preqal-not-prequel')} className="text-slate-500 hover:text-amber-600 transition-colors duration-200">Preqal (Not Prequel)</Link></li>
+            <h3 className="text-slate-800 font-semibold mb-1 md:mb-3 tracking-wider uppercase text-sm">COMPANY</h3>
+            <ul className="text-sm">
+              <li><Link to={href('/blog')} className={footerLink}>Journal</Link></li>
+              <li><Link to={href('/guides')} className={footerLink}>Guides</Link></li>
+              <li><Link to={href('/resources')} className={footerLink}>Templates</Link></li>
+              <li><Link to={href('/contact')} className={footerLink}>Contact</Link></li>
+              <li><Link to={href('/preqal-not-prequel')} className={footerLink}>Preqal (Not Prequel)</Link></li>
             </ul>
           </div>
           </div>{/* end mobile 2-col wrapper */}
@@ -225,7 +230,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
             <p className="text-sm leading-relaxed mb-4 text-slate-500">
               Integrated Quality, Safety & Compliance Systems, built around you wherever you're growing.
             </p>
-            <FooterComplianceStandards />
+            <FooterComplianceStandards compact={compact} />
           </div>
         </div>
 
@@ -235,9 +240,9 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
         <div className="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
           <p>&copy; {new Date().getFullYear()} Preqal Inc. All rights reserved.</p>
           <div className="flex items-center gap-x-4 mt-4 md:mt-0 print:hidden">
-            <Link to={href('/privacy-policy')} className="hover:text-slate-600 transition-colors">Privacy Policy</Link>
-            <Link to={href('/terms-of-service')} className="hover:text-slate-600 transition-colors">Terms of Service</Link>
-            <button type="button" onClick={toTop} className="inline-flex items-center gap-1 px-2 py-3 -mx-2 -my-3 text-amber-600 font-semibold hover:text-amber-900 transition-colors">
+            <Link to={href('/privacy-policy')} className="tap hover:text-slate-600 transition-colors">Privacy Policy</Link>
+            <Link to={href('/terms-of-service')} className="tap hover:text-slate-600 transition-colors">Terms of Service</Link>
+            <button type="button" onClick={toTop} className="tap inline-flex items-center gap-1 px-2 py-3 -mx-2 -my-3 text-amber-600 font-semibold hover:text-amber-900 transition-colors">
               Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>

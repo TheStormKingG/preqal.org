@@ -129,7 +129,7 @@ const GuideArticle: React.FC = () => {
                 href={guide.applyBox.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-amber-600 border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
+                className="tap inline-flex items-center gap-2 text-sm font-semibold text-amber-600 border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
                 whileHover={{ x: 2 }}
               >
                 {guide.applyBox.linkLabel} <ArrowRight className="h-3.5 w-3.5" />
@@ -173,14 +173,14 @@ const GuideArticle: React.FC = () => {
                   onClick={() => trackWhatsAppClick(guide.waKey, 'guide_article')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-amber-700 text-sm"
+                  className="inline-flex items-center gap-2 pl-5 pr-7 py-3.5 rounded-xl font-bold text-amber-700 text-sm"
                   style={{ background: 'rgba(255,255,255,0.95)' }}
                 >
                   <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Message Dr. Gravesande
                 </motion.a>
                 <Link
                   to={href(`/services/${guide.serviceSlug}`)}
-                  className="text-sm font-semibold text-white/90 hover:text-white border-b border-white/40 pb-0.5"
+                  className="tap text-sm font-semibold text-white/90 hover:text-white border-b border-white/40 pb-0.5"
                 >
                   About {guide.serviceName} <ArrowRight className="inline h-3.5 w-3.5" />
                 </Link>
@@ -193,9 +193,9 @@ const GuideArticle: React.FC = () => {
             {postsForGuide(guide.slug).length > 0 && (
               <div className="mb-10">
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">From the Journal</p>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col -my-2.5 md:-my-1.5">
                   {postsForGuide(guide.slug).map((bp) => (
-                    <Link key={bp.slug} to={href(`/blog/${bp.slug}`)} className="text-base font-semibold text-amber-700 hover:text-amber-900">
+                    <Link key={bp.slug} to={href(`/blog/${bp.slug}`)} className="py-2.5 md:py-1.5 text-base font-semibold text-amber-700 hover:text-amber-900">
                       {bp.title.split('|')[0].trim()}
                     </Link>
                   ))}

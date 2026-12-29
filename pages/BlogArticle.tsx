@@ -234,7 +234,7 @@ const BlogArticle: React.FC = () => {
             <MotionLink
               {...liftButton}
               to={href(post.body.closing.ctaHref)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-slate-900 font-bold text-sm"
               style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
             >
               {post.body.closing.ctaLabel}
@@ -249,7 +249,7 @@ const BlogArticle: React.FC = () => {
                   times over three real URLs — which reads as a padded citation
                   list rather than an honest one. The count of claims each source
                   carries is shown instead, so nothing is hidden by the merge. */}
-              <ol data-print-links className="list-decimal pl-5 space-y-1.5 text-sm text-slate-400">
+              <ol data-print-links className="list-decimal pl-5 -my-3 md:my-0 md:space-y-1.5 text-sm text-slate-400">
                 {Object.values(
                   post.body.sources.reduce<Record<string, { url: string; publisher: string; n: number }>>(
                     (acc, s) => {
@@ -261,8 +261,8 @@ const BlogArticle: React.FC = () => {
                     {},
                   ),
                 ).map((s) => (
-                  <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-amber-700 underline decoration-slate-300 underline-offset-2">
+                  <li key={s.url} className="py-3 md:py-0">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="py-3 md:py-0.5 hover:text-amber-700 underline decoration-slate-300 underline-offset-2">
                       {s.publisher}
                     </a>
                     {s.n > 1 && <span className="text-slate-400"> ({s.n} references)</span>}
@@ -278,12 +278,12 @@ const BlogArticle: React.FC = () => {
           {(post.body.relatedGuides?.length || post.body.relatedServices?.length) ? (
             <section className="mb-10">
               <h2 className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3">Further reading</h2>
-              <ul className="space-y-2">
+              <ul className="-my-2.5 md:-my-1">
                 {post.body.relatedGuides?.map((g) => {
                   const guide = GUIDES.find((x) => x.slug === g);
                   return guide ? (
                     <li key={g}>
-                      <Link to={href(`/guides/${g}`)} className="text-base font-semibold text-amber-600 hover:text-amber-900">
+                      <Link to={href(`/guides/${g}`)} className="block py-2.5 md:py-1 text-base font-semibold text-amber-600 hover:text-amber-900">
                         {guide.title.split('|')[0].trim()}
                       </Link>
                     </li>
@@ -291,7 +291,7 @@ const BlogArticle: React.FC = () => {
                 })}
                 {post.body.relatedServices?.map((sv) => (
                   <li key={sv}>
-                    <Link to={href(`/services/${sv}`)} className="text-base font-semibold text-amber-600 hover:text-amber-900">
+                    <Link to={href(`/services/${sv}`)} className="block py-2.5 md:py-1 text-base font-semibold text-amber-600 hover:text-amber-900">
                       {sv.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}
                     </Link>
                   </li>
@@ -300,16 +300,16 @@ const BlogArticle: React.FC = () => {
             </section>
           ) : null}
 
-          <Link to={href('/blog')} className="group inline-flex items-center gap-2 text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors print:hidden">
+          <Link to={href('/blog')} className="tap group inline-flex items-center gap-2 text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors print:hidden">
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All posts
           </Link>
 
           {others.length > 0 && (
             <div className="mt-12 pt-8 border-t border-slate-300/50">
               <h2 className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-4">Also worth reading</h2>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col -my-2">
                 {others.map((o) => (
-                  <Link key={o.slug} to={href(`/blog/${o.slug}`)} className="text-lg font-bold text-slate-900 hover:text-amber-700">
+                  <Link key={o.slug} to={href(`/blog/${o.slug}`)} className="py-2 text-lg font-bold text-slate-900 hover:text-amber-700">
                     {o.title.split('|')[0].trim()}
                   </Link>
                 ))}

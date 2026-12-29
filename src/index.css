@@ -62,6 +62,29 @@ button:not(:disabled), select, summary, label:has(input[type='checkbox']) { curs
   box-shadow: 4px 4px 8px #a3b1c6, -4px -4px 8px #ffffff;
 }
 
+/* ── Tap area ──
+   A button may look small, but a thumb needs about 48px. This grows the part
+   that answers a tap, not the part you see, so nothing on the page moves.
+   Set --tap lower where neighbours sit closer than 48px from middle to middle:
+   two tap areas must never overlap. A slide is drawn smaller to fit its
+   screen, so it asks for more here to end up with enough on the glass. */
+@layer components {
+  .tap { position: relative; }
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--tap, 48px));
+    height: max(100%, var(--tap, 48px));
+    translate: -50% -50%;
+  }
+  .deck-fit { --tap: 56px; }
+}
+
+/* The phone field's country button and box, as tall as the boxes round them. */
+.react-international-phone-input-container { --react-international-phone-height: 44px; }
+
 /* ── Animations ── */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }

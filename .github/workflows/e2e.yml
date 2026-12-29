@@ -66,7 +66,9 @@ jobs:
       - name: TEMPORARY run
         env:
           E2E_LOCAL: '1'
-        run: npx playwright test $(cat tests/zz-run.txt) --retries=0 --reporter=list
+          VITE_SUPABASE_URL: 'https://example-only.supabase.co'
+          VITE_SUPABASE_ANON_KEY: 'example-only'
+        run: bash tests/zz-run.sh
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@v4

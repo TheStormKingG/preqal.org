@@ -2,6 +2,7 @@
 export const measure = (rootSel: string) => {
   const out: any[] = []; const r1 = (n: number) => Math.round(n * 10) / 10;
   const vis = (e: Element) => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; for (let p: Element | null = e; p; p = p.parentElement) { const c = getComputedStyle(p); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.3) return false; if (p.getAttribute('aria-hidden') === 'true') return false; } return true; };
+  const fixed = (e: Element) => { for (let p: Element | null = e; p; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; };
   const painted = (e: Element) => { const c = getComputedStyle(e); return (c.backgroundImage !== 'none') || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && !/, 0\)$/.test(c.backgroundColor)) || c.boxShadow !== 'none' || (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderLeftWidth) > 0 && !/, 0\)$/.test(c.borderTopColor)); };
   const sel = 'button, a[href], summary, select, input:not([type=hidden]), textarea, [role=button], label';
   const els = [...document.querySelectorAll(rootSel)].flatMap((r) => [...r.querySelectorAll(sel)]).filter((e, i, a) => a.indexOf(e) === i);
@@ -9,7 +10,7 @@ export const measure = (rootSel: string) => {
     if (!vis(e)) continue;
     if (e.tagName === 'LABEL' && !e.querySelector('input[type=checkbox],input[type=radio]')) continue;
     if (/checkbox|radio/.test((e as HTMLInputElement).type || '') && e.closest('label')) continue;
-    const seen = () => { const r = e.getBoundingClientRect(); const y = r.top + r.height / 2, x = r.left + r.width / 2; if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false; const h = document.elementFromPoint(x, y); return !!h && (e.contains(h) || h.contains(e) && getComputedStyle(e).display === 'inline'); };
+    const seen = () => { const r = e.getBoundingClientRect(); const y = r.top + r.height / 2, x = r.left + r.width / 2; if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false; if (e.closest('.deck-slide') ? false : !fixed(e) && (r.top < 90 || r.bottom > innerHeight - 70) && r.height < innerHeight - 200) return false; const h = document.elementFromPoint(x, y); return !!h && (e.contains(h) || h.contains(e) && getComputedStyle(e).display === 'inline'); };
     if (!seen()) e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' as ScrollBehavior });
     const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
     const label = (e.getAttribute('aria-label') || (e as HTMLInputElement).placeholder || e.innerText || (e as HTMLInputElement).name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -37,7 +38,10 @@ export const measure = (rootSel: string) => {
     const kind = field ? 'field' : e.tagName === 'LABEL' ? 'tick box' : inline ? 'link in a sentence' : chip ? 'card' : !texts.length ? 'icon' : isPainted ? 'button' : 'text button';
     const over = box.scrollWidth > box.clientWidth + 1 && bc.display !== 'inline' && !field || texts.some((t) => t.x2 > b.right + 0.5 || t.x1 < b.left - 0.5);
     const where = e.closest('header') ? 'top bar' : e.closest('nav[aria-label="Primary"]') ? 'tab bar' : e.closest('footer') ? 'footer' : e.closest('[role=dialog]') ? (e.closest('[role=dialog]')!.getAttribute('aria-label') || 'box') : 'page';
-    out.push({ where, kind, label, w: r1(b.width), h: r1(b.height), L: r1(L), R: r1(R), V: r1(V), pad: [bc.paddingTop, bc.paddingRight, bc.paddingBottom, bc.paddingLeft].map((p) => r1(parseFloat(p))), fs: r1(fs * scale), lh: r1(lh * scale), lines, icon, bw, scale: Math.round(scale * 100) / 100, tapW: l + rt + 1, tapH: u + d + 1, covered, over, x: r1(b.left), y: r1(b.top + scrollY), tx: r1((e.getClientRects()[0] || r).left + (e.getClientRects()[0] || r).width / 2 - l), ty: r1((e.getClientRects()[0] || r).top + (e.getClientRects()[0] || r).height / 2 - u + scrollY), par: (() => { const p = e.parentElement; return p ? [...document.querySelectorAll('*')].indexOf(p) : 0; })(), cls: (box.className?.toString() || '').slice(0, 90) });
+    const af = getComputedStyle(e, '::after'); const er = e.getClientRects()[0] || r; const sc = (e as HTMLElement).offsetHeight ? r.height / (e as HTMLElement).offsetHeight : 1; let nw = cs.display === 'inline' ? er.width : r.width, nh = cs.display === 'inline' ? er.height : r.height; const mid = cs.display === 'inline' ? er : r;
+    if (af.content !== 'none' && af.position === 'absolute') { nw = Math.max(nw, parseFloat(af.width) * sc); nh = Math.max(nh, parseFloat(af.height) * sc); }
+    const sp = e.closest('[data-deck-scrollable="true"], [role=dialog] .overflow-y-auto') as HTMLElement | null; const oy = scrollY + (sp?.scrollTop || 0); const cx = mid.left + mid.width / 2, cy = mid.top + mid.height / 2 + oy;
+    out.push({ nx1: r1(cx - nw / 2), nx2: r1(cx + nw / 2), ny1: r1(cy - nh / 2), ny2: r1(cy + nh / 2), fixed: fixed(e), where, kind, label, w: r1(b.width), h: r1(b.height), L: r1(L), R: r1(R), V: r1(V), pad: [bc.paddingTop, bc.paddingRight, bc.paddingBottom, bc.paddingLeft].map((p) => r1(parseFloat(p))), fs: r1(fs * scale), lh: r1(lh * scale), lines, icon, bw, scale: Math.round(scale * 100) / 100, tapW: l + rt + 1, tapH: u + d + 1, covered, over, x: r1(b.left), y: r1(b.top + scrollY), tx: r1((e.getClientRects()[0] || r).left + (e.getClientRects()[0] || r).width / 2 - l), ty: r1((e.getClientRects()[0] || r).top + (e.getClientRects()[0] || r).height / 2 - u + scrollY), par: (() => { const p = e.parentElement; return p ? [...document.querySelectorAll('*')].indexOf(p) : 0; })(), cls: (box.className?.toString() || '').slice(0, 90) });
   }
   return out;
 };

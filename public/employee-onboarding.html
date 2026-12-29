@@ -25,7 +25,7 @@
   .field:focus{box-shadow:inset 2px 2px 6px #a3b1c6,inset -2px -2px 6px #ffffff,0 0 0 3px rgba(245,158,11,.18)}
   .field::placeholder{color:#94a3b8}
   select.field option{background:#e0e5ec;color:#334155}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:.75rem;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .18s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:.75rem;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .18s}
   .btn-amber{background:#f59e0b;color:#fff;box-shadow:3px 3px 6px #a3b1c6,-3px -3px 6px #ffffff}
   .btn-amber:hover{background:#d97706}
   .btn-ghost{background:#e0e5ec;color:#64748b;box-shadow:3px 3px 6px #a3b1c6,-3px -3px 6px #ffffff}
@@ -187,7 +187,7 @@
       <div class="neu-card rounded-2xl p-6 fade-in mt-4">
         <div class="flex items-center justify-between">
           <div class="section-header" style="margin:0;padding:0">🎓 Qualifications &amp; Competencies</div>
-          <button type="button" onclick="addObQual()" class="btn btn-ghost" style="padding:5px 12px;font-size:12px">+ Add</button>
+          <button type="button" onclick="addObQual()" class="btn btn-ghost" style="min-height:44px;padding:8px 20px;font-size:12px">+ Add</button>
         </div>
         <div class="divider" style="margin-top:12px"></div>
         <div id="ob-qual-list" class="space-y-2"></div>
@@ -363,7 +363,7 @@ function addObQual(name='',institute='',date='',certUrl=''){
       <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="uploadObQualCert(this)">
     </label>
     <input type="hidden" class="qual-cert-url" value="${esc(certUrl)}">
-    <button type="button" onclick="this.closest('.qual-entry').remove();syncObQualEmpty()" class="btn btn-ghost" style="padding:8px 10px;font-size:18px;color:#b91c1c">×</button>`;
+    <button type="button" onclick="this.closest('.qual-entry').remove();syncObQualEmpty()" class="btn btn-ghost" aria-label="Remove this qualification" style="min-height:44px;min-width:44px;padding:8px 10px;font-size:18px;color:#b91c1c">×</button>`;
   list.appendChild(row);
   syncObQualEmpty();
 }

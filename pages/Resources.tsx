@@ -228,7 +228,7 @@ const TemplateCards: React.FC<{ items: TemplateDoc[]; base: string }> = ({ items
                 href={`${base}templates/${encodeURIComponent(t.file)}`}
                 onClick={() => trackEvent('template_download', { doc_id: t.docId, title: t.title, scope: 'single' })}
                 download
-                className="inline-flex items-center justify-center gap-2 lg:gap-2.5 w-full sm:w-auto sm:self-start lg:self-auto px-6 lg:px-7 py-3 lg:py-3.5 rounded-xl text-slate-900 font-bold text-base lg:text-lg flex-shrink-0"
+                className="inline-flex items-center justify-center gap-2 lg:gap-2.5 w-full sm:w-auto sm:self-start lg:self-auto pl-4 pr-6 lg:pl-5 lg:pr-7 py-3 lg:py-3.5 rounded-xl text-slate-900 font-bold text-base lg:text-lg flex-shrink-0"
                 style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
               >
                 <Download className="h-5 w-5" /> Download
@@ -265,7 +265,7 @@ const DownloadAll: React.FC<{ base: string }> = ({ base }) => (
         href={`${base}premium-templates.zip`}
         onClick={() => trackEvent('template_download', { doc_id: 'ALL', title: 'All templates', scope: 'zip' })}
         download
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-amber-600 font-bold text-sm flex-shrink-0"
+        className="inline-flex items-center gap-2 pl-[14.5px] pr-[22.5px] py-[12.5px] rounded-xl text-amber-600 font-bold text-sm flex-shrink-0"
         style={{ background: '#e0e5ec', boxShadow: '4px 4px 10px #a3b1c6, -4px -4px 10px #ffffff', border: '1.5px solid rgba(245,158,11,0.35)' }}
       >
         <Download className="h-4 w-4" /> Download all (ZIP)
@@ -287,7 +287,7 @@ const NextStep: React.FC<{ openWhatsApp: (source?: unknown) => void }> = ({ open
       <button
         type="button"
         onClick={() => openWhatsApp('resources_next_step')}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
+        className="tap inline-flex items-center gap-2 text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors border-b-2 border-amber-300/50 hover:border-amber-500 pb-0.5"
       >
         Message Dr. Gravesande on WhatsApp <ArrowRight className="h-3.5 w-3.5" />
       </button>
