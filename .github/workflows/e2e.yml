@@ -23,6 +23,10 @@ jobs:
     # The suite takes about 7 minutes locally at 2 workers; this leaves room
     # for a slower runner without letting a hung server burn the whole hour.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [checks, features, pictures phone, pictures computer, hover audit, paper]
 
     steps:
       - name: Checkout
@@ -41,7 +45,7 @@ jobs:
       # we spend two minutes downloading browsers. The term list is parsed out
       # of docs/guides/blog-protocol.md, so the guide stays the only copy of it.
       - name: Brand vocabulary
-        run: npm run check:vocab || true
+        run: npm run check:vocab || echo '@@note@@VOCAB FAILED'
 
       # Keyed on the lockfile, so a Playwright bump invalidates it and anything
       # else reuses the download. Without this the job fetches two browsers on
@@ -71,18 +75,22 @@ jobs:
         env:
           E2E_LOCAL: '1'
         run: |
-          set -uo pipefail
-          npm run lint && echo "@@note@@lint ok"
-          npx tsc --noEmit 2>&1 | grep -v '^supabase/\|^ ' | head -40 | sed 's/^/@@note@@tsc /'
-          npm run test:unit 2>&1 | tail -25; echo "@@note@@unit exit ${PIPESTATUS[0]}"
-          npx playwright test tests/site-features.spec.ts --workers=2 --reporter=line; R=$?
-          npx playwright test tests/zz-shots.spec.ts --workers=2 --retries=0 --reporter=line; Q=$?
-          exit $((R+Q))
+          set +e -uo pipefail
+          P="${{ matrix.part }}"
+          case "$P" in
+            checks)
+              npm run lint && echo "@@note@@lint ok"
+              npx tsc --noEmit 2>&1 | grep -v '^supabase/\|^ \|zz-' | head -40 | sed 's/^/@@note@@tsc /'
+              npm run test:unit > unit.log 2>&1; U=$?; tail -40 unit.log; echo "@@note@@unit exit $U"; exit $U ;;
+            features) npx playwright test tests/site-features.spec.ts --workers=3 --reporter=line; exit $? ;;
+            full*) npx playwright test $(ls tests/*.spec.ts | grep -v 'smoke\|zz-') --shard=${P#full }/4 --workers=2 --reporter=line; exit $? ;;
+            *) npx playwright test tests/zz-shots.spec.ts -g "$P" --retries=0 --reporter=line; exit $? ;;
+          esac
 
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-e2e
+          name: playwright-report-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 7

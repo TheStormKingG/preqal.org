@@ -29,7 +29,7 @@ const PLACES: SearchDoc[] = [
   { kind: 'Page', title: 'The Preqal Journal', summary: 'Notes on quality, business performance and safety. One a week', to: '/blog', keywords: 'blog articles news posts' },
   { kind: 'Page', title: 'Free templates', summary: 'Six Word and Excel files, no form to fill in', to: '/resources', keywords: 'download policy register procedure' },
   { kind: 'Page', title: 'Business Growth Assessment', summary: 'Answer a few questions and ask for a quote', to: '/business-growth-assessment', keywords: 'quote price investment size' },
-  { kind: 'Page', title: 'ACE Podcast', summary: "Dr. Gravesande's show, every episode", to: '/ace', keywords: 'video watch listen show chance to elevate' },
+  { kind: 'Page', title: 'ACE Podcast', summary: "Dr. Gravesande's show, every episode", to: '/ace', keywords: 'video watch listen show' },
   { kind: 'Page', title: 'Contact', summary: 'Send a message, or read about Dr. Gravesande', to: '/contact', keywords: 'phone email address whatsapp about founder stefan location' },
 ];
 
