@@ -10,7 +10,9 @@ import { getAnalyticsConsent } from '../src/analytics/ga';
 
    - A thin amber line under the top bar, on the pages people read through:
      how far down the article they are.
-   - A button back to the top, once they are well down a long page. */
+   - A button back to the top. It comes when they are well down a long page
+     and start to scroll up, so it is never over the words while they read,
+     and it leaves when the footer, which has its own, is on the screen. */
 
 const READS = /^\/(blog|guides)\/[^/]+$|^\/(privacy-policy|terms-of-service)$/;
 
@@ -29,11 +31,18 @@ const ReadingAids: React.FC = () => {
 
   useEffect(() => {
     let raf = 0;
+    let was = window.scrollY;
+    let shown = false;
     const measure = () => {
       raf = 0;
       const seen = window.innerHeight;
       const all = document.documentElement.scrollHeight;
-      setFar(window.scrollY > seen * 1.5 && all > seen * 3);
+      const y = window.scrollY;
+      const foot = document.querySelector('footer')?.getBoundingClientRect();
+      if (y < was - 4) shown = true;
+      else if (y > was + 4) shown = false;
+      if (Math.abs(y - was) > 4) was = y;
+      setFar(shown && y > seen * 1.5 && !(foot && foot.bottom - 200 < seen));
       if (!line.current) return;
       // Full at the end of the article, not at the end of the footer under it.
       const article = document.querySelector('#main article');

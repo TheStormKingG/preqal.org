@@ -339,6 +339,8 @@ button:not(:disabled), select, summary, label:has(input[type='checkbox']) { curs
    announces the change. */
 .deck-slide:focus-visible,
 main:focus-visible { outline: none; box-shadow: none; }
+/* The search box draws its ring round the whole field, icon and all. */
+.search-field:focus-visible { outline: none; box-shadow: none; }
 
 /* ── prefers-reduced-motion: kill all motion ── */
 @media (prefers-reduced-motion: reduce) {
@@ -582,7 +584,7 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
 
   /* The top bar keeps the logo, at the head of the first page only. */
   header { position: static !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
-  header .justify-between { height: auto !important; }
+  header .justify-between { height: auto !important; margin-bottom: 1rem; }
 
   #main { padding-top: 0 !important; overflow: visible !important; translate: none !important; }
   #main *, footer * { box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -600,13 +602,19 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
     border: 1px solid #cbd5e1 !important;
   }
   #main * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* The dark bands would take half a cartridge: navy words on paper instead. */
+  #main [style*="15, 23, 42"] { background: none !important; }
+  #main [style*="15, 23, 42"] * { color: #0f172a !important; border-color: #cbd5e1 !important; }
+  #main [style*="repeating-linear-gradient"] { display: none !important; }
+  footer { background: #fff !important; padding-block: 1.5rem 0 !important; break-inside: avoid; }
 
-  .faq-answer { grid-template-rows: 1fr !important; visibility: visible !important; }
+  .faq-answer { grid-template-rows: 1fr !important; visibility: visible !important; transition: none !important; }
   .collapsible-content { max-height: none !important; opacity: 1 !important; }
 
   h1, h2, h3 { break-after: avoid; }
   p, li { orphans: 3; widows: 3; }
-  figure, blockquote, aside, tr, .break-inside-avoid { break-inside: avoid; }
+  figure, blockquote, aside, tr, .break-inside-avoid, #main .rounded-2xl { break-inside: avoid; }
+  figure { margin-inline: 0 !important; }
   figure img { max-height: 110mm; width: auto !important; max-width: 100%; margin-inline: auto; }
 
   /* A source on paper cannot be tapped, so its address is written out. */
@@ -619,4 +627,7 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
   .deck-slide { height: auto !important; overflow: visible !important; padding: 0.75rem 0 !important; }
   .deck-slide .h-full, .deck-slide .min-h-full { height: auto !important; min-height: 0 !important; }
   .deck-fit { transform: none !important; }
+  /* The home page fetches a phase's photograph only when its slide is near,
+     and draws a lit line between them. Neither means anything on paper. */
+  .deck-slide .phase-media, .deck-slide svg.absolute { display: none !important; }
 }

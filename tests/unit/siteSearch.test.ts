@@ -28,6 +28,11 @@ describe('site search', () => {
   it('reads past the ™ and the hyphen', () => {
     expect(first('export ready')).toBe('/services/export-ready');
   });
+  it('marks the whole word, and a word that stands in for the one typed', () => {
+    const hits = (l: string, q: string) => marked(l, q).filter((p) => p.hit).map((p) => p.text);
+    expect(hits('Priced by team size', 'price')).toEqual(['Priced']);
+    expect(hits('What it costs', 'price')).toEqual(['costs']);
+  });
   it('says nothing when nothing fits, and survives odd typing', () => {
     expect(search(DOCS, 'zebra')).toEqual([]);
     for (const q of ['', '   ', '$', '(', 'a+b*[', '\\']) expect(() => search(DOCS, q)).not.toThrow();

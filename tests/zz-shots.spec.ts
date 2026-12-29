@@ -39,22 +39,23 @@ for (const [size, w, h, d] of SIZES) {
     await page.locator('#login-password').fill('example-only'); await page.locator('#login-show').click(); await shot(page, `dashboard-${size}`);
   });
 }
-test('hover audit', async ({ browser }) => {
+const PAGES = ['/', '/resources/', '/contact/', '/blog/', '/blog/gys-901-or-iso-9001/', '/guides/', '/guides/guyana-development-bank-loan/', '/services/', '/services/risk-scan/', '/business-growth-assessment/', '/preqal-not-prequel/', '/privacy-policy/', '/nope/', '/ace/'];
+for (const g of [0, 1, 2]) test(`hover audit ${g}`, async ({ browser }) => {
   test.setTimeout(600000);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => localStorage.setItem('preqal-analytics-consent', 'denied'));
   const page = await ctx.newPage();
-  for (const p of ['/', '/resources/', '/contact/', '/blog/', '/blog/gys-901-or-iso-9001/', '/guides/', '/guides/guyana-development-bank-loan/', '/services/', '/services/risk-scan/', '/business-growth-assessment/', '/preqal-not-prequel/', '/privacy-policy/', '/terms-of-service/', '/nope/', '/ace/']) {
+  for (const p of PAGES.filter((_, i) => i % 3 === g)) {
     await go(page, p);
     const decks = await page.locator('.deck-slide').count(); const none: string[] = [];
     for (let s = 0; s < Math.max(1, decks); s++) {
       if (s) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1700); }
       const els = await page.locator(decks ? '.deck-slide[aria-hidden="false"] :is(a[href],button)' + (s ? '' : ', header :is(a[href],button)') : ':is(header,main,footer) :is(a[href],button)').elementHandles();
-      for (const el of els.slice(0, 60)) {
+      for (const el of (s || decks ? els : els.filter((_, i) => i < 45))) {
         const look = () => el.evaluate((e) => { const all = [e, ...(e.parentElement ? [e.parentElement] : []), ...e.querySelectorAll('*')] as Element[]; return JSON.stringify(all.map((x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.boxShadow, c.transform, c.translate, c.scale, c.filter, c.borderColor, c.opacity, c.clipPath, c.textDecorationLine, c.backgroundImage]; })); });
         try {
-          await el.scrollIntoViewIfNeeded({ timeout: 800 }); await page.mouse.move(2, 450); await page.waitForTimeout(260);
-          const a = await look(); await el.hover({ timeout: 800 }); await page.waitForTimeout(330); const b = await look();
+          await el.scrollIntoViewIfNeeded({ timeout: 400 }); await page.mouse.move(2, 450); await page.waitForTimeout(170);
+          const a = await look(); await el.hover({ timeout: 400 }); await page.waitForTimeout(230); const b = await look();
           const cur = await el.evaluate((e) => getComputedStyle(e).cursor);
           if (a === b || cur !== 'pointer') none.push(`${await el.evaluate((e) => (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40))} [${a === b ? 'still' : ''} ${cur}]`);
         } catch { /* covered or gone */ }

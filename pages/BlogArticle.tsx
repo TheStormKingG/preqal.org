@@ -188,24 +188,24 @@ const BlogArticle: React.FC = () => {
           </motion.h1>
 
           {/* A dated, attributed article is what earns the click from page two. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400 mb-7">
+          <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-3 gap-y-1 text-sm text-slate-400 mb-7">
             <span className="font-semibold text-slate-700">Dr. Stefan Gravesande</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-4 w-4" />
               <time dateTime={post.published}>{dayOf(post.published)}</time>
             </span>
             {post.updated && post.updated > post.published && (
               <>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <span>Last updated <time dateTime={post.updated}>{dayOf(post.updated)}</time></span>
               </>
             )}
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span>{post.readMinutes} min read</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="text-amber-600 font-semibold">{TOPIC_LABEL[post.topic]}</span>
-            <span aria-hidden="true" className="print:hidden">·</span>
+            <span aria-hidden="true" className="hidden sm:inline print:hidden">·</span>
             <CopyButton text={`${BASE_URL}/blog/${post.slug}/`} label="Copy link" />
           </div>
 

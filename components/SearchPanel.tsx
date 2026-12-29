@@ -158,7 +158,7 @@ const SearchPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           className="flex items-center gap-3 p-4 sm:p-5 flex-shrink-0"
           onSubmit={(e) => { e.preventDefault(); if (asked) links()[0]?.click(); }}
         >
-          <label className="flex flex-grow min-w-0 items-center gap-3 rounded-xl px-4 bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#a3b1c6,inset_-3px_-3px_6px_#ffffff]">
+          <label className="flex flex-grow min-w-0 items-center gap-3 rounded-xl px-4 bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#a3b1c6,inset_-3px_-3px_6px_#ffffff] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-slate-900">
             <Search className="h-5 w-5 flex-shrink-0 text-amber-600" aria-hidden="true" />
             <span className="sr-only">Search the site</span>
             <input
@@ -172,7 +172,7 @@ const SearchPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               spellCheck={false}
               enterKeyHint="search"
               /* 16px: anything smaller and an iPhone zooms the page on tap. */
-              className="w-full min-w-0 h-12 bg-transparent text-base text-slate-900 placeholder-slate-500 [&::-webkit-search-cancel-button]:hidden"
+              className="search-field w-full min-w-0 h-12 bg-transparent text-base text-slate-900 placeholder-slate-500 [&::-webkit-search-cancel-button]:hidden"
             />
           </label>
           <motion.button

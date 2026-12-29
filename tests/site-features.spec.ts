@@ -86,18 +86,25 @@ test('questions open and close, on a service, a guide and a post', async ({ page
 
 test('a long page shows how far you are and takes you back up', async ({ page }) => {
   await open(page, '/guides/iso-9001-cost-guyana/', PHONE);
-  const up = page.getByRole('button', { name: 'Back to top', exact: true }).last();
   const line = () => page.locator('[data-read-line]').evaluate((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).a);
   expect(await line()).toBeLessThan(0.02);
   await page.evaluate(() => window.scrollTo(0, 3000));
   await expect.poll(line).toBeGreaterThan(0.2);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(line).toBe(1);
-  await expect(page.locator('button[title="Back to top"]')).toBeVisible();
+  const round = page.locator('button[title="Back to top"]');
+  await expect(round, 'the footer has its own').toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 3400));
+  await page.evaluate(() => window.scrollBy(0, 200));
+  await page.waitForTimeout(300);
+  await expect(round, 'not over the words on the way down').toBeHidden();
+  await page.evaluate(() => window.scrollBy(0, -80));
+  await expect(round).toBeVisible();
+  await page.waitForTimeout(500);
   // Clear of the tab bar under it.
   const [b, bar] = [await page.locator('button[title="Back to top"]').boundingBox(), await page.locator('nav[aria-label="Primary"]').boundingBox()];
   expect(b!.y + b!.height).toBeLessThanOrEqual(bar!.y);
-  await up.click();
+  await round.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.locator('button[title="Back to top"]')).toBeHidden();
 });
@@ -186,8 +193,8 @@ test('the contact form says plainly when a message did not go, and when it did',
   await fill(page);
   await page.locator('#contact-phone').fill('+592 600 0000');
   await page.getByRole('button', { name: /Send Message/ }).click();
-  const alert = page.getByRole('alert').filter({ hasText: 'did not send' });
-  await expect(alert).toBeVisible();
+  const alert = page.getByRole('alert').last();
+  await expect(alert).toContainText('did not send');
   await expect(alert.getByRole('link', { name: 'info@preqal.org' })).toBeVisible();
   await expect(page.locator('[name="first_name"]'), 'nothing typed is lost').toHaveValue('Test');
   answer = 200;

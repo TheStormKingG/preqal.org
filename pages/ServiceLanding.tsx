@@ -761,7 +761,7 @@ const ServiceLanding: React.FC = () => {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <ScrollReveal yFrom={16}>
                 <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-5">{page.pricing.eyebrow}</p>
-                <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16">
+                <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16 print:flex-col! print:items-stretch! print:gap-6!">
                   <div className="flex-shrink-0">
                     <div className="text-5xl sm:text-6xl font-bold text-amber-400 leading-none">{page.pricing.amount}</div>
                     <div className="text-sm text-white/55 font-medium mt-3 max-w-[16rem]">{page.pricing.unit}</div>

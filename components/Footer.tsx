@@ -117,7 +117,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`grid grid-cols-1 md:grid-cols-4 ${compact ? 'gap-5 lg:gap-8' : 'gap-8'}`}>
-          <div className="col-span-1 md:col-span-1">
+          <div className="col-span-1 md:col-span-1 print:col-span-4">
             <div className="mb-4">
               {/* Every mark on the site is a way home, and every one asks the
                   top bar to play the intro on arrival. */}
@@ -169,7 +169,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly />
               </div>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex space-x-3 print:hidden">
               <a href="https://linkedin.com/company/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on LinkedIn" className="w-10 h-10 rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors">
                 <Linkedin className="h-5 w-5" />
               </a>
@@ -182,7 +182,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
             </div>
           </div>
 
-          <div className={compact ? 'hidden md:contents' : 'grid grid-cols-2 gap-6 md:contents'}>
+          <div className={`print:hidden ${compact ? 'hidden md:contents' : 'grid grid-cols-2 gap-6 md:contents'}`}>
           <div className="md:pt-7">
             <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">THE JOURNEY</h3>
             <ul className="space-y-2 text-sm">
@@ -220,7 +220,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
           </div>
           </div>{/* end mobile 2-col wrapper */}
 
-          <div className="md:pt-7">
+          <div className="md:pt-7 print:hidden">
             <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">COMPLIANCE</h3>
             <p className="text-sm leading-relaxed mb-4 text-slate-500">
               Integrated Quality, Safety & Compliance Systems, built around you wherever you're growing.

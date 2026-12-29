@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [checks, features, pictures phone, pictures computer, hover audit, paper]
+        part: [checks, features, pictures phone, pictures computer, hover audit 0, hover audit 1, hover audit 2, paper]
 
     steps:
       - name: Checkout

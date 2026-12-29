@@ -99,15 +99,15 @@ const GuideArticle: React.FC = () => {
             {guide.h1}
           </motion.h1>
           {/* How old an answer about prices and rules is, before it is read. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400 mb-6">
+          <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-3 gap-y-1 text-sm text-slate-400 mb-6">
             <span className="font-semibold text-slate-700">Dr. Stefan Gravesande</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               {guide.updated ? 'Last updated' : 'Written'}{' '}
               <time dateTime={guide.updated ?? guide.published}>{dayOf(guide.updated ?? guide.published)}</time>
             </span>
-            <span aria-hidden="true" className="print:hidden">·</span>
+            <span aria-hidden="true" className="hidden sm:inline print:hidden">·</span>
             <CopyButton text={`${BASE_URL}/guides/${guide.slug}/`} label="Copy link" />
           </div>
           <motion.p

@@ -99,7 +99,7 @@ const scoreOf = (doc: SearchDoc, words: string[], loose: boolean): { score: numb
     else if (same.some((s) => title.includes(s) || extra.includes(s))) score += 6;
     else if (starts(summary, w)) score += 4;
     else if (starts(body, w)) score += 1 + Math.min(2, body.filter((x) => x.startsWith(w)).length / 5);
-    else if (loose && w.length > 3 && [...title, ...extra].some((x) => nearly(w, x))) score += 5;
+    else if (loose && w.length > 4 && [...title, ...extra].some((x) => nearly(w, x))) score += 5;
     else missed += 1;
   }
   return { score, missed };
@@ -129,16 +129,18 @@ export const search = (docs: SearchDoc[], query: string, limit = 12): SearchHit[
 
 /** A line split into plain and matched parts, so the match can be marked. */
 export const marked = (line: string, query: string): { text: string; hit: boolean }[] => {
-  const words = queryWords(query).filter((w) => w.length > 1);
-  if (!words.length) return [{ text: line, hit: false }];
-  const re = new RegExp(`(^|[^a-z0-9])(${words.map((w) => w.replace(/\$/g, '\\$')).join('|')})`, 'gi');
+  const typed = queryWords(query).filter((w) => w.length > 1);
+  if (!typed.length) return [{ text: line, hit: false }];
+  // The words that stand in for a typed one are marked too: "cost" for "price".
+  const words = [...new Set(typed.flatMap((w) => [w, ...(SAME.find((set) => set.includes(w)) ?? [])]))];
+  const re = new RegExp(`(^|[^a-z0-9])(${words.map((w) => w.replace(/\$/g, '\\$')).join('|')})[a-z0-9]*`, 'gi');
   const out: { text: string; hit: boolean }[] = [];
   let last = 0;
   for (let m = re.exec(line); m; m = re.exec(line)) {
-    const at = m.index + m[1].length;
+    const at = m.index + m[1].length; // the whole word, however little was typed
     if (at > last) out.push({ text: line.slice(last, at), hit: false });
-    out.push({ text: line.slice(at, at + m[2].length), hit: true });
-    last = at + m[2].length;
+    last = m.index + m[0].length;
+    out.push({ text: line.slice(at, last), hit: true });
   }
   if (last < line.length) out.push({ text: line.slice(last), hit: false });
   return out;
