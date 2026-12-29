@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { liftCard, MotionLink } from '../components/ui/lift';
 import { POSTS, TOPIC_LABEL } from '../data/blog';
 import { blogIndexSchema } from '../seo/blogSchemas';
 import { href } from '../lib/paths';
@@ -86,7 +86,8 @@ const BlogIndex: React.FC = () => (
           <div className="flex flex-col gap-4">
             {POSTS.map((p, i) => (
               <ScrollReveal key={p.slug} delay={i * 70} yFrom={16}>
-                <Link
+                <MotionLink
+                  {...liftCard}
                   to={href(`/blog/${p.slug}`)}
                   className="group block rounded-2xl overflow-hidden sm:flex sm:items-stretch"
                   style={{
@@ -144,9 +145,9 @@ const BlogIndex: React.FC = () => (
                   </picture>
 
                   <div className="min-w-0 p-6 sm:p-7 sm:w-1/2 sm:flex sm:flex-col sm:justify-center">
-                  <div className="flex items-center gap-3 mb-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                    <span className="text-amber-700">{TOPIC_LABEL[p.topic]}</span>
-                    <span aria-hidden="true">·</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                    {/* The topic takes its own line, so the date is never broken over three. */}
+                    <span className="basis-full text-amber-700">{TOPIC_LABEL[p.topic]}</span>
                     <span className="inline-flex items-center gap-1 font-medium normal-case tracking-normal">
                       <CalendarDays className="h-3.5 w-3.5" />
                       <time dateTime={p.published}>
@@ -167,7 +168,7 @@ const BlogIndex: React.FC = () => (
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                   </div>
-                </Link>
+                </MotionLink>
               </ScrollReveal>
             ))}
           </div>

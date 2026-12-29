@@ -1,10 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import { useWhatsApp, WhatsAppIcon } from '../components/WhatsAppContact';
 import { href } from '../lib/paths';
+import { liftButton, liftCard, MotionLink } from '../components/ui/lift';
 
 /* Until this existed there was no catch-all route, so an unknown path rendered
    the navbar, the footer, and nothing between them — measured as zero
@@ -51,7 +51,8 @@ const NotFound: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: 0.08 + i * 0.05 }}
               >
-                <Link
+                <MotionLink
+                  {...liftCard}
                   to={href(d.to)}
                   className="group flex items-center gap-4 px-5 py-4 rounded-2xl"
                   style={{
@@ -64,7 +65,7 @@ const NotFound: React.FC = () => {
                     <span className="block text-sm text-slate-500">{d.note}</span>
                   </span>
                   <ArrowRight className="h-4 w-4 text-amber-600 flex-shrink-0 transition-transform group-hover:translate-x-1" />
-                </Link>
+                </MotionLink>
               </motion.div>
             ))}
           </nav>
@@ -77,7 +78,8 @@ const NotFound: React.FC = () => {
             <p className="text-sm text-slate-500 mb-5">
               Tell Dr. Gravesande what you were trying to find and he will point you at it.
             </p>
-            <button
+            <motion.button
+              {...liftButton}
               type="button"
               onClick={() => openWhatsApp('not_found')}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm"
@@ -87,7 +89,7 @@ const NotFound: React.FC = () => {
               }}
             >
               <WhatsAppIcon className="h-4 w-4" /> Message Dr. Gravesande
-            </button>
+            </motion.button>
           </div>
 
         </div>

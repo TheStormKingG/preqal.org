@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Linkedin, Facebook, Youtube, MapPin, Phone, User } from 'lucide-react';
+import { ArrowUp, Linkedin, Facebook, Youtube, MapPin, Phone, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GLOBAL_STANDARDS_DATA } from '../data/globalStandards';
 import { useWhatsApp, WhatsAppIcon } from './WhatsAppContact';
 import { useLogoIntro } from './LogoIntro';
+import { useDeck } from './SlideDeck';
+import CopyButton from './CopyButton';
 import { href } from '../lib/paths';
 
 const FOOTER_COMPLIANCE_PANEL_ID = 'footer-compliance-standards-panel';
@@ -86,6 +88,15 @@ const FooterComplianceStandards: React.FC = () => {
 const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { openWhatsApp } = useWhatsApp();
   const { play: playIntro, warm: warmIntro } = useLogoIntro();
+  /* On the slide pages the footer is the last slide, up to eight swipes from
+     the first; everywhere else it is the foot of a page that scrolls. */
+  const deck = useDeck();
+  const toTop = () => {
+    if (deck) { deck.goTo(0); return; }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  };
   const journey = [
     { name: '01 · Business Plan', to: href('/services/business-plan') },
     { name: '02 · Risk Scan™', to: href('/services/risk-scan') },
@@ -106,7 +117,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`grid grid-cols-1 md:grid-cols-4 ${compact ? 'gap-5 lg:gap-8' : 'gap-8'}`}>
-          <div className="col-span-1 md:col-span-1">
+          <div className="col-span-1 md:col-span-1 print:col-span-4">
             <div className="mb-4">
               {/* Every mark on the site is a way home, and every one asks the
                   top bar to play the intro on arrival. */}
@@ -125,7 +136,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <img
                   src={`${import.meta.env.BASE_URL}Preqal%20Logo%20Sep25-9-400.webp`}
                   alt="Preqal logo"
-                  className="w-auto object-contain"
+                  className="w-auto object-contain transition-transform duration-300 hover:scale-105"
                   style={{ height: '2.5rem' }}
                   width="165"
                   height="40"
@@ -155,9 +166,10 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <a href="tel:+5926335874" className="text-sm text-slate-500 hover:text-amber-600 transition-colors">
                   +592 633 5874
                 </a>
+                <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly />
               </div>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex space-x-3 print:hidden">
               <a href="https://linkedin.com/company/preqal" target="_blank" rel="noopener noreferrer" aria-label="Preqal on LinkedIn" className="w-10 h-10 rounded-xl flex items-center justify-center neu-raised-sm text-slate-500 hover:text-amber-600 transition-colors">
                 <Linkedin className="h-5 w-5" />
               </a>
@@ -170,7 +182,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
             </div>
           </div>
 
-          <div className={compact ? 'hidden md:contents' : 'grid grid-cols-2 gap-6 md:contents'}>
+          <div className={`print:hidden ${compact ? 'hidden md:contents' : 'grid grid-cols-2 gap-6 md:contents'}`}>
           <div className="md:pt-7">
             <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">THE JOURNEY</h3>
             <ul className="space-y-2 text-sm">
@@ -208,7 +220,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
           </div>
           </div>{/* end mobile 2-col wrapper */}
 
-          <div className="md:pt-7">
+          <div className="md:pt-7 print:hidden">
             <h3 className="text-slate-800 font-semibold mb-4 tracking-wider uppercase text-sm">COMPLIANCE</h3>
             <p className="text-sm leading-relaxed mb-4 text-slate-500">
               Integrated Quality, Safety & Compliance Systems, built around you wherever you're growing.
@@ -222,9 +234,12 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
         </div>
         <div className="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
           <p>&copy; {new Date().getFullYear()} Preqal Inc. All rights reserved.</p>
-          <div className="flex space-x-4 mt-4 md:mt-0">
+          <div className="flex items-center gap-x-4 mt-4 md:mt-0 print:hidden">
             <Link to={href('/privacy-policy')} className="hover:text-slate-600 transition-colors">Privacy Policy</Link>
             <Link to={href('/terms-of-service')} className="hover:text-slate-600 transition-colors">Terms of Service</Link>
+            <button type="button" onClick={toTop} className="inline-flex items-center gap-1 px-2 py-3 -mx-2 -my-3 text-amber-600 font-semibold hover:text-amber-900 transition-colors">
+              Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

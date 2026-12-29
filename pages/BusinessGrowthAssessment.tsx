@@ -435,7 +435,7 @@ const BusinessGrowthAssessment: React.FC = () => {
       setSubmitStatus('success');
     } else {
       trackEvent('form_error', { form: 'business_growth_assessment', reason: 'both_channels_failed' });
-      setSubmitError('Something went wrong. Please try again or contact us directly.');
+      setSubmitError('Your assessment did not send. What you typed is still here, so you can try again. Or WhatsApp us on +592 633 5874, or email info@preqal.org.');
       setSubmitStatus('idle');
     }
   };

@@ -26,6 +26,10 @@ export interface Guide {
   serviceName: string;
   waKey: WhatsAppServiceKey;
   published: string;
+  /* The day its words last changed, as the site's history has it. Change it
+     when the words change, and only then: readers see it. Absent on a guide
+     that still says what it said on the day it was written. */
+  updated?: string;
   /* The picture on the guides index, same contract as a blog post's: a
      basename with no width or extension, carrying a hash of the image so a
      replacement is always a new URL. Required, so a guide cannot ship with a
@@ -120,6 +124,7 @@ export const GUIDES: Guide[] = [
     intro:
       'Everyone asks the price first and the answer is usually vague. So here are the numbers. Building an ISO 9001 system with Preqal costs between GY$450,000 and about GY$2.1 million, depending on the size of your team, and the certification body charges its own audit fee on top.',
     published: '2026-07-07',
+    updated: '2026-12-04',
     serviceSlug: 'systems-builder',
     serviceName: 'Systems Builder™',
     waKey: 'systems-builder',
@@ -205,6 +210,7 @@ export const GUIDES: Guide[] = [
     intro:
       'Guyanese food sells wherever it lands. The diaspora wants it, CARICOM wants it, and the world is discovering it. What stands between a great product and a foreign shelf is paperwork and certification, and both are beatable. Here is the road.',
     published: '2026-07-07',
+    updated: '2026-07-31',
     serviceSlug: 'export-ready',
     serviceName: 'Export-Ready™',
     waKey: 'export-ready',
@@ -289,6 +295,7 @@ export const GUIDES: Guide[] = [
       url: 'https://gdb.gov.gy/',
     },
     published: '2026-11-28',
+    updated: '2026-12-22',
     serviceSlug: 'business-plan',
     serviceName: 'Business Plan',
     waKey: 'business-plan',

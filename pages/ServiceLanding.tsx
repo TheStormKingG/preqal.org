@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import SEO from '../components/SEO';
 import { getProfessionalServiceSchema } from '../seo/pageSchemas';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { liftButton, liftCard, MotionLink } from '../components/ui/lift';
+import FaqList from '../components/FaqList';
 import { useWhatsApp, whatsAppLink, trackWhatsAppClick, WhatsAppIcon, type WhatsAppServiceKey } from '../components/WhatsAppContact';
 import { href } from '../lib/paths';
 import { postsForService } from '../data/blog';
@@ -618,7 +620,8 @@ const ServiceLanding: React.FC = () => {
                   className="flex flex-wrap items-center gap-4"
                   {...enter('y', 10)} transition={{ duration: 0.4, delay: 0.34 }}
                 >
-                  <a
+                  <motion.a
+                    {...liftButton}
                     href={whatsAppLink(page.waKey)}
                     onClick={() => trackWhatsAppClick(page.waKey, 'service_hero')}
                     target="_blank"
@@ -627,7 +630,7 @@ const ServiceLanding: React.FC = () => {
                     style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '5px 5px 14px rgba(217,119,6,0.38), -2px -2px 8px rgba(255,255,255,0.6)' }}
                   >
                     <WhatsAppIcon className="h-4 w-4" /> {page.cta}
-                  </a>
+                  </motion.a>
                   <button
                     type="button"
                     onClick={() => openWhatsApp('service_hero_secondary')}
@@ -758,7 +761,7 @@ const ServiceLanding: React.FC = () => {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <ScrollReveal yFrom={16}>
                 <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-5">{page.pricing.eyebrow}</p>
-                <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16">
+                <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16 print:flex-col! print:items-stretch! print:gap-6!">
                   <div className="flex-shrink-0">
                     <div className="text-5xl sm:text-6xl font-bold text-amber-400 leading-none">{page.pricing.amount}</div>
                     <div className="text-sm text-white/55 font-medium mt-3 max-w-[16rem]">{page.pricing.unit}</div>
@@ -822,16 +825,8 @@ const ServiceLanding: React.FC = () => {
             <ScrollReveal yFrom={14}>
               <h2 className="text-2xl font-bold text-slate-900 mb-6">Common questions</h2>
             </ScrollReveal>
-            <div className="flex flex-col gap-4">
-              {page.faqs.map((f, i) => (
-                <ScrollReveal key={f.q} yFrom={14} delay={i * 70}>
-                  <div className="rounded-2xl p-6" style={glassCard}>
-                    <h3 className="text-base font-bold text-slate-900 mb-2">{f.q}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{f.a}</p>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
+            {/* Keyed by page: moving to another service starts afresh. */}
+            <FaqList key={page.slug} items={page.faqs} />
           </div>
         </section>
 
@@ -895,7 +890,7 @@ const ServiceLanding: React.FC = () => {
                 ))}
                 <Link
                   to="/"
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors"
                   style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff', border: '1px solid rgba(245,158,11,0.3)' }}
                 >
                   See the full journey
@@ -907,7 +902,8 @@ const ServiceLanding: React.FC = () => {
               >
                 <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">One message starts everything.</h2>
                 <p className="text-slate-800 mb-7 max-w-md mx-auto">Expect no pressure and no jargon. Tell Dr. Gravesande where you are and he will show you your next move.</p>
-                <a
+                <motion.a
+                  {...liftButton}
                   href={whatsAppLink(page.waKey)}
                   onClick={() => trackWhatsAppClick(page.waKey, 'service_cta_band')}
                   target="_blank"
@@ -916,7 +912,7 @@ const ServiceLanding: React.FC = () => {
                   style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '4px 4px 14px rgba(0,0,0,0.12)' }}
                 >
                   <WhatsAppIcon className="h-5 w-5 text-[#25D366]" /> {page.cta}
-                </a>
+                </motion.a>
               </div>
             </ScrollReveal>
           </div>
@@ -957,7 +953,8 @@ export const ServicesIndex: React.FC = () => (
         <div className="max-w-3xl mx-auto flex flex-col gap-4">
           {SERVICE_PAGES.map((p, i) => (
             <ScrollReveal key={p.slug} yFrom={16} delay={i * 60}>
-              <Link
+              <MotionLink
+                {...liftCard}
                 to={href(`/services/${p.slug}`)}
                 className="group block rounded-2xl overflow-hidden sm:flex sm:items-stretch sm:min-h-64"
                 style={glassCard}
@@ -998,7 +995,7 @@ export const ServicesIndex: React.FC = () => (
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </span>
-              </Link>
+              </MotionLink>
             </ScrollReveal>
           ))}
         </div>

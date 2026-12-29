@@ -15,6 +15,7 @@ import { getFounderPersonSchema, getAboutPageSchema } from '../seo/pageSchemas';
 import FounderSocials from '../components/FounderSocials';
 import { href } from '../lib/paths';
 import { trackEvent } from '../src/analytics/ga';
+import { WHATSAPP_NUMBER } from '../components/WhatsAppContact';
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
@@ -316,7 +317,8 @@ const ContactUs: React.FC = () => {
     if (!formData.company.trim()) p.company = 'Enter your company name.';
     if (!formData.job_title.trim()) p.job_title = 'Choose your job title.';
     if (formData.job_title === 'Other' && !formData.custom_job_title.trim()) p.custom_job_title = 'Enter your job title.';
-    if (!formData.phone.trim()) p.phone = 'Enter your phone number.';
+    // The box fills in the country's own code, so a code alone is still empty.
+    if (formData.phone.replace(/\D/g, '').length - formData.dial_code.replace(/\D/g, '').length < 4) p.phone = 'Enter your phone number.';
     if (!formData.most_pressing_quality_problem.trim()) p.most_pressing_quality_problem = 'Choose the problem closest to yours.';
     if (formData.most_pressing_quality_problem === 'Other' && !formData.custom_quality_problem.trim()) p.custom_quality_problem = 'Describe your quality problem in a sentence or two.';
     if (!acceptPrivacy) p.privacy = 'Tick the box to accept the Privacy Policy.';
@@ -404,7 +406,7 @@ const ContactUs: React.FC = () => {
     } catch (err) {
       console.error('Error sending contact form:', err);
       trackEvent('form_error', { form: 'contact', reason: 'emailjs_failed' });
-      setError('Something went wrong. Please try again or email us directly.');
+      setError('send-failed');
       setStatus('idle');
     }
   };
@@ -421,6 +423,7 @@ const ContactUs: React.FC = () => {
     {status === 'success' ? (
       <FormHalf halved={halved}>
       <motion.div
+        role="status"
         className="flex flex-col items-center justify-center h-full text-center py-12"
         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4 }}
@@ -431,9 +434,10 @@ const ContactUs: React.FC = () => {
         >
           <CheckCircle2 className="h-8 w-8 text-green-600" />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 mb-2">Message Sent!</h3>
+        <h3 className="text-xl font-bold text-slate-900 mb-2">Message sent</h3>
         <p className="text-slate-600 mb-6 text-sm leading-relaxed max-w-xs">
-          Thank you for reaching out. We'll review your message and get back to you within 1 business day.
+          Thank you. Expect a reply within 1 business day. If you have not heard from us by then,{' '}
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="text-amber-600 font-semibold underline hover:text-amber-900">send a WhatsApp</a>.
         </p>
         <button
           type="button"
@@ -576,7 +580,14 @@ const ContactUs: React.FC = () => {
             className="px-4 py-3 rounded-xl text-red-700 text-sm font-medium"
             style={{ background: '#e0e5ec', boxShadow: 'inset 3px 3px 6px rgba(163,177,198,0.5), inset -3px -3px 6px rgba(255,255,255,0.8)' }}
           >
-            {error}
+            {error === 'send-failed' ? (
+              <>
+                Your message did not send. What you typed is still here, so you can try again. Or{' '}
+                <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="underline font-bold">WhatsApp us</a>{' '}
+                or email{' '}
+                <a href="mailto:info@preqal.org" className="underline font-bold">info@preqal.org</a>.
+              </>
+            ) : error}
           </div>
         )}
 

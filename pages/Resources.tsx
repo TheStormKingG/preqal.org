@@ -9,7 +9,7 @@ import { useWhatsApp } from '../components/WhatsAppContact';
 import { trackEvent } from '../src/analytics/ga';
 
 /* ─── Free template library — direct downloads, no form ─── */
-interface TemplateDoc {
+export interface TemplateDoc {
   /** Picture of the file itself, in public/images/templates/ (see
       scripts/generate-template-thumbs.py). */
   thumb: string;
@@ -22,7 +22,7 @@ interface TemplateDoc {
   size: string;
 }
 
-const TEMPLATES: TemplateDoc[] = [
+export const TEMPLATES: TemplateDoc[] = [
   {
     thumb: 'business-plan-workbook',
     thumbAlt: 'First page of the Business Plan Workbook',

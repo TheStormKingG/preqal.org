@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useWhatsApp, WhatsAppIcon } from './WhatsAppContact';
 import { NAV_ITEMS } from './BottomNav';
 import LiquidNav from './LiquidNav';
+import SiteSearch from './SiteSearch';
 import { LogoIntroImage, useLogoIntro } from './LogoIntro';
 import { normalizePath } from '../lib/paths';
 
@@ -48,35 +49,38 @@ const Navbar: React.FC = () => {
             </Link>
           </div>
 
-          {/* Phone: the one action worth keeping in the chrome. The button fills
-              the bar's height so the tap target clears 44px, while the pill it
-              draws stays small enough not to crowd the mark. */}
-          <div className="flex items-center md:hidden">
+          <div className="flex items-center gap-1 md:gap-2 lg:gap-5">
+            {/* Desktop nav */}
+            <div className="hidden md:block print:hidden">
+              <LiquidNav items={NAV_ITEMS} current={normalizePath(location.pathname)} variant="top" className="flex items-center gap-1" />
+            </div>
+
+            {/* Search, at every width. One button, not one per layout, so its
+                shortcut keys answer once. */}
+            <SiteSearch />
+
+            {/* Phone: the one action worth keeping in the chrome. The button
+                fills the bar's height so the tap target clears 44px, while the
+                pill it draws stays small enough not to crowd the mark. */}
             <button
               type="button"
               onClick={() => openWhatsApp('navbar_mobile')}
               aria-label="WhatsApp Us — message Preqal"
-              className="flex h-12 items-center"
+              className="flex h-12 items-center md:hidden print:hidden"
             >
               <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-500 text-slate-900 font-bold text-xs whitespace-nowrap neu-raised-sm">
                 <WhatsAppIcon className="h-4 w-4 shrink-0" />
                 WhatsApp Us
               </span>
             </button>
-          </div>
-
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-6">
-            <LiquidNav items={NAV_ITEMS} current={normalizePath(location.pathname)} variant="top" className="flex items-center gap-1" />
 
             <button
               type="button"
               onClick={() => openWhatsApp('navbar_desktop')}
-              className="whitespace-nowrap inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 text-slate-900 text-sm font-bold hover:bg-amber-400 transition-all neu-raised-sm"
+              className="hidden md:inline-flex print:hidden whitespace-nowrap items-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 text-slate-900 text-sm font-bold hover:bg-amber-400 transition-all neu-raised-sm"
             >
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp Us
             </button>
-
           </div>
         </div>
       </div>

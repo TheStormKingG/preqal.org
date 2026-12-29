@@ -4,6 +4,7 @@ import Home from '../pages/Home';
 import { normalizePath } from '../lib/paths';
 import { lazyPage } from '../lib/staleBuild';
 import PageLoadBoundary from './PageLoadBoundary';
+import PageLoading from './PageLoading';
 import { greyForPageMove, pageArrived } from './ColourRipple';
 
 // Route-level code splitting: only Home ships in the main bundle (it's the LCP page).
@@ -83,7 +84,7 @@ const AnimatedRoutes: React.FC = () => {
   return (
     <div className={`page-transition ${getAnimationClass()}`}>
       <PageLoadBoundary resetKey={displayLocation.pathname}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageLoading />}>
       <Routes location={displayLocation}>
         <Route path="/"                           element={<Home />} />
         {/* SEO landing pages — one per productized service */}

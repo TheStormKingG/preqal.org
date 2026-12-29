@@ -32,6 +32,10 @@ body {
   color: #334155;
 }
 
+/* Tailwind 4 leaves the plain arrow on buttons. A hand says "you can press
+   this", the same as on a link. */
+button:not(:disabled), select, summary, label:has(input[type='checkbox']) { cursor: pointer; }
+
 /* ── Neumorphic Utilities ── */
 .neu-raised {
   box-shadow: 6px 6px 12px #a3b1c6, -6px -6px 12px #ffffff;
@@ -224,6 +228,25 @@ body {
   transform: rotate(180deg);
 }
 
+/* ── Questions that open and close (components/FaqList.tsx) ──
+   The row grows from nothing to the answer's own height, so no script has to
+   measure it. A closed answer is out of a screen reader's way too. */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.3s;
+}
+.faq-answer > div { overflow: hidden; min-height: 0; }
+.faq-answer[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) { .faq-answer { transition: none !important; } }
+/* With scripts off nothing can be opened, so everything is. */
+@media (scripting: none) { .faq-answer { grid-template-rows: 1fr; visibility: visible; } }
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #e0e5ec; }
@@ -316,6 +339,8 @@ body {
    announces the change. */
 .deck-slide:focus-visible,
 main:focus-visible { outline: none; box-shadow: none; }
+/* The search box draws its ring round the whole field, icon and all. */
+.search-field:focus-visible { outline: none; box-shadow: none; }
 
 /* ── prefers-reduced-motion: kill all motion ── */
 @media (prefers-reduced-motion: reduce) {
@@ -543,4 +568,66 @@ body:has([data-left-mark]) #root [data-pull-drop] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .wick-burst { animation: none; opacity: 0; }
   .phase-head em { transition: none; }
+}
+
+/* ── Printing ──
+   Any page on paper: black words on white, no bars or buttons, every closed
+   answer open, every slide of a slide page one under the other. The screen
+   draws most of the site with shadows and see-through panels, which a printer
+   turns into grey smears, so those go. */
+@media print {
+  @page { margin: 16mm 15mm; }
+  html, body { background: #fff !important; }
+  body { overflow: visible !important; }
+  body > :not(#root) { display: none !important; }
+  #root .fixed:not(header), [data-pull-drop], [data-pull-grey] { display: none !important; }
+
+  /* The top bar keeps the logo, at the head of the first page only. */
+  header { position: static !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+  header .justify-between { height: auto !important; margin-bottom: 1rem; }
+
+  #main { padding-top: 0 !important; overflow: visible !important; translate: none !important; }
+  #main *, footer * { box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .page-transition { animation: none !important; overflow: visible !important; }
+  #main .min-h-screen { min-height: 0 !important; padding-bottom: 0 !important; }
+  #main .pt-20 { padding-top: 1.5rem !important; }
+
+  /* What has not been scrolled to yet is waiting, unseen, for its entrance. */
+  #main [style*="opacity"] { opacity: 1 !important; }
+  #main [style*="transform"]:not([data-keep-transform]) { transform: none !important; }
+
+  /* The site's grey ground becomes paper, with a hairline where a panel was. */
+  #main [style*="224, 229, 236"], #main [style*="255, 255, 255, 0.72"], #main .neu-card {
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  #main * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* The dark bands would take half a cartridge: navy words on paper instead. */
+  #main [style*="15, 23, 42"] { background: none !important; }
+  #main [style*="15, 23, 42"] * { color: #0f172a !important; border-color: #cbd5e1 !important; }
+  #main [style*="repeating-linear-gradient"] { display: none !important; }
+  footer { background: #fff !important; padding-block: 1.5rem 0 !important; break-inside: avoid; }
+
+  .faq-answer { grid-template-rows: 1fr !important; visibility: visible !important; transition: none !important; }
+  .collapsible-content { max-height: none !important; opacity: 1 !important; }
+
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  figure, blockquote, aside, tr, .break-inside-avoid, #main .rounded-2xl, #main .rounded-3xl, .deck-slide { break-inside: avoid; }
+  figure { margin-inline: 0 !important; }
+  figure img { max-height: 110mm; width: auto !important; max-width: 100%; margin-inline: auto; }
+
+  /* A source on paper cannot be tapped, so its address is written out. */
+  [data-print-links] a::after { content: ' (' attr(href) ')'; word-break: break-all; }
+
+  /* Slide pages. */
+  [data-deck] { height: auto !important; overflow: visible !important; }
+  [data-deck] > :first-child { transform: none !important; }
+  [data-deck] > :not(:first-child) { display: none !important; }
+  .deck-slide { height: auto !important; overflow: visible !important; padding: 0.75rem 0 !important; }
+  .deck-slide .h-full, .deck-slide .min-h-full { height: auto !important; min-height: 0 !important; }
+  .deck-fit { transform: none !important; }
+  /* The home page fetches a phase's photograph only when its slide is near,
+     and draws a lit line between them. Neither means anything on paper. */
+  .deck-slide .phase-media, .deck-slide svg.absolute { display: none !important; }
 }
