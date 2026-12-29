@@ -22,7 +22,7 @@ export const blogPostingSchema = (post: BlogPost) => ({
     url: BASE_URL,
     logo: { '@type': 'ImageObject', url: `${BASE_URL}/favicon.png` },
   },
-  image: `${BASE_URL}${post.ogImage ?? '/og/resources.png'}`,
+  image: `${BASE_URL}${post.ogImage ?? '/og/blog.jpg'}`,
   /* Every source the post cites, so the citation trail is machine-readable
      rather than only rendered. */
   citation: post.body.sources.map((s) => ({

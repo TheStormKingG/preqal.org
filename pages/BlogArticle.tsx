@@ -158,7 +158,7 @@ const BlogArticle: React.FC = () => {
           description: post.description,
           canonical: `${BASE_URL}/blog/${post.slug}/`,
           ogType: 'article',
-          ogImage: `${BASE_URL}${post.ogImage ?? '/og/resources.png'}`,
+          ogImage: `${BASE_URL}${post.ogImage ?? '/og/blog.jpg'}`,
         }}
         extraSchemas={schemas}
       />

@@ -33,7 +33,7 @@ export const blogRouteMeta = {
     description:
       'Working notes on quality management, business performance and safety for Guyanese businesses, written by Dr. Stefan Gravesande.',
     canonical: `${BASE_URL}/blog/`,
-    ogImage: `${BASE_URL}/og/resources.png`,
+    ogImage: `${BASE_URL}/og/blog.jpg`,
     /* scripts/inject-seo-meta.mjs destructures ogType and escapes it
        unconditionally, so an entry without it throws at build time rather
        than defaulting. Every routeMeta row carries all five fields. */
@@ -46,7 +46,7 @@ export const blogRouteMeta = {
         title: p.title,
         description: p.description,
         canonical: `${BASE_URL}/blog/${p.slug}/`,
-        ogImage: `${BASE_URL}${p.ogImage ?? '/og/resources.png'}`,
+        ogImage: `${BASE_URL}${p.ogImage ?? '/og/blog.jpg'}`,
         ogType: 'article',
       },
     ]),

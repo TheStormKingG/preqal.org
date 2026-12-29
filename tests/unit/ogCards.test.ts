@@ -7,7 +7,7 @@ import { routeMeta } from '../../scripts/route-meta.mjs';
 /* The social share card. A link pasted into WhatsApp, LinkedIn or iMessage
    shows og:image, and each has its rules: WhatsApp drops to a small thumbnail
    over 300KB, LinkedIn will not render WebP, and all of them show the middle
-   square of the picture in the compose box. The cards are committed PNGs drawn
+   square of the picture in the compose box. The cards are committed JPGs drawn
    by scripts/generate-og-cards.py rather than built in CI — the build used to
    draw them with whatever font Ubuntu had — so they have to be in the repo. */
 
@@ -27,7 +27,7 @@ describe('the share cards', () => {
   it('every card the site references exists in a format the previews render', () => {
     expect(referenced.size).toBeGreaterThan(0);
     for (const url of referenced) {
-      /* png for the drawn cards, jpg for the ones that are photographs: a
+      /* png for the ACE card, jpg for the ones that carry a photograph: a
          1200x630 photograph as png runs well over the 300KB WhatsApp cliff
          below, which is the constraint that actually matters. WebP stays out
          either way, because LinkedIn will not render it. */
@@ -46,17 +46,25 @@ describe('the share cards', () => {
   });
 
   it('the home card is 1200×630 and under the 300KB WhatsApp limit', async () => {
-    const file = local('https://preqal.org/og/home.png');
+    const file = local('https://preqal.org/og/home.jpg');
     const meta = await sharp(file).metadata();
     expect([meta.width, meta.height]).toEqual([1200, 630]);
-    expect(meta.format).toBe('png');
+    expect(meta.format).toBe('jpeg');
     expect(fs.statSync(file).size).toBeLessThan(300 * 1024);
   });
 
   it('the home page, the fallback and the Organization all share the home card', () => {
-    expect(read('index.html')).toContain('content="https://preqal.org/og/home.png"');
-    expect(read('components/SEO.tsx')).toContain("'https://preqal.org/og/home.png'");
-    expect(read('seo/organizationSchema.ts')).toContain("image: 'https://preqal.org/og/home.png'");
+    expect(read('index.html')).toContain('content="https://preqal.org/og/home.jpg"');
+    expect(read('components/SEO.tsx')).toContain("'https://preqal.org/og/home.jpg'");
+    expect(read('seo/organizationSchema.ts')).toContain("image: 'https://preqal.org/og/home.jpg'");
+  });
+
+  it('every service and guide page has a card of its own', () => {
+    /* All seven service pages once shared one card, and the guides shared one
+       that said "Free quality management templates". */
+    const own = Object.entries(routeMeta).filter(([route]) => /^\/(services|guides|resources)(\/|$)/.test(route)).map(([, m]) => m.ogImage);
+    expect(own.length).toBeGreaterThan(0);
+    expect(new Set(own).size).toBe(own.length);
   });
 
   it('no WebP card is left for an old link to find', () => {
