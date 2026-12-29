@@ -27,16 +27,14 @@ for (const [size, w, h] of SIZES) {
       say(`@@note@@measured ${size} ${p} slides=${n} rows=${rows.length}`); await page.close();
     }
   });
-  test(`opened ${size}`, async ({ browser }) => {
-    test.setTimeout(400000);
-    const step = async (name: string, f: () => Promise<void>) => { try { await f(); } catch (e: any) { say(`@@note@@STEP FAILED ${size} ${name} ${String(e.message).slice(0, 300)}`); } };
-    const ctx = await ctxFor(browser, w, h, false); const page = await ctx.newPage();
-    await step('cookie', async () => { await go(page, '/'); await page.getByRole('dialog', { name: 'Cookie consent' }).waitFor(); await page.waitForTimeout(900); await take(page, size, '/', 'cookie notice', '[aria-label="Cookie consent"]'); await page.getByRole('button', { name: 'Decline' }).click(); await page.waitForTimeout(700); });
-    await step('search', async () => { await page.getByRole('button', { name: 'Search the site' }).click(); await page.waitForTimeout(900); await take(page, size, '/', 'search open', '[role=dialog]'); await page.getByRole('searchbox').fill('zzzz'); await page.waitForTimeout(400); await take(page, size, '/', 'search, nothing found', '[role=dialog]'); await page.keyboard.press('Escape'); });
-    await step('whatsapp', async () => { await page.getByRole('button', { name: /WhatsApp Us/ }).first().click(); await page.waitForTimeout(1200); await take(page, size, '/', 'WhatsApp box', '[role=dialog]'); await page.keyboard.press('Escape'); });
-    await step('to top', async () => { await go(page, '/guides/iso-9001-cost-guyana/'); for (let i = 0; i < 9; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(120); } await page.mouse.wheel(0, -260); await page.waitForTimeout(900); await take(page, size, '/guides/iso-9001-cost-guyana/', 'scrolled up', 'body > #root > div:has(> [aria-label="Back to top"]), :has(> [aria-label="Back to top"])'); });
-    await step('assessment', async () => { await go(page, '/business-growth-assessment/'); await page.locator('[aria-controls="bga-modal"]').last().click(); await page.waitForTimeout(800); await take(page, size, '/business-growth-assessment/', 'form open', '#bga-modal'); });
-    await step('ace', async () => { await go(page, '/ace/'); await page.getByRole('button', { name: 'More info' }).click(); await page.waitForTimeout(900); await take(page, size, '/ace/', 'episode open', '[role=dialog]'); });
-    await step('cookie on post', async () => {});
-  });
+  const T: [string, boolean, (page: Page) => Promise<void>][] = [
+    ['bars', false, async (page) => {
+      await go(page, '/'); await page.getByRole('dialog', { name: 'Cookie consent' }).waitFor(); await page.waitForTimeout(900); await take(page, size, '/', 'cookie notice', '[aria-label="Cookie consent"]'); await page.getByRole('button', { name: 'Decline' }).click(); await page.waitForTimeout(700);
+      await page.getByRole('button', { name: 'Search the site' }).click(); await page.waitForTimeout(900); await take(page, size, '/', 'search open', '[role=dialog]'); await page.getByRole('searchbox').fill('zzzz'); await page.waitForTimeout(400); await take(page, size, '/', 'search, nothing found', '[role=dialog]'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      await page.locator('header button:visible', { hasText: 'WhatsApp Us' }).click(); await page.waitForTimeout(1200); await take(page, size, '/', 'WhatsApp box', '[role=dialog]'); } ],
+    ['to top', true, async (page) => { await go(page, '/guides/iso-9001-cost-guyana/'); for (let i = 0; i < 9; i++) { await page.evaluate(() => window.scrollBy(0, 400)); await page.waitForTimeout(120); } await page.evaluate(() => window.scrollBy(0, -200)); await page.waitForTimeout(900); say(`@@note@@to top there: ${await page.getByRole('button', { name: 'Back to top' }).count()}`); await page.evaluate(() => { const b = document.querySelector('body [aria-label="Back to top"].fixed'); b?.parentElement?.setAttribute('data-zz', ''); }); await take(page, size, '/guides/iso-9001-cost-guyana/', 'scrolled up', '[data-zz]'); } ],
+    ['assessment', true, async (page) => { await go(page, '/business-growth-assessment/'); const b = page.locator('[aria-controls="bga-modal"]').first(); await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(800); await take(page, size, '/business-growth-assessment/', 'form open', '#bga-modal'); } ],
+    ['ace', true, async (page) => { await go(page, '/ace/'); await page.getByRole('button', { name: 'More info' }).first().click(); await page.waitForTimeout(900); await take(page, size, '/ace/', 'episode open', '[role=dialog]'); } ],
+  ];
+  for (const [n, ok, f] of T) test(`opened ${size} ${n}`, async ({ browser }) => { test.setTimeout(60000); const page = await (await ctxFor(browser, w, h, ok)).newPage(); page.setDefaultTimeout(8000); await f(page); });
 }

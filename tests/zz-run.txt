@@ -1,1 +1,1 @@
-tests/zz-buttons.spec.ts --workers=4
+tests/zz-buttons.spec.ts --workers=4 -g opened
