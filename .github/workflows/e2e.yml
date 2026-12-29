@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [robot Safari, fade apple, pull contact, pull home, pull resources, pull scroll]
+        part: [hover audit 0, hover audit 1, hover audit 2, robot Safari, fade apple, pull contact, pull home, pull resources, pull scroll]
 
     steps:
       - name: Checkout
@@ -79,7 +79,7 @@ jobs:
           case "$P" in
             features) npx playwright test tests/site-features.spec.ts --grep-invert "says plainly when" --workers=3 --reporter=line ;;
             robot*) npx playwright test tests/zz-live.spec.ts -g "live ${P#robot }" --retries=0 --reporter=line ;;
-            sweep*) npx playwright test tests/zz-shots.spec.ts -g "$P" --retries=0 --reporter=line ;;
+            sweep*|hover*) npx playwright test tests/zz-shots.spec.ts -g "$P" --retries=0 --reporter=line ;;
             "fade apple") npx playwright test tests/recolour-everywhere.spec.ts -g "Apple engine" --retries=2 --reporter=line ;;
             fade*) npx playwright test tests/recolour-everywhere.spec.ts -g "${P#fade } › (.*every slide, down|page to page|every other)|${P#fade } .*(every slide, down|page to page|every other)" --retries=2 --reporter=line ;;
             "pull contact") npx playwright test tests/pull-refresh.spec.ts -g "first slide of /contact" --retries=2 --reporter=line ;;
