@@ -145,9 +145,9 @@ const BlogIndex: React.FC = () => (
                   </picture>
 
                   <div className="min-w-0 p-6 sm:p-7 sm:w-1/2 sm:flex sm:flex-col sm:justify-center">
-                  <div className="flex items-center gap-3 mb-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                    <span className="text-amber-700">{TOPIC_LABEL[p.topic]}</span>
-                    <span aria-hidden="true">·</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                    {/* The topic takes its own line, so the date is never broken over three. */}
+                    <span className="basis-full text-amber-700">{TOPIC_LABEL[p.topic]}</span>
                     <span className="inline-flex items-center gap-1 font-medium normal-case tracking-normal">
                       <CalendarDays className="h-3.5 w-3.5" />
                       <time dateTime={p.published}>

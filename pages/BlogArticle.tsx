@@ -205,7 +205,6 @@ const BlogArticle: React.FC = () => {
             <span>{post.readMinutes} min read</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="text-amber-600 font-semibold">{TOPIC_LABEL[post.topic]}</span>
-            <span aria-hidden="true" className="hidden sm:inline print:hidden">·</span>
             <CopyButton text={`${BASE_URL}/blog/${post.slug}/`} label="Copy link" />
           </div>
 

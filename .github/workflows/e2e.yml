@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [checks, features, full 1, full 2, full 3, full 4, full 5, full 6, sweep phone 0, sweep phone 1, sweep computer 0, sweep computer 1, hover audit 2, build]
+        part: [checks, features, full 1, full 2, full 3, full 4, full 5, full 6, assess phone, assess computer, pair phone, pair computer, build]
 
     steps:
       - name: Checkout
@@ -74,6 +74,8 @@ jobs:
         shell: bash
         env:
           E2E_LOCAL: '1'
+          VITE_SUPABASE_URL: ${{ startsWith(matrix.part, 'assess') && 'https://placeholder.supabase.co' || '' }}
+          VITE_SUPABASE_ANON_KEY: ${{ startsWith(matrix.part, 'assess') && 'placeholder' || '' }}
         run: |
           set +e -uo pipefail
           P="${{ matrix.part }}"
@@ -87,7 +89,9 @@ jobs:
               npm run build > build.log 2>&1; X=$?; tail -5 build.log; echo "@@note@@build exit $X"
               grep -E 'assets/(index|SearchPanel|blog|guides)[^ ]*js' build.log | sed 's/^/@@note@@/'
               echo "@@note@@answers saved in the page: $(grep -o 'faq-answer' dist/services/risk-scan/index.html | wc -l) guide $(grep -c 'Last updated' dist/guides/iso-9001-cost-guyana/index.html) recaptcha $(grep -c 'google.com/recaptcha' dist/contact/index.html) loading $(grep -l 'Opening the page' -r dist --include=index.html | wc -l)"
-              git fetch -q --depth=1 origin master && git checkout -q FETCH_HEAD -- . && rm -rf dist && npm run build > b2.log 2>&1; grep -E 'assets/index[^ ]*js' b2.log | sed 's/^/@@note@@master /'
+              echo "@@note@@mine home js: $(grep -oE '[^"/]*assets/[^"]*\.js' dist/index.html | sort -u | while read f; do gzip -c "dist/$f" | wc -c; done | paste -sd+ | bc)"
+              git fetch -q --depth=1 origin master && git checkout -q FETCH_HEAD -- . && rm -rf dist && npm run build > b2.log 2>&1; echo "@@note@@master js total $(cat $(find dist -name '*.js' -path '*assets*') | gzip -c | wc -c)" 
+              echo "@@note@@master home js: $(grep -oE '[^"/]*assets/[^"]*\.js' dist/index.html | sort -u | while read f; do gzip -c "dist/$f" | wc -c; done | paste -sd+ | bc)"
               exit $X ;;
             features) npx playwright test tests/site-features.spec.ts --workers=3 --reporter=line; exit $? ;;
             full*) npx playwright test $(ls tests/*.spec.ts | grep -v 'smoke\|zz-') --shard=${P#full }/6 --workers=2 --reporter=line; exit $? ;;

@@ -94,3 +94,52 @@ for (const [size, w, h] of [['phone', 390, 844], ['computer', 1440, 900]] as con
     await page.close();
   }
 });
+
+for (const [size, w, h, d] of SIZES) test(`assess ${size}`, async ({ browser }) => {
+  test.setTimeout(200000);
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, hasTouch: w < 700, isMobile: w < 700 });
+  await ctx.addInitScript(() => localStorage.setItem('preqal-analytics-consent', 'denied'));
+  let mode = 'fail'; const hits: string[] = [];
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  // Nothing leaves the test: the database and the mail service are both answered here.
+  await ctx.route(/supabase\.co|emailjs\.com/, (r) => { hits.push(new URL(r.request().url()).hostname); if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: cors }); if (mode === 'fail') return r.abort(); return r.fulfill({ status: 201, headers: cors, body: 'OK', contentType: 'text/plain' }); });
+  const page = await ctx.newPage(); page.on('pageerror', (e) => say(`@@note@@assess ${size} pageerror ${e.message}`));
+  await go(page, '/business-growth-assessment/');
+  const all = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < all; y += h * 0.8) { await page.evaluate((k) => window.scrollTo(0, k), y); await page.waitForTimeout(160); }
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
+  await shot(page, `assess-page-${size}`, { fullPage: true, quality: 55 });
+  say(`@@note@@assess ${size} wide=${await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)}`);
+  await page.locator('[aria-controls="bga-modal"]').last().click(); await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Request Quote' }).click(); await page.waitForTimeout(600);
+  say(`@@note@@assess ${size} empty: ${JSON.stringify(await page.locator('#bga-modal [role=alert]').allInnerTexts())}`);
+  await page.locator('#bga-companyName').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await shot(page, `assess-errors-${size}`);
+  await page.locator('[name=companyName]').fill('Test Only Ltd'); await page.locator('[name=contactPersonName]').fill('Test Only'); await page.locator('[name=email]').fill('test@example.com');
+  for (const n of ['staffSize', 'avgProcessesPerService', 'numberOfServices']) { const f = page.locator(`[name=${n}]`); if (await f.evaluate((e) => e.tagName) === 'SELECT') await f.selectOption({ index: 1 }); else await f.fill('2'); }
+  await page.locator('#bga-modal [aria-label^="Step 2"]').click().catch(() => {});
+  await page.getByRole('button', { name: 'Request Quote' }).click(); await page.waitForTimeout(6000);
+  say(`@@note@@assess ${size} failed: ${JSON.stringify(await page.locator('#bga-modal [role=alert]').allInnerTexts())} kept=${await page.locator('[name=companyName]').inputValue()}`);
+  await page.getByRole('button', { name: 'Request Quote' }).scrollIntoViewIfNeeded(); await shot(page, `assess-failed-${size}`);
+  mode = 'ok'; await page.getByRole('button', { name: 'Request Quote' }).click(); await page.waitForTimeout(2500);
+  say(`@@note@@assess ${size} sent: ${await page.getByText('Assessment Received').count()} calls=${JSON.stringify([...new Set(hits)])}`);
+  await shot(page, `assess-sent-${size}`);
+});
+
+for (const [size, w, h, d] of SIZES) test(`pair ${size}`, async ({ browser }) => {
+  test.setTimeout(300000);
+  for (const [when, root] of [['before', 'https://preqal.org'], ['after', B]] as const) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, hasTouch: w < 700, isMobile: w < 700 });
+    await ctx.addInitScript(() => localStorage.setItem('preqal-analytics-consent', 'denied'));
+    // Looking is not visiting: keep these out of the site's visit counts.
+    await ctx.route(/metricool|google-analytics|googletagmanager|supabase\.co|emailjs\.com/, (r) => r.abort());
+    const page = await ctx.newPage(); const open = async (p: string) => { await page.goto(root + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(1800); };
+    await open('/'); await shot(page, `${when}-home-${size}`);
+    if (when === 'after') { await page.getByRole('button', { name: 'Search the site' }).click(); await page.waitForTimeout(700); await page.getByRole('searchbox').fill('iso price'); await page.waitForTimeout(500); await shot(page, `${when}-search-${size}`); }
+    await open('/services/risk-scan/');
+    await page.evaluate(() => { const t = [...document.querySelectorAll('h2')].find((e) => /common questions/i.test(e.textContent || ''))!; window.scrollTo(0, t.getBoundingClientRect().top + scrollY - 110); }); await page.waitForTimeout(1500); await shot(page, `${when}-questions-${size}`);
+    await open('/guides/iso-9001-cost-guyana/'); await page.mouse.wheel(0, 260); await page.waitForTimeout(300); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(900); await shot(page, `${when}-guide-${size}`);
+    await open('/blog/'); await page.evaluate(() => window.scrollTo(0, 260)); await page.waitForTimeout(900); await shot(page, `${when}-journal-${size}`);
+    await open('/blog/gys-901-or-iso-9001/'); await shot(page, `${when}-post-${size}`);
+    await ctx.close();
+  }
+});
