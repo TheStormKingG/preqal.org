@@ -17,6 +17,10 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, look, pair, s1, s2, s3, s4, s5, build]
     # The suite takes about 7 minutes locally at 2 workers; this leaves room
     # for a slower runner without letting a hung server burn the whole hour.
     timeout-minutes: 30
@@ -69,7 +73,7 @@ jobs:
           VITE_SUPABASE_URL: 'https://example-only.supabase.co'
           VITE_SUPABASE_ANON_KEY: 'example-only'
           VITE_RECAPTCHA_SITE_KEY: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
-        run: bash tests/zz-run.sh
+        run: bash tests/zz-run.sh ${{ matrix.part }}
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@v4

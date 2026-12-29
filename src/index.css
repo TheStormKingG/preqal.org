@@ -83,7 +83,8 @@ button:not(:disabled), select, summary, label:has(input[type='checkbox']) { curs
 }
 
 /* The phone field's country button and box, as tall as the boxes round them. */
-.react-international-phone-input-container { --react-international-phone-height: 44px; }
+.react-international-phone-input-container { --react-international-phone-height: 48px; }
+@media (min-width: 1024px) { .react-international-phone-input-container { --react-international-phone-height: 44px; } }
 
 /* ── Animations ── */
 @keyframes fadeInUp {

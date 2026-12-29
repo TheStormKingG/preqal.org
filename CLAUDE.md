@@ -280,6 +280,8 @@ photo/glass:   12px 14px 32px rgba(163,177,198,0.55), -6px -6px 20px rgba(255,25
 - **Primary:** `background: linear-gradient(135deg, #f59e0b, #d97706)`, `text-slate-900 font-bold`, `rounded-xl`, neu shadow — navy on amber reads 8.5:1; white read 2.15:1 on the light stop
 - **Hover:** spring to darker amber (`#b45309`), scale up
 - **Secondary:** `text-amber-600 font-semibold border-b-2 border-amber-300/50 hover:border-amber-500`
+- **Space inside:** about twice as much beside the words as above and below them (`px-6 py-3.5` with `text-sm` is 48px tall). The side with an icon gets about two thirds of the word side (`pl-4 pr-6`). A border counts as part of that space, so take its width off the padding (`px-[19px] py-[11px]` with a 1px border lines up with `px-5 py-3`)
+- **Tap area:** at least 44px, 48px where there is room. When a button should look smaller, add the `tap` class (`src/index.css`): it grows the part that answers a tap and moves nothing. Set `[--tap:44px]` where neighbours are closer than 48px. Tap areas must not overlap. `tests/buttons.spec.ts` checks this
 
 ### Image Treatment
 - **Phase/section banners:** `height:260px object-cover`, dark left-gradient overlay, amber label bottom-left

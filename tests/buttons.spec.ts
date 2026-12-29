@@ -12,7 +12,7 @@ interface Area { label: string; x1: number; x2: number; y1: number; y2: number; 
 
 /** The tap area of every button and stand-alone link in view, `.tap` included. */
 const areas = (page: Page, root: string) => page.evaluate((sel) => {
-  const seen = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[aria-hidden="true"]'); };
+  const seen = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0' && !e.closest('[aria-hidden="true"]'); };
   const found: Area[] = [];
   for (const e of document.querySelectorAll<HTMLElement>(sel.split(",").map((s) => `${s} :is(button, a[href])`).join(","))) {
     // A link inside a sentence, or in a list of sources, is reading matter.
@@ -29,7 +29,8 @@ const areas = (page: Page, root: string) => page.evaluate((sel) => {
       label: (e.getAttribute('aria-label') || e.innerText || e.className).trim().slice(0, 50),
       x1: cx - w / 2, x2: cx + w / 2, y1: cy - h / 2, y2: cy + h / 2,
       side: Math.max(parseFloat(c.paddingLeft), parseFloat(c.paddingRight)),
-      top: c.boxShadow !== 'none' && e.innerText.trim() ? parseFloat(c.paddingTop) : 0,
+      // A row as wide as its column is a card: its words have all the room there is.
+      top: c.boxShadow !== 'none' && e.innerText.trim() && r.width < Math.min(420, innerWidth * 0.75) ? parseFloat(c.paddingTop) : 0,
     });
   }
   return found;

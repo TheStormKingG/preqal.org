@@ -33,6 +33,8 @@
   .section-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#b45309;padding:4px 0 8px;margin-top:4px}
   .divider{height:1px;background:rgba(163,177,198,.3);margin:8px 0 16px}
   .qual-entry{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:6px;align-items:center}
+  /* On a phone one row would run off the screen, and take the remove button with it. */
+  @media (max-width:640px){.qual-entry{grid-template-columns:minmax(0,1fr) auto;gap:8px}.qual-entry .field{max-width:none!important;min-width:0!important}.qual-name,.qual-institute,.qual-date{grid-column:1/-1}}
   .avatar-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;box-shadow:3px 3px 6px #a3b1c6,-3px -3px 6px #ffffff}
   .avatar-initials{width:80px;height:80px;border-radius:50%;background:rgba(245,158,11,.15);color:#b45309;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;box-shadow:3px 3px 6px #a3b1c6,-3px -3px 6px #ffffff}
   .doc-link{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:.75rem;font-size:13px;font-weight:600;color:#b45309;background:rgba(245,158,11,.08);text-decoration:none;transition:background .15s}
@@ -187,7 +189,7 @@
       <div class="neu-card rounded-2xl p-6 fade-in mt-4">
         <div class="flex items-center justify-between">
           <div class="section-header" style="margin:0;padding:0">🎓 Qualifications &amp; Competencies</div>
-          <button type="button" onclick="addObQual()" class="btn btn-ghost" style="min-height:44px;padding:8px 20px;font-size:12px">+ Add</button>
+          <button type="button" onclick="addObQual()" class="btn btn-ghost" style="min-height:44px;padding:8px 16px;margin-left:12px;flex-shrink:0;font-size:12px">+ Add</button>
         </div>
         <div class="divider" style="margin-top:12px"></div>
         <div id="ob-qual-list" class="space-y-2"></div>

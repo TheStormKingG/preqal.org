@@ -265,7 +265,7 @@ const DownloadAll: React.FC<{ base: string }> = ({ base }) => (
         href={`${base}premium-templates.zip`}
         onClick={() => trackEvent('template_download', { doc_id: 'ALL', title: 'All templates', scope: 'zip' })}
         download
-        className="inline-flex items-center gap-2 pl-[14.5px] pr-[22.5px] py-[12.5px] rounded-xl text-amber-600 font-bold text-sm flex-shrink-0"
+        className="tap inline-flex items-center gap-2 pl-[14.5px] pr-[22.5px] py-[12.5px] rounded-xl text-amber-600 font-bold text-sm flex-shrink-0"
         style={{ background: '#e0e5ec', boxShadow: '4px 4px 10px #a3b1c6, -4px -4px 10px #ffffff', border: '1.5px solid rgba(245,158,11,0.35)' }}
       >
         <Download className="h-4 w-4" /> Download all (ZIP)

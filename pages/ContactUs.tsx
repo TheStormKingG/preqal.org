@@ -411,7 +411,7 @@ const ContactUs: React.FC = () => {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl outline-none transition-all text-slate-800 placeholder-slate-400 text-sm"
+  const inputClass = "w-full px-4 py-3.5 lg:py-3 rounded-xl outline-none transition-all text-slate-800 placeholder-slate-400 text-sm"
     + " bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#a3b1c6,inset_-3px_-3px_6px_#ffffff]"
     + " focus:shadow-[inset_4px_4px_8px_#a3b1c6,inset_-4px_-4px_8px_#ffffff]";
 
@@ -556,7 +556,7 @@ const ContactUs: React.FC = () => {
               <Link to={href('/privacy-policy')} target="_blank" className="text-amber-600 hover:text-amber-900 underline font-medium">Privacy Policy</Link> *
             </span>
           </label>
-          <FieldError id={eid('privacy')} message={fieldErrors.privacy} />
+          <div className="-mt-3 empty:hidden"><FieldError id={eid('privacy')} message={fieldErrors.privacy} /></div>
           <label className="flex items-start gap-3 py-3.5 lg:py-3 cursor-pointer group">
             <input type="checkbox" id={fid('terms')} checked={acceptTerms} onChange={(e) => { setAcceptTerms(e.target.checked); if (e.target.checked) setFieldErrors((prev) => { const next = { ...prev }; delete next.terms; return next; }); }} aria-invalid={fieldErrors.terms ? true : undefined} aria-describedby={fieldErrors.terms ? eid('terms') : undefined} className="mt-0.5 h-4 w-4 rounded accent-amber-500 flex-shrink-0" />
             <span className="text-sm text-slate-600 group-hover:text-slate-800 transition-colors">
@@ -564,7 +564,7 @@ const ContactUs: React.FC = () => {
               <Link to={href('/terms-of-service')} target="_blank" className="text-amber-600 hover:text-amber-900 underline font-medium">Terms of Service</Link> *
             </span>
           </label>
-          <FieldError id={eid('terms')} message={fieldErrors.terms} />
+          <div className="-mt-3 empty:hidden"><FieldError id={eid('terms')} message={fieldErrors.terms} /></div>
         </div>
 
         {RECAPTCHA_SITE_KEY && (
