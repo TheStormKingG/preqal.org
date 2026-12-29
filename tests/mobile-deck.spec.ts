@@ -115,7 +115,7 @@ test('the deck answers a short swipe, and answers it before the finger lifts', a
 
 test('Apple (WebKit engine) swipes the deck slide by slide', async () => {
   test.setTimeout(90_000);
-  const browser = await webkit.launch({ args: [] });
+  const browser = await webkit.launch();
   try {
     const ctx = await browser.newContext({ ...devices['iPhone 13'] });
     const page = await ctx.newPage();

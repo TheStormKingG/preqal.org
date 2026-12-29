@@ -12,7 +12,7 @@ import sharp from 'sharp';
    slides' own contents never finish flying in; the bars, the photographs that
    have, and the background are what that pass reads.) */
 
-const BASE = 'https://preqal.org';
+const BASE = 'http://localhost:3000';
 const SIZES = [
   { name: 'computer', width: 1440, height: 900 },
   { name: 'phone', width: 390, height: 844 },
@@ -215,7 +215,7 @@ test('wheel, the hero link and the journey rail all play it', async ({ page }) =
 
 test('Apple engine, thumb swipes: slides past 05, the form halves, and page to page', async () => {
   test.setTimeout(120_000);
-  const browser = await webkit.launch({ args: [] });
+  const browser = await webkit.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();

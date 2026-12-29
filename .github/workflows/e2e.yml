@@ -14,7 +14,7 @@ on:
 # A newer commit makes an in-flight run moot; this suite is long enough that
 # letting superseded runs finish wastes real minutes.
 concurrency:
-  group: live-check
+  group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,10 +23,6 @@ jobs:
     # The suite takes about 7 minutes locally at 2 workers; this leaves room
     # for a slower runner without letting a hung server burn the whole hour.
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [mine a, mine b, base a, base b]
 
     steps:
       - name: Checkout
@@ -72,25 +68,30 @@ jobs:
       # reported as that, rather than as every test failing on connection.
       - name: Run the specs that drive localhost
         shell: bash
+        env:
+          E2E_LOCAL: '1'
         run: |
-          set +e -uo pipefail
-          P="${{ matrix.part }}"
-          for h in tracker.metricool.com www.google-analytics.com www.googletagmanager.com; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts >/dev/null; done
-          case "$P" in
-            features) npx playwright test tests/site-features.spec.ts --grep-invert "says plainly when" --workers=3 --reporter=line ;;
-            robot*) npx playwright test tests/zz-live.spec.ts -g "live ${P#robot }" --retries=0 --reporter=line ;;
-            mine*|base*)
-              case "$P" in base*) git fetch -q --depth=1 origin 5051830c8d1577c83608f774be352532d8469d5f && git checkout -q FETCH_HEAD -- App.tsx components pages src lib data index.html && grep -c SiteSearch components/Navbar.tsx ;; esac
-              E2E_LOCAL=1 VITE_SUPABASE_URL=https://placeholder.supabase.co VITE_SUPABASE_ANON_KEY=placeholder npx playwright test tests/zz-pull.spec.ts --retries=0 --workers=1 --reporter=line ;;
-            diag*) npx playwright test tests/zz-pull.spec.ts -g "$P" --retries=0 --workers=3 --reporter=line ;;
-            sweep*|hover*) npx playwright test tests/zz-shots.spec.ts -g "$P" --retries=0 --reporter=line ;;
-            "fade apple") npx playwright test tests/recolour-everywhere.spec.ts -g "Apple engine" --retries=2 --reporter=line ;;
-            fade*) npx playwright test tests/recolour-everywhere.spec.ts -g "${P#fade } › (.*every slide, down|page to page|every other)|${P#fade } .*(every slide, down|page to page|every other)" --retries=2 --reporter=line ;;
-            "pull contact") npx playwright test tests/pull-refresh.spec.ts -g "first slide of /contact" --retries=2 --reporter=line ;;
-            "pull home") npx playwright test tests/pull-refresh.spec.ts -g "first slide of / " --retries=2 --reporter=line ;;
-            "pull resources") npx playwright test tests/pull-refresh.spec.ts -g "first slide of /resources" --retries=2 --reporter=line ;;
-            "pull scroll") npx playwright test tests/pull-refresh.spec.ts -g "pages that scroll" --retries=2 --reporter=line ;;
-          esac; X=$?; echo "@@note@@$P exit $X"; exit $X
+          set -euo pipefail
+          # Derived, never listed: a hardcoded set silently stops covering any
+          # spec added after it was written, and reports the same green while
+          # doing it. smoke is excluded because it reads the live site.
+          specs=$(ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$')
+          if [ -z "$specs" ]; then
+            echo "::error::no specs matched — the glob or the tests directory moved"
+            exit 1
+          fi
+          if echo "$specs" | grep -q 'smoke\.spec\.ts'; then
+            echo "::error::smoke.spec.ts leaked into the local run; it would read the live site"
+            exit 1
+          fi
+          echo "Running $(echo "$specs" | wc -l | tr -d ' ') spec files:"
+          echo "$specs" | sed 's/^/  /'
+          # Piped into xargs rather than expanded as $specs: whether an unquoted
+          # variable splits on newlines is a shell dialect difference (bash does,
+          # zsh does not), and a gate that passes its whole file list as ONE
+          # argument matches nothing and says "No tests found" — which reads like
+          # a glob mistake, not like the suite never ran.
+          echo "$specs" | xargs npx playwright test
 
       - name: Upload test report on failure
         if: failure()

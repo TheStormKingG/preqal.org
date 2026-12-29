@@ -6,7 +6,7 @@ import { test, expect, chromium, webkit, devices, type Page, type CDPSession } f
    the screen greys with the pull, and colour comes back from the top down
    behind a line that takes as long as the refresh does (lib/refreshSweep). */
 
-const BASE = 'https://preqal.org';
+const BASE = 'http://localhost:3000';
 const DECKS = ['/', '/resources/', '/contact/'];
 const SCROLLING = ['/blog/', '/blog/how-the-iso-9001-audit-fee-is-set/', '/services/', '/services/risk-scan/', '/guides/', '/business-growth-assessment/', '/privacy-policy/', '/no-such-page/'];
 
@@ -108,7 +108,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   for (const path of DECKS) {
     test(`${engine}: pulling down on the first slide of ${path} refreshes it, and only there`, async () => {
       test.setTimeout(120_000);
-      const browser = await (engine === 'Android' ? chromium : webkit).launch(engine === "Android" || (engine as string) === "Chrome" ? {} : { args: [] });
+      const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
         const device = devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'];
         const ctx = await browser.newContext({ ...device });
@@ -173,7 +173,7 @@ const appleTouch = (page: Page, x: number): Drag => (from, to, ms) =>
 for (const engine of ['Android', 'Apple'] as const) {
   test(`${engine}: pages that scroll refresh from the very top, and only from there`, async () => {
     test.setTimeout(240_000);
-    const browser = await (engine === 'Android' ? chromium : webkit).launch(engine === "Android" || (engine as string) === "Chrome" ? {} : { args: [] });
+    const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
       const device = devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'];
       const ctx = await browser.newContext({ ...device });
@@ -241,7 +241,7 @@ for (const engine of ['Android', 'Apple'] as const) {
   for (const [speed, ms] of [['at once', 0], ['after 3 seconds', 3000]] as const) {
     test(`${engine}: the colour line keeps moving and lands on a refreshed page, answered ${speed}`, async () => {
       test.setTimeout(120_000);
-      const browser = await (engine === 'Android' ? chromium : webkit).launch(engine === "Android" || (engine as string) === "Chrome" ? {} : { args: [] });
+      const browser = await (engine === 'Android' ? chromium : webkit).launch();
       try {
         const ctx = await browser.newContext({ ...devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'] });
         const page = await ctx.newPage();
@@ -290,7 +290,7 @@ for (const engine of ['Android', 'Apple'] as const) {
     test.setTimeout(120_000);
     type Seen = { low: number; edge: number; top: number; gap: number };
     type Looking = Window & { __logo: Seen[]; __watch: boolean };
-    const browser = await (engine === 'Android' ? chromium : webkit).launch(engine === "Android" || (engine as string) === "Chrome" ? {} : { args: [] });
+    const browser = await (engine === 'Android' ? chromium : webkit).launch();
     try {
       const ctx = await browser.newContext({ ...devices[engine === 'Android' ? 'Galaxy S9+' : 'iPhone 13'] });
       const page = await ctx.newPage();

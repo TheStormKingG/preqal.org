@@ -15,8 +15,6 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     // Ignore the IP-redirect check that only fires on non-canonical domains
     ignoreHTTPSErrors: false,
-    /* our own checks must not count as visits */
-    launchOptions: { args: ['--host-resolver-rules=MAP *.metricool.com 127.0.0.1, MAP *.google-analytics.com 127.0.0.1, MAP *.googletagmanager.com 127.0.0.1'] },
   },
 
   projects: [

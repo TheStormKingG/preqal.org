@@ -111,7 +111,7 @@ test('on a phone the mark plays at its phone size', async ({ page }) => {
    the bar beside it. A black or white slab fails here. */
 test('under WebKit the intro composites onto the bar and then gives way', async () => {
   test.setTimeout(90_000);
-  const browser = await webkit.launch({ args: [] });
+  const browser = await webkit.launch();
   try {
     const page = await browser.newPage();
     await open(page, '/resources');
