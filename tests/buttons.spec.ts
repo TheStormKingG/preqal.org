@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
    a tap area of at least 44px, no two tap areas on top of each other, and more
    space beside the words than above and below them. */
 
-const BASE = 'https://preqal.org';
+const BASE = 'http://localhost:3000';
 const SIZES = [['phone', 390, 844], ['computer', 1440, 900]] as const;
 const PAGES = ['/', '/resources/', '/contact/', '/blog/', '/blog/gys-901-or-iso-9001/', '/guides/iso-9001-cost-guyana/', '/services/risk-scan/', '/preqal-not-prequel/', '/ace/', '/nope/'];
 
