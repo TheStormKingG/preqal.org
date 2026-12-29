@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
 import { trackEvent } from '../src/analytics/ga';
 import { href } from '../lib/paths';
+import CopyButton from './CopyButton';
 
 /* ────────────────────────────────────────────────────────────────────────────
    WhatsApp contact — replaces the retired "Free 1hr Consult" / booking funnel.
@@ -242,7 +243,8 @@ export const WhatsAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   </div>
 
                   <p className="text-xs text-slate-400 text-center mt-5">
-                    No WhatsApp? Email <a href="mailto:info@preqal.org" className="text-amber-600 font-semibold hover:text-amber-900">info@preqal.org</a> or
+                    No WhatsApp? Email <a href="mailto:info@preqal.org" className="text-amber-600 font-semibold hover:text-amber-900">info@preqal.org</a>{' '}
+                    <CopyButton text="info@preqal.org" label="Copy the email address" iconOnly className="align-middle ml-0.5 mr-1" /> or
                     use the <a href={href('/contact')} className="text-amber-600 font-semibold hover:text-amber-900">contact form</a>.
                   </p>
                 </div>

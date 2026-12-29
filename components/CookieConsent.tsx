@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getAnalyticsConsent, setAnalyticsConsent } from '../src/analytics/ga';
 import { href } from '../lib/paths';
+import { liftButton } from './ui/lift';
 
 /**
  * GDPR/ePrivacy cookie-consent banner.
@@ -35,7 +36,7 @@ const CookieConsent: React.FC = () => {
              short line and two small buttons. From sm up the same bar with the
              full sentence. It used to be a floating card on desktop, and on a
              first visit that card sat over the phase cards' buttons. */
-          className="fixed bottom-0 left-0 right-0 z-[150] px-3 py-2 sm:px-6 sm:py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.15)]"
+          className="fixed bottom-0 left-0 right-0 z-[150] print:hidden px-3 py-2 sm:px-6 sm:py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.15)]"
           style={{ background: '#e0e5ec' }}
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -55,12 +56,13 @@ const CookieConsent: React.FC = () => {
                 and looser lines, and it outranks plain utilities. Hence the "!". */}
             <p className="sm:hidden flex-1 min-w-0 text-xs text-slate-600 leading-snug! mb-0!">
               We count visits. Google Analytics only if you say yes.{' '}
-              <Link to={href('/privacy-policy')} className="text-amber-600 font-semibold underline">
+              <Link to={href('/privacy-policy')} className="text-amber-600 font-semibold underline hover:text-amber-900">
                 Privacy
               </Link>
             </p>
             <div className="flex gap-2 sm:gap-2.5 flex-shrink-0">
-              <button
+              <motion.button
+                {...liftButton}
                 type="button"
                 onClick={() => choose('granted')}
                 className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-900 text-xs sm:text-sm font-bold"
@@ -68,15 +70,16 @@ const CookieConsent: React.FC = () => {
               >
                 <span className="sm:hidden">Accept</span>
                 <span className="hidden sm:inline">Accept analytics</span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
+                {...liftButton}
                 type="button"
                 onClick={() => choose('denied')}
-                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 text-xs sm:text-sm font-semibold"
+                className="min-h-11 sm:min-h-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold"
                 style={{ background: '#e0e5ec', boxShadow: '3px 3px 8px #a3b1c6, -3px -3px 8px #ffffff' }}
               >
                 Decline
-              </button>
+              </motion.button>
             </div>
           </div>
         </motion.div>

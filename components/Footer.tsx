@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Linkedin, Facebook, Youtube, MapPin, Phone, User } from 'lucide-react';
+import { ArrowUp, Linkedin, Facebook, Youtube, MapPin, Phone, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GLOBAL_STANDARDS_DATA } from '../data/globalStandards';
 import { useWhatsApp, WhatsAppIcon } from './WhatsAppContact';
 import { useLogoIntro } from './LogoIntro';
+import { useDeck } from './SlideDeck';
+import CopyButton from './CopyButton';
 import { href } from '../lib/paths';
 
 const FOOTER_COMPLIANCE_PANEL_ID = 'footer-compliance-standards-panel';
@@ -86,6 +88,15 @@ const FooterComplianceStandards: React.FC = () => {
 const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { openWhatsApp } = useWhatsApp();
   const { play: playIntro, warm: warmIntro } = useLogoIntro();
+  /* On the slide pages the footer is the last slide, up to eight swipes from
+     the first; everywhere else it is the foot of a page that scrolls. */
+  const deck = useDeck();
+  const toTop = () => {
+    if (deck) { deck.goTo(0); return; }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  };
   const journey = [
     { name: '01 · Business Plan', to: href('/services/business-plan') },
     { name: '02 · Risk Scan™', to: href('/services/risk-scan') },
@@ -155,6 +166,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
                 <a href="tel:+5926335874" className="text-sm text-slate-500 hover:text-amber-600 transition-colors">
                   +592 633 5874
                 </a>
+                <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly />
               </div>
             </div>
             <div className="flex space-x-3">
@@ -222,9 +234,12 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
         </div>
         <div className="flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
           <p>&copy; {new Date().getFullYear()} Preqal Inc. All rights reserved.</p>
-          <div className="flex space-x-4 mt-4 md:mt-0">
+          <div className="flex items-center gap-x-4 mt-4 md:mt-0 print:hidden">
             <Link to={href('/privacy-policy')} className="hover:text-slate-600 transition-colors">Privacy Policy</Link>
             <Link to={href('/terms-of-service')} className="hover:text-slate-600 transition-colors">Terms of Service</Link>
+            <button type="button" onClick={toTop} className="inline-flex items-center gap-1 px-2 py-3 -mx-2 -my-3 text-amber-600 font-semibold hover:text-amber-900 transition-colors">
+              Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

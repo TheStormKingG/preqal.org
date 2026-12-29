@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { liftCard, MotionLink } from '../components/ui/lift';
 import { POSTS, TOPIC_LABEL } from '../data/blog';
 import { blogIndexSchema } from '../seo/blogSchemas';
 import { href } from '../lib/paths';
@@ -86,7 +86,8 @@ const BlogIndex: React.FC = () => (
           <div className="flex flex-col gap-4">
             {POSTS.map((p, i) => (
               <ScrollReveal key={p.slug} delay={i * 70} yFrom={16}>
-                <Link
+                <MotionLink
+                  {...liftCard}
                   to={href(`/blog/${p.slug}`)}
                   className="group block rounded-2xl overflow-hidden sm:flex sm:items-stretch"
                   style={{
@@ -167,7 +168,7 @@ const BlogIndex: React.FC = () => (
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                   </div>
-                </Link>
+                </MotionLink>
               </ScrollReveal>
             ))}
           </div>

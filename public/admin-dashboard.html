@@ -160,8 +160,12 @@
       <input id="login-email" class="field" type="email" placeholder="stefan@preqal.org" autocomplete="email">
     </div>
     <div class="mb-6">
-      <label class="block text-xs font-bold text-amber-700 uppercase tracking-wide mb-2">Password</label>
-      <input id="login-password" class="field" type="password" placeholder="••••••••" autocomplete="current-password">
+      <label for="login-password" class="block text-xs font-bold text-amber-700 uppercase tracking-wide mb-2">Password</label>
+      <div style="position:relative">
+        <input id="login-password" class="field" type="password" placeholder="••••••••" autocomplete="current-password" style="padding-right:64px">
+        <button type="button" id="login-show" aria-controls="login-password" aria-pressed="false" aria-label="Show password" onclick="togglePassword()"
+          class="text-xs font-bold text-amber-700" style="position:absolute;right:0;top:0;height:100%;padding:0 14px;background:none;border:none;cursor:pointer">Show</button>
+      </div>
     </div>
     <button id="login-btn" class="btn btn-amber btn-full text-base mb-4" onclick="signIn()">
       <span id="login-btn-text">Sign In</span>
@@ -761,13 +765,23 @@ function handleSession(session) {
   document.getElementById('greeting-name').textContent = name;
   loadAll();
 }
+// Show or hide what has been typed. Hidden again before it is sent.
+function togglePassword(show) {
+  const box=document.getElementById('login-password'),btn=document.getElementById('login-show');
+  const on=show===undefined?box.type==='password':show;
+  box.type=on?'text':'password';
+  btn.textContent=on?'Hide':'Show';btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on?'Hide password':'Show password');
+}
+// The browser's own words for "no answer from the server" mean nothing to a reader.
+const plainError=m=>/fetch|network|load failed/i.test(m||'')?'The sign-in service did not answer. Your password was not checked. Try again later.':m;
 async function signIn() {
+  togglePassword(false);
   const email=document.getElementById('login-email').value.trim(),pass=document.getElementById('login-password').value;
   const errEl=document.getElementById('login-error'),btn=document.getElementById('login-btn');
   errEl.textContent='';errEl.style.color='#b91c1c';btn.disabled=true;
   document.getElementById('login-btn-text').textContent='Signing in…';
   const{error}=await sb.auth.signInWithPassword({email,password:pass});
-  if(error)errEl.textContent=error.message;
+  if(error)errEl.textContent=plainError(error.message);
   btn.disabled=false;document.getElementById('login-btn-text').textContent='Sign In';
 }
 async function signInMagicLink() {
@@ -777,7 +791,7 @@ async function signInMagicLink() {
   const btn=document.querySelector('[onclick="signInMagicLink()"]');
   btn.disabled=true;document.getElementById('magic-btn-text').textContent='Sending…';
   const{error}=await sb.auth.signInWithOtp({email});
-  errEl.textContent=error?error.message:'✓ Magic link sent — check your inbox.';
+  errEl.textContent=error?plainError(error.message):'✓ Magic link sent — check your inbox.';
   errEl.style.color=error?'#b91c1c':'#059669';
   btn.disabled=false;document.getElementById('magic-btn-text').textContent='Send Magic Link';
 }

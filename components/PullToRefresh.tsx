@@ -418,7 +418,7 @@ const PullToRefresh: React.FC = () => {
       load.set(1);
       const since = performance.now();
       const ready = () => {
-        if (!document.querySelector('#main .page-transition > *') && performance.now() - since < PAGE_WAIT_MS) {
+        if (!document.querySelector('#main .page-transition > :not([data-page-loading])') && performance.now() - since < PAGE_WAIT_MS) {
           timer = window.setTimeout(ready, 60);
           return;
         }

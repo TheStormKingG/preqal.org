@@ -259,6 +259,10 @@ async function init(){
   if(!token){showError('No onboarding token found in this link.');return;}
 
   const{data,error}=await sb.from('qms_employees').select('*').eq('onboarding_token',token).single();
+  if(error&&/fetch|network|load failed/i.test(error.message||'')){
+    document.querySelector('#error-screen h1').textContent='We could not open your form';
+    showError('Your link may be fine. The service that holds the form did not answer. Check your connection and try again later.');return;
+  }
   if(error||!data){showError('This onboarding link is invalid or has expired.');return;}
   if(data.onboarding_status==='complete'){showError('This onboarding form has already been completed. Contact HR if you need to update your information.');}
 
@@ -410,7 +414,7 @@ async function submitOnboarding(e){
   btn.disabled=true;document.getElementById('ob-submit-text').textContent='Submitting…';
   const{error}=await sb.from('qms_employees').update(payload).eq('id',employeeId);
   btn.disabled=false;document.getElementById('ob-submit-text').textContent='Submit Onboarding Form';
-  if(error){err.textContent=error.message;return;}
+  if(error){console.error(error);err.textContent='Your details were not saved. They are still on this page, so you can try again. If it fails twice, tell the person who sent you this link.';return;}
   hide('form-screen');
   show('success-screen');
 }
@@ -430,7 +434,7 @@ async function uploadObDoc(input,hiddenId,nameId,progressId,docType){
   if(prog)prog.style.display='none';
   if(error){
     if(nameEl){nameEl.textContent='Upload failed — try again';nameEl.style.color='#b91c1c';}
-    document.getElementById('ob-error').textContent='File upload failed: '+error.message;
+    document.getElementById('ob-error').textContent='That file did not upload. Check your connection and choose it again.';
     return;
   }
   const{data:{publicUrl}}=sb.storage.from('employee-documents').getPublicUrl(path);

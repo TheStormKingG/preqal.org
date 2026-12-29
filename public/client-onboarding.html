@@ -59,8 +59,8 @@
         <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6" style="background:rgba(239,68,68,.08);box-shadow:3px 3px 6px #a3b1c6,-3px -3px 6px #ffffff">
           <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
-        <h1 class="text-xl font-bold text-slate-900 mb-3">Link Not Valid</h1>
-        <p class="text-slate-500 text-sm leading-relaxed max-w-sm mx-auto mb-6">This onboarding link is no longer valid or has already been used. Please contact Stefan if you believe this is an error.</p>
+        <h1 id="error-title" class="text-xl font-bold text-slate-900 mb-3">Link Not Valid</h1>
+        <p id="error-text" class="text-slate-500 text-sm leading-relaxed max-w-sm mx-auto mb-6">This onboarding link is no longer valid or has already been used. Please contact Stefan if you believe this is an error.</p>
         <a href="mailto:stefan.gravesande@preqal.org" class="text-amber-600 font-semibold text-sm hover:text-amber-700">stefan.gravesande@preqal.org</a>
       </div>
 
@@ -233,11 +233,14 @@
 
   // ── Token validation ─────────────────────────────────────────────────────────
   let leadData = null;
+  let token = null; // read once here, used again when the form is saved
   let baseContractDate = null;
+
+  const noAnswer = e => /fetch|network|load failed/i.test((e && e.message) || '');
 
   async function init() {
     const params = new URLSearchParams(window.location.search);
-    const token  = params.get('token');
+    token = params.get('token');
 
     if (!token || !/^[0-9a-f-]{36}$/i.test(token)) {
       show('error');
@@ -246,6 +249,13 @@
 
     const { data, error } = await sb.rpc('get_lead_by_token', { p_token: token });
 
+    // No answer at all is not the same as "no such link", and must not say so.
+    if (error && noAnswer(error)) {
+      document.getElementById('error-title').textContent = 'We could not open your form';
+      document.getElementById('error-text').textContent = 'Your link may be fine. The service that holds the form did not answer. Check your connection and try again later, or write to Stefan.';
+      show('error');
+      return;
+    }
     if (error || !data || data.length === 0) {
       show('error');
       return;
@@ -395,7 +405,7 @@
 
     } catch (err) {
       console.error('[client-onboarding] Submit error:', err);
-      submitErr.textContent = err.message || 'Something went wrong. Please try again or contact Stefan.';
+      submitErr.textContent = 'Your details were not saved. They are still on this page, so you can try again. If it fails twice, write to ' + STEFAN_EMAIL + '.';
       submitErr.classList.remove('hidden');
       isSubmitting = false;
       btn.disabled = false;

@@ -4,6 +4,9 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { liftButton, MotionLink } from '../components/ui/lift';
+import FaqList from '../components/FaqList';
+import CopyButton from '../components/CopyButton';
 import { getPost, POSTS, TOPIC_LABEL, type BlogBlock } from '../data/blog';
 import { GUIDES } from '../data/guides';
 
@@ -16,6 +19,11 @@ import { blogPostingSchema, blogFaqSchema } from '../seo/blogSchemas';
 import { href } from '../lib/paths';
 
 const BASE_URL = 'https://preqal.org';
+
+const dayOf = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
 
 /* One renderer per block kind. The union in data/blog.ts is the entire
    vocabulary an agent may emit, so a post can never introduce markup this
@@ -185,16 +193,20 @@ const BlogArticle: React.FC = () => {
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-4 w-4" />
-              <time dateTime={post.published}>
-                {new Date(`${post.published}T00:00:00Z`).toLocaleDateString('en-GB', {
-                  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-                })}
-              </time>
+              <time dateTime={post.published}>{dayOf(post.published)}</time>
             </span>
+            {post.updated && post.updated > post.published && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Last updated <time dateTime={post.updated}>{dayOf(post.updated)}</time></span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{post.readMinutes} min read</span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-600 font-semibold">{TOPIC_LABEL[post.topic]}</span>
+            <span aria-hidden="true" className="print:hidden">·</span>
+            <CopyButton text={`${BASE_URL}/blog/${post.slug}/`} label="Copy link" />
           </div>
 
           <p className="text-xl text-slate-700 leading-relaxed mb-10">{post.body.hero.standfirst}</p>
@@ -211,12 +223,7 @@ const BlogArticle: React.FC = () => {
           {post.body.faqs?.length ? (
             <section className="mb-9">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Common questions</h2>
-              {post.body.faqs.map((f) => (
-                <div key={f.id} className="mb-5">
-                  <h3 className="text-lg font-bold text-slate-900 mb-1">{f.q}</h3>
-                  <p className="text-lg text-slate-500 leading-relaxed">{f.a}</p>
-                </div>
-              ))}
+              <FaqList key={post.slug} items={post.body.faqs} large />
             </section>
           ) : null}
 
@@ -225,13 +232,14 @@ const BlogArticle: React.FC = () => {
             style={{ background: '#e0e5ec', boxShadow: 'inset 4px 4px 12px rgba(163,177,198,0.5), inset -3px -3px 8px rgba(255,255,255,0.8)' }}
           >
             <p className="text-lg text-slate-700 leading-relaxed mb-4">{post.body.closing.text}</p>
-            <Link
+            <MotionLink
+              {...liftButton}
               to={href(post.body.closing.ctaHref)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-slate-900 font-bold text-sm"
               style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)', boxShadow: '4px 4px 12px rgba(217,119,6,0.35), -2px -2px 8px rgba(255,255,255,0.6)' }}
             >
               {post.body.closing.ctaLabel}
-            </Link>
+            </MotionLink>
           </div>
 
           {post.body.sources.length > 0 && (
@@ -242,7 +250,7 @@ const BlogArticle: React.FC = () => {
                   times over three real URLs — which reads as a padded citation
                   list rather than an honest one. The count of claims each source
                   carries is shown instead, so nothing is hidden by the merge. */}
-              <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-400">
+              <ol data-print-links className="list-decimal pl-5 space-y-1.5 text-sm text-slate-400">
                 {Object.values(
                   post.body.sources.reduce<Record<string, { url: string; publisher: string; n: number }>>(
                     (acc, s) => {
@@ -293,8 +301,8 @@ const BlogArticle: React.FC = () => {
             </section>
           ) : null}
 
-          <Link to={href('/blog')} className="inline-flex items-center gap-2 text-sm font-semibold text-amber-600">
-            <ArrowLeft className="h-4 w-4" /> All posts
+          <Link to={href('/blog')} className="group inline-flex items-center gap-2 text-sm font-semibold text-amber-600 hover:text-amber-900 transition-colors print:hidden">
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> All posts
           </Link>
 
           {others.length > 0 && (

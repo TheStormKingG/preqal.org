@@ -31,7 +31,7 @@ export default class PageLoadBoundary extends React.Component<{ children: React.
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-xl px-6 py-3 font-bold text-slate-900"
+          className="rounded-xl px-6 py-3 font-bold text-slate-900 hover:brightness-105"
           style={{
             background: 'linear-gradient(135deg, #f59e0b, #d97706)',
             boxShadow: '6px 6px 12px #a3b1c6, -6px -6px 12px #ffffff',

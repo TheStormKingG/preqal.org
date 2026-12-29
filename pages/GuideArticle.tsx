@@ -1,9 +1,12 @@
 import React from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { liftButton, liftCard, MotionLink } from '../components/ui/lift';
+import FaqList from '../components/FaqList';
+import CopyButton from '../components/CopyButton';
 import { whatsAppLink, trackWhatsAppClick, WhatsAppIcon } from '../components/WhatsAppContact';
 import { GUIDES, type Guide } from '../data/guides';
 import { postsForGuide } from '../data/blog';
@@ -32,6 +35,11 @@ const glassCard = {
   border: '1.5px solid rgba(255,255,255,0.92)',
 } as React.CSSProperties;
 
+const dayOf = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+
 const articleSchema = (g: Guide) => ({
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -39,7 +47,7 @@ const articleSchema = (g: Guide) => ({
   headline: g.title.split('|')[0].trim(),
   description: g.description,
   datePublished: g.published,
-  dateModified: g.published,
+  dateModified: g.updated ?? g.published,
   inLanguage: 'en',
   author: { '@type': 'Person', name: 'Dr. Stefan Gravesande', url: `${BASE_URL}/contact` },
   publisher: { '@id': `${BASE_URL}/#organization` },
@@ -84,12 +92,24 @@ const GuideArticle: React.FC = () => {
             Preqal Guides · Plain-language answers
           </motion.p>
           <motion.h1
-            className="text-4xl sm:text-5xl font-black text-slate-900 leading-[1.1] mb-6"
+            className="text-4xl sm:text-5xl font-black text-slate-900 leading-[1.1] mb-5"
             initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
             {guide.h1}
           </motion.h1>
+          {/* How old an answer about prices and rules is, before it is read. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400 mb-6">
+            <span className="font-semibold text-slate-700">Dr. Stefan Gravesande</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              {guide.updated ? 'Last updated' : 'Written'}{' '}
+              <time dateTime={guide.updated ?? guide.published}>{dayOf(guide.updated ?? guide.published)}</time>
+            </span>
+            <span aria-hidden="true" className="print:hidden">·</span>
+            <CopyButton text={`${BASE_URL}/guides/${guide.slug}/`} label="Copy link" />
+          </div>
           <motion.p
             className="text-lg text-slate-500 leading-relaxed mb-10"
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.2 }}
@@ -132,15 +152,8 @@ const GuideArticle: React.FC = () => {
           <ScrollReveal yFrom={14}>
             <h2 className="text-2xl font-bold text-slate-900 mb-5">Quick answers</h2>
           </ScrollReveal>
-          <div className="flex flex-col gap-4 mb-12">
-            {guide.faqs.map((f, i) => (
-              <ScrollReveal key={f.q} yFrom={12} delay={i * 60}>
-                <div className="rounded-2xl p-6" style={glassCard}>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">{f.q}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{f.a}</p>
-                </div>
-              </ScrollReveal>
-            ))}
+          <div className="mb-12">
+            <FaqList key={guide.slug} items={guide.faqs} />
           </div>
 
           {/* CTA */}
@@ -154,7 +167,8 @@ const GuideArticle: React.FC = () => {
                 Preqal {guide.serviceName} was built for exactly this journey. One message starts everything.
               </p>
               <div className="flex items-center justify-center gap-5 flex-wrap">
-                <a
+                <motion.a
+                  {...liftButton}
                   href={whatsAppLink(guide.waKey)}
                   onClick={() => trackWhatsAppClick(guide.waKey, 'guide_article')}
                   target="_blank"
@@ -163,7 +177,7 @@ const GuideArticle: React.FC = () => {
                   style={{ background: 'rgba(255,255,255,0.95)' }}
                 >
                   <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Message Dr. Gravesande
-                </a>
+                </motion.a>
                 <Link
                   to={href(`/services/${guide.serviceSlug}`)}
                   className="text-sm font-semibold text-white/90 hover:text-white border-b border-white/40 pb-0.5"
@@ -191,7 +205,8 @@ const GuideArticle: React.FC = () => {
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">More guides</p>
             <div className="flex flex-col gap-3">
               {others.map((o) => (
-                <Link
+                <MotionLink
+                  {...liftCard}
                   key={o.slug}
                   to={href(`/guides/${o.slug}`)}
                   className="flex items-center gap-3 rounded-2xl p-5 group"
@@ -200,7 +215,7 @@ const GuideArticle: React.FC = () => {
                   <BookOpen className="h-4 w-4 text-amber-600 flex-shrink-0" />
                   <span className="flex-grow text-sm font-semibold text-slate-700">{o.title.split('|')[0].trim()}</span>
                   <ArrowRight className="h-4 w-4 text-amber-600 flex-shrink-0 transition-transform group-hover:translate-x-1" />
-                </Link>
+                </MotionLink>
               ))}
             </div>
           </ScrollReveal>
@@ -239,7 +254,8 @@ export const GuidesIndex: React.FC = () => (
         <div className="max-w-3xl mx-auto flex flex-col gap-4">
           {GUIDES.map((g, i) => (
             <ScrollReveal key={g.slug} yFrom={16} delay={i * 60}>
-              <Link
+              <MotionLink
+                {...liftCard}
                 to={href(`/guides/${g.slug}`)}
                 className="group block rounded-2xl overflow-hidden sm:flex sm:items-stretch"
                 style={glassCard}
@@ -280,7 +296,7 @@ export const GuidesIndex: React.FC = () => (
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </span>
-              </Link>
+              </MotionLink>
             </ScrollReveal>
           ))}
         </div>

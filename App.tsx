@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
+import ReadingAids from './components/ReadingAids';
 import RouteSwipe from './components/RouteSwipe';
 import { LogoIntroProvider } from './components/LogoIntro';
 import AnimatedRoutes from './components/AnimatedRoutes';
@@ -43,6 +44,13 @@ const ConditionalFooter: React.FC = () => {
   if (isImmersive(location.pathname)) return null;
   if (DECK_ROUTES.includes(normalizePath(location.pathname))) return null;
   return <Footer />;
+};
+
+/* The reading line and the button back to the top, for pages that scroll. */
+const ConditionalReadingAids: React.FC = () => {
+  const { pathname } = useLocation();
+  if (isImmersive(pathname) || DECK_ROUTES.includes(normalizePath(pathname))) return null;
+  return <ReadingAids />;
 };
 
 const ScrollToTop = () => {
@@ -200,6 +208,7 @@ const App: React.FC = () => {
           <ConditionalFooter />
         </div>
         <ConditionalBottomNav />
+        <ConditionalReadingAids />
         <CookieConsent />
         <PullToRefresh />
         {/* The grey-then-colour sweep on every slide and page change. */}
