@@ -68,6 +68,7 @@ jobs:
           E2E_LOCAL: '1'
           VITE_SUPABASE_URL: 'https://example-only.supabase.co'
           VITE_SUPABASE_ANON_KEY: 'example-only'
+          VITE_RECAPTCHA_SITE_KEY: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
         run: bash tests/zz-run.sh
       - name: Upload test report on failure
         if: failure()

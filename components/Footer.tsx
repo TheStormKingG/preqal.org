@@ -168,10 +168,10 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <a href="tel:+5926335874" className="tap mr-1 text-sm text-slate-500 hover:text-amber-600 transition-colors">
+                <a href="tel:+5926335874" className="tap mr-1.5 text-sm text-slate-500 hover:text-amber-600 transition-colors">
                   +592 633 5874
                 </a>
-                <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly />
+                <CopyButton text="+592 633 5874" label="Copy the phone number" iconOnly className="tap [--tap:48px]" />
               </div>
             </div>
             <div className="flex space-x-3 print:hidden">

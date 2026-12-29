@@ -548,8 +548,8 @@ const ContactUs: React.FC = () => {
         </div>
         </DeckAssemble>
 
-        <div className="-my-2">
-          <label className="flex items-start gap-3 py-3 cursor-pointer group">
+        <div className="-mt-2 mb-1">
+          <label className="flex items-start gap-3 py-3.5 lg:py-3 cursor-pointer group">
             <input type="checkbox" id={fid('privacy')} checked={acceptPrivacy} onChange={(e) => { setAcceptPrivacy(e.target.checked); if (e.target.checked) setFieldErrors((prev) => { const next = { ...prev }; delete next.privacy; return next; }); }} aria-invalid={fieldErrors.privacy ? true : undefined} aria-describedby={fieldErrors.privacy ? eid('privacy') : undefined} className="mt-0.5 h-4 w-4 rounded accent-amber-500 flex-shrink-0" />
             <span className="text-sm text-slate-600 group-hover:text-slate-800 transition-colors">
               I have read and accept the{' '}
@@ -557,7 +557,7 @@ const ContactUs: React.FC = () => {
             </span>
           </label>
           <FieldError id={eid('privacy')} message={fieldErrors.privacy} />
-          <label className="flex items-start gap-3 py-3 cursor-pointer group">
+          <label className="flex items-start gap-3 py-3.5 lg:py-3 cursor-pointer group">
             <input type="checkbox" id={fid('terms')} checked={acceptTerms} onChange={(e) => { setAcceptTerms(e.target.checked); if (e.target.checked) setFieldErrors((prev) => { const next = { ...prev }; delete next.terms; return next; }); }} aria-invalid={fieldErrors.terms ? true : undefined} aria-describedby={fieldErrors.terms ? eid('terms') : undefined} className="mt-0.5 h-4 w-4 rounded accent-amber-500 flex-shrink-0" />
             <span className="text-sm text-slate-600 group-hover:text-slate-800 transition-colors">
               I have read and accept the{' '}

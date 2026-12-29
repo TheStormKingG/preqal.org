@@ -249,7 +249,7 @@ const BlogArticle: React.FC = () => {
                   times over three real URLs — which reads as a padded citation
                   list rather than an honest one. The count of claims each source
                   carries is shown instead, so nothing is hidden by the merge. */}
-              <ol data-print-links className="list-decimal pl-5 -my-3 md:my-0 md:space-y-1.5 text-sm text-slate-400">
+              <ol data-print-links className="list-decimal pl-5 space-y-1.5 text-sm text-slate-400">
                 {Object.values(
                   post.body.sources.reduce<Record<string, { url: string; publisher: string; n: number }>>(
                     (acc, s) => {
@@ -261,8 +261,8 @@ const BlogArticle: React.FC = () => {
                     {},
                   ),
                 ).map((s) => (
-                  <li key={s.url} className="py-3 md:py-0">
-                    <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="py-3 md:py-0.5 hover:text-amber-700 underline decoration-slate-300 underline-offset-2">
+                  <li key={s.url}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-amber-700 underline decoration-slate-300 underline-offset-2">
                       {s.publisher}
                     </a>
                     {s.n > 1 && <span className="text-slate-400"> ({s.n} references)</span>}
