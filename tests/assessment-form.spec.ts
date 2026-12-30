@@ -11,8 +11,30 @@ const SIZES = {
 
 const ROBOT = 'iframe[title="reCAPTCHA"]';
 
+/* The test server has no settings, and without them this page cannot start.
+   They are handed to this page alone, as its code arrives, so every other test
+   runs as before. The robot key is Google's public test key: it draws the real
+   box and always passes. */
+const SETTINGS = {
+  VITE_SUPABASE_URL: 'https://supabase.invalid',
+  VITE_SUPABASE_ANON_KEY: 'test',
+  VITE_RECAPTCHA_SITE_KEY: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
+};
+async function giveSettings(page: Page) {
+  await page.route(/\/(?:pages\/BusinessGrowthAssessment\.tsx|lib\/supabaseClient\.ts)(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const code = await response.text();
+    expect(code, 'the server still writes its settings into the page this way').toContain('import.meta.env = {');
+    await route.fulfill({
+      response,
+      body: code.replace('import.meta.env = {', `import.meta.env = {${JSON.stringify(SETTINGS).slice(1, -1)},`),
+    });
+  });
+}
+
 async function openForm(page: Page, size: { width: number; height: number }, blockGoogle = false) {
   const sent: string[] = [];
+  await giveSettings(page);
   await page.route(/api\.emailjs\.com|supabase\.invalid/, (route) => {
     const r = route.request();
     if (r.method() === 'POST' && /email\/send|qualified_leads/.test(r.url())) sent.push(r.url());

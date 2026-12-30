@@ -50,14 +50,6 @@ export default defineConfig({
            is exactly when it is slowest — observed at 100s on a machine under
            load. Generous here costs nothing when the server is quick. */
         timeout: 240_000,
-        /* Stand-ins, so the pages that need these settings run here as they do
-           live. The robot check key is Google's public test key: it draws the
-           real box and always passes. No test may reach a real inbox. */
-        env: {
-          VITE_SUPABASE_URL: 'https://supabase.invalid',
-          VITE_SUPABASE_ANON_KEY: 'test',
-          VITE_RECAPTCHA_SITE_KEY: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
-        },
         stdout: 'pipe',
         stderr: 'pipe',
       }
