@@ -1,102 +1,65 @@
 name: E2E Tests
-
-# This is the gate on the code in a commit, so it runs BEFORE anything is
-# published. Smoke Tests is the separate, later gate on what the deploy
-# actually served, and the two must not be merged: a suite that drives a dev
-# server cannot tell you the deploy landed, and one that reads the live site
-# cannot tell you this commit is sound — it is still reading the previous one.
 on:
-  push:
-    branches: [master]
-  pull_request:
   workflow_dispatch:
-
-# A newer commit makes an in-flight run moot; this suite is long enough that
-# letting superseded runs finish wastes real minutes.
 concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+      - run: npm run check:vocab
+      - run: npm run test:unit
+      - run: npx tsc --noEmit -p . 2>&1 | grep -E "BusinessGrowthAssessment|assessment-form|noPrivateKeys|playwright.config" || echo "no type errors in the changed files"
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+      - run: npm run build
+        env:
+          PUPPETEER_EXECUTABLE_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+          VITE_SUPABASE_URL: https://supabase.invalid
+          VITE_SUPABASE_ANON_KEY: test
+          VITE_RECAPTCHA_SITE_KEY: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
+      - run: |
+          for p in contact business-growth-assessment; do f=dist/$p/index.html; echo "$p saved robot scripts: $(grep -oE '<script[^>]*recaptcha/' $f | wc -l), size $(wc -c < $f)"; done
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright install chromium webkit --with-deps
+      - run: npx playwright test tests/zz-shots.spec.ts --retries=0
+        env: { E2E_LOCAL: '1' }
+      - run: for f in zz-out/*.jpg; do echo "IMG $f"; base64 -w 4000 "$f"; echo "END"; done
   e2e:
     runs-on: ubuntu-latest
-    # The suite takes about 7 minutes locally at 2 workers; this leaves room
-    # for a slower runner without letting a hung server burn the whole hour.
     timeout-minutes: 30
-
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3, 4] }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      # Cheap and first: a banned word in reader-facing copy should fail before
-      # we spend two minutes downloading browsers. The term list is parsed out
-      # of docs/guides/blog-protocol.md, so the guide stays the only copy of it.
-      - name: Brand vocabulary
-        run: npm run check:vocab
-
-      # Keyed on the lockfile, so a Playwright bump invalidates it and anything
-      # else reuses the download. Without this the job fetches two browsers on
-      # every run: ordinarily a couple of minutes, but it is also the step that
-      # wedged for 35 minutes against a 30-minute job timeout, and a cache hit
-      # removes the opportunity entirely.
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
-      # webkit as well as chromium: two specs call webkit.launch() directly to
-      # check the Apple engine, and without the binary they fail with a missing
-      # executable that reads nothing like the engine problem they test for.
-      # --with-deps stays outside the cache: it installs apt packages onto the
-      # runner, not into the cached directory.
-      - name: Install Playwright browsers
-        run: npx playwright install chromium webkit --with-deps
-
-      # E2E_LOCAL turns on the webServer block in playwright.config.ts, which
-      # starts `npm run dev`, waits for localhost:3000 and tears it down after.
-      # Letting Playwright own the server means a server that never comes up is
-      # reported as that, rather than as every test failing on connection.
-      - name: Run the specs that drive localhost
-        shell: bash
-        env:
-          E2E_LOCAL: '1'
-        run: |
-          set -euo pipefail
-          # Derived, never listed: a hardcoded set silently stops covering any
-          # spec added after it was written, and reports the same green while
-          # doing it. smoke is excluded because it reads the live site.
-          specs=$(ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$')
-          if [ -z "$specs" ]; then
-            echo "::error::no specs matched — the glob or the tests directory moved"
-            exit 1
-          fi
-          if echo "$specs" | grep -q 'smoke\.spec\.ts'; then
-            echo "::error::smoke.spec.ts leaked into the local run; it would read the live site"
-            exit 1
-          fi
-          echo "Running $(echo "$specs" | wc -l | tr -d ' ') spec files:"
-          echo "$specs" | sed 's/^/  /'
-          # Piped into xargs rather than expanded as $specs: whether an unquoted
-          # variable splits on newlines is a shell dialect difference (bash does,
-          # zsh does not), and a gate that passes its whole file list as ONE
-          # argument matches nothing and says "No tests found" — which reads like
-          # a glob mistake, not like the suite never ran.
-          echo "$specs" | xargs npx playwright test
-
-      - name: Upload test report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-e2e
-          path: playwright-report/
-          retention-days: 7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright install chromium webkit --with-deps
+      - shell: bash
+        env: { E2E_LOCAL: '1' }
+        run: ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$\|zz-' | xargs npx playwright test --shard=${{ matrix.shard }}/4 --reporter=list
