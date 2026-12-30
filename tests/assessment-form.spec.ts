@@ -22,7 +22,7 @@ async function openForm(page: Page, size: { width: number; height: number }, blo
   await page.setViewportSize(size);
   await page.goto('http://localhost:3000/business-growth-assessment/');
   await page.getByRole('button', { name: /Decline/i }).click({ timeout: 4000 }).catch(() => {});
-  await page.getByRole('button', { name: 'Start Assessment' }).click();
+  await page.getByRole('button', { name: 'Start Assessment' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   return sent;
 }
@@ -95,7 +95,7 @@ test('the robot box comes back each time the assessment is opened', async ({ pag
     await expect(page.locator(ROBOT)).toBeVisible({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Close assessment modal' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Start Assessment' }).click();
+    await page.getByRole('button', { name: 'Start Assessment' }).first().click();
   }
   await expect(page.locator(ROBOT)).toBeVisible({ timeout: 15_000 });
 });

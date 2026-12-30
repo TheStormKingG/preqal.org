@@ -8,7 +8,7 @@ test('shots', async () => {
       const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: n === 'pc' ? 1 : 2 });
       await page.goto('http://localhost:3000/business-growth-assessment/');
       await page.getByRole('button', { name: /Decline/i }).click({ timeout: 4000 }).catch(() => {});
-      await page.getByRole('button', { name: 'Start Assessment' }).click();
+      await page.getByRole('button', { name: 'Start Assessment' }).first().click();
       await page.locator('iframe[title="reCAPTCHA"]').waitFor({ timeout: 15000 });
       await page.waitForTimeout(1500);
       await page.getByRole('button', { name: 'Request Quote' }).click();

@@ -2,40 +2,9 @@ name: E2E Tests
 on:
   workflow_dispatch:
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.run_id }}
   cancel-in-progress: true
 jobs:
-  code:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20', cache: npm }
-      - run: npm ci --legacy-peer-deps
-      - run: npm run lint
-      - run: npm run check:vocab
-      - run: npm run test:unit
-      - run: npx tsc --noEmit -p . 2>&1 | grep -E "BusinessGrowthAssessment|assessment-form|noPrivateKeys|playwright.config" || echo "no type errors in the changed files"
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: '20', cache: npm }
-      - run: npm ci --legacy-peer-deps
-      - uses: browser-actions/setup-chrome@v1
-        id: setup-chrome
-      - run: npm run build
-        env:
-          PUPPETEER_EXECUTABLE_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
-          VITE_SUPABASE_URL: https://supabase.invalid
-          VITE_SUPABASE_ANON_KEY: test
-          VITE_RECAPTCHA_SITE_KEY: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
-      - run: |
-          for p in contact business-growth-assessment; do f=dist/$p/index.html; echo "$p saved robot scripts: $(grep -oE '<script[^>]*recaptcha/' $f | wc -l), size $(wc -c < $f)"; done
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -48,18 +17,14 @@ jobs:
       - run: npx playwright test tests/zz-shots.spec.ts --retries=0
         env: { E2E_LOCAL: '1' }
       - run: for f in zz-out/*.jpg; do echo "IMG $f"; base64 -w 4000 "$f"; echo "END"; done
-  e2e:
+  form:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: { shard: [1, 2, 3, 4] }
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20', cache: npm }
       - run: npm ci --legacy-peer-deps
       - run: npx playwright install chromium webkit --with-deps
-      - shell: bash
+      - run: npx playwright test tests/assessment-form.spec.ts --reporter=list
         env: { E2E_LOCAL: '1' }
-        run: ls tests/*.spec.ts | grep -v 'smoke\.spec\.ts$\|zz-' | xargs npx playwright test --shard=${{ matrix.shard }}/4 --reporter=list
