@@ -2,21 +2,19 @@ name: E2E Tests
 on:
   workflow_dispatch:
 jobs:
-  compare:
-    name: ${{ matrix.ref }} ${{ matrix.n }}
+  live:
+    name: live ${{ matrix.g }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        ref: ['0c430382b5f1cf5528833c256f1e7ab906bb0d20', 'claude/key-and-robot-check-o93xu5']
-        n: [1, 2, 3]
+      matrix: { g: ['chrome p', 'chrome pc', 'apple p3', 'apple pc'] }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ matrix.ref }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '20', cache: npm }
       - run: npm ci --legacy-peer-deps
       - run: npx playwright install chromium webkit --with-deps
-      - run: npx playwright test tests/recolour-everywhere.spec.ts --reporter=list
-        env: { E2E_LOCAL: '1' }
+      - run: npx playwright test tests/zz-live.spec.ts -g "live ${{ matrix.g }}" --retries=0 --reporter=list
+      - if: always()
+        run: for f in zz-out/*.jpg; do echo "IMG $f"; base64 -w 4000 "$f"; echo "END"; done
