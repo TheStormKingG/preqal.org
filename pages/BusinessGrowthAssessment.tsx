@@ -1,14 +1,18 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import emailjs from '@emailjs/browser';
+import ReCAPTCHA from 'react-google-recaptcha';
 import {
   Users, Layers, Settings, CheckCircle2, X, ChevronRight,
   Building2, Zap, TrendingUp, Award, BarChart3, Loader2,
   Target, Lightbulb, ArrowUpCircle,
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import { useBelowWidth } from '../components/SlideDeck';
 import { supabase } from '../lib/supabaseClient';
 import { trackEvent } from '../src/analytics/ga';
+
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -42,6 +46,7 @@ interface FormErrors {
   staffSize?: string;
   numberOfServices?: string;
   avgProcessesPerService?: string;
+  recaptcha?: string;
 }
 
 interface ClassificationResult {
@@ -224,6 +229,12 @@ const BusinessGrowthAssessment: React.FC = () => {
   const modalRef    = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const recaptchaBoxRef = useRef<HTMLDivElement>(null);
+  /* Google's box is 304px wide and cannot shrink. Under a 400px screen this
+     dialog has less room than that, so those phones get Google's small box. */
+  const smallRobotBox = useBelowWidth(400);
+
   // ── Modal open / close ──────────────────────────────────────────────────────
 
   const openModal = useCallback(() => {
@@ -237,6 +248,7 @@ const BusinessGrowthAssessment: React.FC = () => {
       businessDescription: '',
     });
     setSelectedSteps(null);
+    setRecaptchaToken(null);
   }, []);
 
   const closeModal = useCallback(() => setIsModalOpen(false), []);
@@ -305,6 +317,12 @@ const BusinessGrowthAssessment: React.FC = () => {
     e.preventDefault();
 
     const validationErrors = validateForm(formData);
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      // With Google blocked or slow there is no box to tick, so say that instead.
+      validationErrors.recaptcha = recaptchaBoxRef.current?.querySelector('iframe')
+        ? 'Complete the "I\'m not a robot" check.'
+        : 'The "I\'m not a robot" check has not loaded yet. Wait a moment, then try again. If it does not appear, WhatsApp us on +592 633 5874, or email info@preqal.org.';
+    }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       trackEvent('form_validation_error', {
@@ -312,8 +330,11 @@ const BusinessGrowthAssessment: React.FC = () => {
         fields: Object.keys(validationErrors).join(','),
         field_count: Object.keys(validationErrors).length,
       });
-      const firstInvalid = modalRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-      firstInvalid?.focus();
+      // After the messages are drawn: a field is only marked invalid by then.
+      window.setTimeout(() => {
+        const firstInvalid = modalRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        (firstInvalid ?? recaptchaBoxRef.current)?.focus();
+      }, 0);
       return;
     }
 
@@ -1046,6 +1067,33 @@ const BusinessGrowthAssessment: React.FC = () => {
                         )}
                       </div>
                     </div>
+
+                    {/* Robot check */}
+                    {RECAPTCHA_SITE_KEY && (
+                      <div
+                        ref={recaptchaBoxRef}
+                        id="bga-recaptcha"
+                        tabIndex={-1}
+                        className="flex flex-col items-center outline-none"
+                      >
+                        <ReCAPTCHA
+                          key={smallRobotBox ? 'compact' : 'normal'}
+                          size={smallRobotBox ? 'compact' : 'normal'}
+                          sitekey={RECAPTCHA_SITE_KEY}
+                          style={{ minHeight: smallRobotBox ? 144 : 78 }}
+                          onChange={token => {
+                            setRecaptchaToken(token);
+                            if (token) setErrors(prev => ({ ...prev, recaptcha: undefined }));
+                          }}
+                          onExpired={() => setRecaptchaToken(null)}
+                        />
+                        {errors.recaptcha && (
+                          <p id="bga-recaptcha-err" role="alert" className="text-xs text-red-600 mt-1 text-center">
+                            {errors.recaptcha}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     {/* Submit-level error */}
                     {submitError && (

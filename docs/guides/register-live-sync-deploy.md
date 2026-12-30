@@ -13,8 +13,8 @@ Triggers + Edge Function regenerate REG-XX Excel files automatically on every ro
 ```bash
 # 1. Apply the migration (via Supabase MCP or SQL editor — db push diverges
 #    from remote history in worktrees; use apply_migration instead)
-#    The migration creates regen_register_async() with the URL + token
-#    hardcoded as DECLARE constants, and wires the three triggers.
+#    The migration creates regen_register_async(), which reads its key from
+#    Supabase Vault, and wires the three triggers.
 
 # 2. Deploy keeping JWT verification ON (default)
 supabase functions deploy sync-register-excel \
@@ -22,12 +22,13 @@ supabase functions deploy sync-register-excel \
   --workdir /path/to/preqal.org
 ```
 
-> **Token storage.** The service-role JWT is stored directly in the
-> `regen_register_async` function body (DECLARE constants). `ALTER DATABASE`
-> is not used because the Supabase API connection doesn't have the superuser
-> privilege that command requires. To rotate: update the constant in
-> `supabase/migrations/20260514_register_triggers.sql` and re-apply the
-> function via `apply_migration` or the Supabase SQL Editor.
+> **Key storage.** The key lives in Supabase Vault under the name
+> `regen_auth_token`. Never write a key into a migration, a script or a guide:
+> this repo is public. Set it once, in the Supabase SQL Editor:
+>
+> ```sql
+> SELECT vault.create_secret('<secret API key>', 'regen_auth_token');
+> ```
 
 ## Verify
 
@@ -57,12 +58,17 @@ SELECT regen_register_async('REG-02');  -- catch up
 
 ## Authentication notes
 
-- Edge Function JWT verification stays ON (the default — no flag needed at
-  deploy time). The trigger therefore must POST a valid token — the service-role
-  JWT is embedded in the `regen_register_async` function's DECLARE block.
-- **Token rotation.** Update the `auth_token` constant in
-  `supabase/migrations/20260514_register_triggers.sql` and re-apply via
-  `apply_migration` or the Supabase SQL Editor. No server restart needed.
+- Edge Function JWT verification stays ON (the default, so no flag is needed at
+  deploy time). The trigger must therefore POST a valid key. It reads that key
+  from Vault each time it runs.
+- **Changing the key.** Update the Vault secret in the Supabase SQL Editor. No
+  migration and no restart needed:
+
+  ```sql
+  SELECT vault.update_secret(
+    (SELECT id FROM vault.secrets WHERE name = 'regen_auth_token'),
+    '<new secret API key>');
+  ```
 
 ## Known limitations
 
