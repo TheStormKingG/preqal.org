@@ -384,7 +384,7 @@ Freeze panes: `B13` (metadata block + data header always visible).
 
 ### Live-sync pipeline (push)
 1. Row INSERT/UPDATE/DELETE on `qms_documents` / `qualified_leads` / `crm_clients` fires `regen_register_async('REG-XX')` via Postgres trigger.
-2. `regen_register_async` POSTs to the `sync-register-excel` Edge Function via `pg_net.http_post`, including the service-role JWT in the Authorization header.
+2. `regen_register_async` POSTs to the `sync-register-excel` Edge Function via `pg_net.http_post`, with the key it reads from Supabase Vault (`regen_auth_token`). Never write a key into a migration: this repo is public.
 3. The function fetches current rows, renders the branded XLSX, uploads to `storage://registers/preqal/REG-XX-*.xlsx` (`upsert: true`).
 
 ### Local-sync pipeline (pull)
@@ -404,7 +404,7 @@ node scripts/generate-excel-registers.cjs REG-05
 ```
 
 ### Deploy guide
-See `docs/guides/register-live-sync-deploy.md` for the one-time setup (migration push, function deploy, GUC settings for `app.regen_url` + `app.regen_auth_token`, storage bucket precondition).
+See `docs/guides/register-live-sync-deploy.md` for the one-time setup (migration push, function deploy, the `regen_auth_token` secret in Supabase Vault, storage bucket precondition).
 
 ---
 
